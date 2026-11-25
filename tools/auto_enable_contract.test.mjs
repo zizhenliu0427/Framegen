@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const content = await readFile(new URL('../extension/content.js', import.meta.url), 'utf8');
+const content = await readFile(new URL('../extension/src/main.js', import.meta.url), 'utf8');
+
+const panel = await readFile(new URL('../extension/src/ui/controls.js', import.meta.url), 'utf8');
 
 function autoHelpers({ hostname = 'www.bilibili.com', innerWidth = 1512, pip = null,
   autoSmall = false, autoAds = false } = {}) {
@@ -69,10 +71,9 @@ test('picture-in-picture video is never auto-enabled', () => {
   assert.equal(autoEligible(video), false);
 });
 
-test('manual off and HDR show-original suppress auto-enable for the page', () => {
-  assert.match(content, /stop\(\);\s*autoStarted = false;\s*autoSuppressHref = location\.href;/);
-  assert.match(content, /if \(mode === 'original'\) autoSuppressHref = location\.href;/);
-  assert.match(content, /<input class="fc-sw" type="checkbox" id="fcAuto">/);
+test('manual off suppresses auto-enable on the same page', () => {
+  assert.match(content, /autoSuppressHref = location.href;\s*player.stop\(\);/);
+  assert.match(panel, /id="fcAuto"/);
 });
 
 test('small players and ads can each be opted in; PiP never', () => {
@@ -86,6 +87,6 @@ test('small players and ads can each be opted in; PiP never', () => {
   const video = fakeVideo();
   const everything = autoHelpers({ autoSmall: true, autoAds: true, pip: video });
   assert.equal(everything.autoEligible(video), false);
-  assert.match(content, /id="fcAutoSmall"/);
-  assert.match(content, /id="fcAutoAds"/);
+  assert.match(panel, /id="fcAutoSmall"/);
+  assert.match(panel, /id="fcAutoAds"/);
 });

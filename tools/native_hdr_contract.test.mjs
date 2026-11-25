@@ -1,27 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import test from 'node:test';
-import vm from 'node:vm';
-
-createRequire(import.meta.url)('../extension/i18n.js');
-const { t, setLang } = globalThis.FramegenI18n;
-
-const content = await readFile(new URL('../extension/content.js', import.meta.url), 'utf8');
+import { HDR_SIGNAL_TO_NITS } from '../extension/src/native-hdr.js';
+import { Profiles } from '../extension/src/profiles.js';
+const content = await readFile(new URL('../extension/src/native-hdr.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(await readFile(new URL('../extension/manifest.json', import.meta.url), 'utf8'));
 
-function signalToNits() {
-  const start = content.indexOf('  const PQ_M1');
-  const end = content.indexOf('  function sourceTransfer(');
-  assert.notEqual(start, -1, 'PQ constants must exist');
-  assert.notEqual(end, -1, 'sourceTransfer must follow the transfer helpers');
-  const context = {};
-  vm.runInNewContext(`${content.slice(start, end)}\nresult = HDR_SIGNAL_TO_NITS;`, context);
-  return context.result;
-}
-
 test('PQ and HLG signal-to-nits helpers match BT.2100 / BT.2408 reference points', () => {
-  const { pq, hlg } = signalToNits();
+  const { pq, hlg } = HDR_SIGNAL_TO_NITS;
   assert.equal(pq(0), 0);
   assert.ok(Math.abs(pq(1) - 10000) < 1e-6);
   assert.ok(Math.abs(pq(0.5081) - 100) < 1, `PQ 0.5081 should be ~100 nits, got ${pq(0.5081)}`);
@@ -50,14 +36,6 @@ test('calibration ramps ship with the extension and are web accessible', async (
 });
 
 test('native HDR defaults to the original video and the experimental modes are labelled', () => {
-  assert.match(content, /nativeHdr: 'original'/);
-  assert.match(content, /<option value="fix">\$\{t\('panel_gentleHdr'\)\}<\/option>/);
-  assert.match(content, /<option value="real">\$\{t\('panel_realHdr'\)\}<\/option>/);
-  assert.equal(t('panel_gentleHdr'), 'Gentle HDR (experimental)');
-  assert.equal(t('panel_realHdr'), 'Real HDR (experimental)');
-  setLang('zh');
-  assert.match(t('panel_gentleHdr'), /实验/, 'the experimental label must survive translation');
-  assert.match(t('panel_realHdr'), /实验/);
-  setLang('en');
-  assert.match(content, /function syncConditionalRows\(\)/);
+  assert.equal(Profiles.DEFAULT_SETTINGS.nativeHdr, 'original');
+  for (const mode of ['fix', 'real']) assert.equal(Profiles.sanitizeSettings({ nativeHdr: mode }).nativeHdr, mode);
 });

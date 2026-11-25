@@ -1,8 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "__MSG_extName__",
-  "version": "1.4.7",
+  "name": "__MSG_extension_name__",
   "default_locale": "en",
+  "version": "2.1.2",
+  "version_name": "2.1.2",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "action": {
     "default_title": "Framegen",
     "default_popup": "popup.html",
@@ -24,18 +28,18 @@
   "declarative_net_request": {
     "rule_resources": [{ "id": "cors_media", "enabled": true, "path": "rules.json" }]
   },
-  "description": "__MSG_extDescription__",
+  "description": "__MSG_extension_description__",
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["i18n.js", "cadence.js", "profile-store.js", "content.js"],
+      "js": ["content.js"],
       "run_at": "document_idle",
       "all_frames": true
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["rt/*", "assets/*"],
+      "resources": ["src/*", "engine/*", "rt/*", "assets/*", "_locales/*"],
       "matches": ["<all_urls>"]
     }
   ],

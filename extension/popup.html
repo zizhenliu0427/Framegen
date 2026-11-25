@@ -1,108 +1,102 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<style>
-  body { width: 300px; margin: 0; background: #131418; color: #e8e8e8;
-         font: 12px/1.5 system-ui; user-select: none; }
-  .wrap { padding: 12px 16px 10px; }
-  .title { font: 600 15px system-ui; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; }
-  .dot.on { background: #19c37d; box-shadow: 0 0 8px rgba(25,195,125,.7); }
-  .ver { color: #667; font: 400 10px system-ui; }
-  .tabs { display: flex; gap: 4px; margin-bottom: 10px; background: #1c1e24;
-          border-radius: 9px; padding: 3px; }
-  .tabs button { flex: 1; border: none; background: none; color: #9aa0aa; font: 600 11px system-ui;
-                 padding: 5px 0; border-radius: 7px; cursor: pointer; transition: background .15s, color .15s; }
-  .tabs button.act { background: #2c2f36; color: #fff; }
-  .full-settings { width: 100%; height: 34px; display: flex; align-items: center;
-                   justify-content: space-between; margin: 0 0 10px; padding: 0 10px;
-                   border: 1px solid #28684f; border-radius: 7px; background: #17241f;
-                   color: #8be2bc; font: 600 11px system-ui; cursor: pointer; }
-  .full-settings:hover { border-color: #3d9672; background: #1b2b24; color: #a4edcd; }
-  .full-settings:focus-visible { outline: 2px solid #19c37d; outline-offset: 2px; }
-  .full-settings svg { flex: 0 0 auto; }
-  #state { font: 600 12px system-ui; margin-bottom: 8px; color: #aab; }
-  #state.on { color: #7ee2b8; }
-  hr { border: none; border-top: 1px solid rgba(255,255,255,.1); margin: 8px 0; }
-  #stat { font: 11px/1.8 ui-monospace, monospace; color: #9c9; white-space: pre-wrap; }
-  #sys { font: 11px/1.7 system-ui; color: #8a8f98; white-space: pre-wrap; }
-  #sys.warn { color: #ffd88a; }
-  .hint { margin-top: 10px; font: 10px system-ui; color: #667; }
-  #help h4 { font: 600 12px system-ui; color: #cdd3dd; margin: 10px 0 3px; }
-  #help h4:first-child { margin-top: 0; }
-  #help p, #help ol { margin: 0 0 4px; color: #9aa0aa; font: 11px/1.6 system-ui; }
-  #help ol { padding-left: 16px; }
-  .foot { display: flex; justify-content: space-between; align-items: center;
-          margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.08); }
-  .foot a { color: #7ab8ff; font: 11px system-ui; text-decoration: none; display: flex;
-            align-items: center; gap: 5px; }
-  .foot a:hover { text-decoration: underline; }
-  .foot .v { color: #556; font: 10px system-ui; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Framegen</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <div class="title"><span class="dot" id="dot"></span>Framegen <span class="ver" id="ver"></span></div>
-  <div class="tabs">
-    <button id="tabStatus" class="act" data-i18n="popup_status">Status</button>
-    <button id="tabHelp" data-i18n="popup_help">Help</button>
-  </div>
-  <button id="fullSettings" class="full-settings" type="button">
-    <span data-i18n="popup_fullSettings">Full settings</span>
-    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-      <path fill="currentColor" d="M3 2h4v2H4v8h8V9h2v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm6 0h5v5h-2V5.4L7.7 9.7 6.3 8.3 10.6 4H9V2Z"/>
-    </svg>
-  </button>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" width="20" height="20" alt="">
+      <h1>Framegen</h1>
+      <span id="ver" class="version"></span>
+    </div>
+    <button id="tabHelp" class="button button-quiet view-button" type="button" aria-controls="help" aria-expanded="false">
+      <span id="openHelp" data-i18n="help">Help</span>
+      <span id="closeHelp" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m11 5-7 7 7 7M4 12h16"/>
+        </svg>
+        <span data-i18n="status">Status</span>
+      </span>
+    </button>
+  </header>
 
-  <div id="status">
-    <div id="state">-</div>
-    <div id="stat"></div>
-    <hr>
-    <div id="sys"></div>
-    <div class="hint" data-i18n="popup_hint">Controls and settings live inside the player: hover a video,
-      the FG and ⚙ buttons appear on the left.</div>
-  </div>
+  <main>
+    <div id="status">
+      <section id="playerStatus" class="player-status" data-state="idle" data-i18n-aria-label="status">
+        <h2 id="state" aria-live="polite">Checking this tab…</h2>
+        <p id="stateHint" class="state-hint" hidden></p>
 
-  <div id="help" style="display:none">
-    <h4 data-i18n="popup_help_noGpu">"No GPU adapter" / does not start</h4>
-    <p data-i18n-html="popup_help_noGpuDesc">WebGPU is switched off in your Chrome - the fix takes a minute:</p>
-    <ol>
-      <li data-i18n-html="popup_help_step_openSettings">Open <b>chrome://settings/system</b></li>
-      <li data-i18n="popup_help_step_enableAccel">Enable "Use graphics acceleration when available"</li>
-      <li data-i18n="popup_help_step_restart">Fully restart Chrome</li>
-    </ol>
-    <p data-i18n="popup_help_driverHint">Still nothing? Update the GPU driver from NVIDIA/AMD/Intel - old drivers
-       get blocklisted by Chrome.</p>
-    <h4 data-i18n="popup_help_dualGpu">Two GPUs (laptop)</h4>
-    <p data-i18n="popup_help_dualGpuDesc">Chrome on Windows often lands on the integrated GPU - fps barely improves.</p>
-    <ol>
-      <li data-i18n="popup_help_step_winGraphics">Windows Settings → System → Display → Graphics</li>
-      <li data-i18n="popup_help_step_addChrome">Add Chrome → High performance</li>
-      <li data-i18n="popup_help_step_restart">Fully restart Chrome</li>
-    </ol>
-    <p data-i18n="popup_help_dualGpuCheck">Check: the GPU line on the Status tab should show the discrete card.</p>
-    <h4 data-i18n="popup_help_requirements">Requirements</h4>
-    <p data-i18n="popup_help_requirementsDesc">Recent desktop Chrome/Edge and a GPU from roughly 2016 or newer.
-       Firefox, Safari and phones - no.</p>
-    <h4 data-i18n="popup_help_howToUse">How to use</h4>
-    <p data-i18n="popup_help_howToUseDesc">Hover any video → the FG (on/off) and ⚙ (settings) buttons appear on the left.
-       Settings include Compare - an original/processed split slider.</p>
-    <h4 data-i18n="popup_help_notWork">What does not work</h4>
-    <p data-i18n="popup_help_notWorkDesc">Netflix, Crunchyroll and other DRM sites - the browser never hands us their
-       pixels, a platform limitation. On some sites the video may reload for a couple
-       of seconds the first time you enable FG (CORS) - that is normal.</p>
-  </div>
+        <dl id="details" class="details" hidden>
+          <div><dt data-i18n="popup_gpu_label">Graphics card</dt><dd id="gpu"></dd></div>
+          <div><dt>WebGPU</dt><dd data-i18n="popup_webgpu_available">Available</dd></div>
+        </dl>
+      </section>
+      <div id="gpuNotice" class="gpu-notice" hidden>
+        <p data-i18n="popup_integrated">Integrated GPU in use.</p>
+        <button id="showGpuHelp" class="text-button" type="button" data-i18n="popup_switch_gpu">How to switch GPUs</button>
+      </div>
+    </div>
 
-  <div class="foot">
-    <a href="https://github.com/MONZikWasTaken/Framegen" target="_blank">
-      <svg width="13" height="13" viewBox="0 0 16 16" fill="#7ab8ff"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-      GitHub</a>
-    <button id="langSwitch" style="border:none;background:none;color:#9aa0aa;font:11px system-ui;cursor:pointer;padding:2px 5px;border-radius:4px;transition:background .15s" onmouseover="this.style.background='#2a2d33'" onmouseout="this.style.background='none'">🌐 EN</button>
-    <span class="v" data-i18n="popup_footer_license">Framegen · free for personal use</span>
-  </div>
-</div>
-<script src="i18n.js"></script>
-<script src="popup.js"></script>
+    <section id="help" class="help" data-i18n-aria-label="help" hidden>
+      <details name="help-topic" open>
+        <summary data-i18n="how_to_use">How to use</summary>
+        <p data-i18n="how_to_use_hint"></p>
+      </details>
+      <details name="help-topic">
+        <summary data-i18n="no_adapter_title">GPU adapter and startup issues</summary>
+        <p data-i18n="webgpu_help_intro"></p>
+        <ol>
+          <li><span data-i18n="open">Open</span> <b>chrome://settings/system</b></li>
+          <li data-i18n="chrome_acceleration"></li>
+          <li data-i18n="restart_browser"></li>
+        </ol>
+        <p data-i18n="driver_update"></p>
+      </details>
+      <details name="help-topic" id="gpuHelp">
+        <summary data-i18n="laptop_gpus">Two GPUs (laptop)</summary>
+        <p data-i18n="laptop_gpus_hint"></p>
+        <ol>
+          <li data-i18n="windows_graphics"></li>
+          <li data-i18n="windows_high_performance"></li>
+          <li data-i18n="restart_it"></li>
+        </ol>
+        <p data-i18n="check_gpu"></p>
+      </details>
+      <details name="help-topic">
+        <summary data-i18n="requirements">Requirements</summary>
+        <p data-i18n="requirements_hint"></p>
+      </details>
+      <details name="help-topic">
+        <summary data-i18n="limitations">Limitations</summary>
+        <p data-i18n="limitations_hint"></p>
+      </details>
+    </section>
+
+    <div class="actions">
+      <div class="popup-language">
+        <label for="interfaceLanguage" data-i18n="language">Interface language</label>
+        <span class="select-field"><select id="interfaceLanguage"></select></span>
+      </div>
+      <p id="languageError" class="language-error" role="status" hidden></p>
+      <button id="fullSettings" class="button button-quiet full-settings" type="button">
+        <span data-i18n="advanced_settings">Advanced settings</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7M7.5 7H17v9.5"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <a href="https://github.com/MONZikWasTaken/Framegen" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="https://github.com/getflyhigh/flyhigh-engine" target="_blank" rel="noopener noreferrer" data-i18n="flyhigh_engine_link">FlyHigh engine</a>
+    <span class="license">MIT</span>
+  </footer>
 </body>
 </html>

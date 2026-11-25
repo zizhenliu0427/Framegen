@@ -22,7 +22,7 @@ cargo build --release -p framegen --features "bin trt" --bin rife-trt   # native
 ## Layout
 
 ```
-extension/          Chrome MV3 extension (content.js = full pipeline)
+extension/          Browser extension (content.js loads src/main.js; FlyHigh browser engine in engine/)
 web/                WGSL runtime (rt/), player demo, parity harness (rt_test.html)
 crates/rife-core/   Frame, FrameInterpolator trait, prepost (to_input/from_output) - no candle/cuda deps
 crates/rife-wgpu/   the WGSL kernels hosted on native wgpu (Vulkan/DX12/Metal)
