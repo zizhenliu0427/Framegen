@@ -9,7 +9,7 @@ export const OUTPUT_SLOTS = 8;
 // Scene cuts at a mean cell difference above 90 / 765: the threshold the extension has used since 1.0 (the engine's
 // default 0.08 flags fast anime action as cuts).
 const SCENE_CUT = 90 / 765;
-const HELD_FRAMES = { mean: 2.5 / 765, max: 45 / 765 };
+export const HELD_FRAMES = { mean: 2.5 / 765, max: 45 / 765 };
 
 function fetchOk(url, as) {
   return fetch(url).then(r => {
@@ -155,7 +155,7 @@ export class EngineBackend {
       mode: spec.video ? 'video' : 'realtime',
       cadence: spec.video,
       sceneCut: { threshold: SCENE_CUT },
-      heldFrames: spec.anime ? HELD_FRAMES : null,
+      heldFrames: spec.anime && !spec.filterDuplicates ? HELD_FRAMES : null,
       inputs: INPUT_SLOTS,
       outputs: OUTPUT_SLOTS,
     };

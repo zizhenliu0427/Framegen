@@ -174,6 +174,19 @@
 
           <div class="setting-row">
             <div class="setting-copy">
+              <label for="duplicateFrames" data-i18n="duplicate_frames">Duplicate frames</label>
+              <p id="duplicateFramesHint" data-i18n="duplicate_frames_hint">Auto detects regular frame repeats and follows frame rate changes during playback. For alternating original and generated frames, choose which frames to keep.</p>
+            </div>
+            <select id="duplicateFrames" name="duplicateFrames" aria-describedby="duplicateFramesHint">
+              <option value="auto" data-i18n="auto">Auto</option>
+              <option value="first" data-i18n="duplicate_frames_first">60 → 30 · Keep odd frames</option>
+              <option value="second" data-i18n="duplicate_frames_second">60 → 30 · Keep even frames</option>
+              <option value="off" data-i18n="off">Off</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
               <label for="anime" data-i18n="animation">Animation mode</label>
               <p id="animeHint" data-i18n="animation_hint">For drawn content: frames the animation repeats are not blended into the next drawing.</p>
             </div>

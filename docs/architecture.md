@@ -12,7 +12,11 @@ Per source frame (`requestVideoFrameCallback`), in `src/player.js`:
    small input), dead-banded so player chrome does not rebuild the stream every tick;
 2. `stream.nextInput(inUse)`: a slot the stream no longer reads and the host no longer shows; the frame goes in through
    the adapters' `VideoSource` (an `importExternalTexture` pass, or a 2D canvas on browsers without external textures);
-3. `stream.classify(previous, slot)`: motion, cut or hold (the held-frame thresholds are on in Anime mode);
+3. `stream.classify(previous, slot)` compares the new texture with the last retained input. Auto looks for regular
+   repeat patterns spanning up to 30 input ticks and requires at least three matching cycles. For a fractional
+   cadence such as 24 fps in 60 fps, it corrects the alternating two- and three-tick gaps to an even source grid
+   within one input tick of media time. Both the Pacer and the stream receive those timestamps. A pattern mismatch
+   passes the current frame through. Fixed odd/even modes select by frame parity before the texture upload.
 4. `pacer.sourceFrame(now, { id, ptsMs, kind, motion, skipped })`: the requests it returns are the previous pair's mids
    that must go out before the pair changes; they are generated at once;
 5. `stream.push(slot, pts)` (`pushTimed` every thirtieth call: the pair cost for the Pacer); in video mode the pair
@@ -32,7 +36,8 @@ passed to `nextInput`; the ring grows up to 24 slots.
 | Setting | Engine |
 |---|---|
 | Quality (288 to 1080) | session `internal` = the rung, clamped to the frame |
-| Anime mode | stream `heldFrames` on, `repair` 2, Pacer motion units from the classifier |
+| Duplicate frames | Auto detects regular repeats across frame rates; fixed odd/even halves 60 fps input; Off passes every frame |
+| Anime mode | Held-frame thresholds, `repair` 2, Pacer motion units from the classifier. When filtering duplicates the host applies the hold/step rule to retained inputs so a discarded repeat cannot suppress the next moving pair. |
 | Anime cadence smoothing (with Anime mode and repair) | stream `mode: 'video'`, `cadence: true`, Pacer `lookahead` |
 | Repeating-pattern repair | session `repair` 1 (2 in Anime mode), 0 when off |
 | Sharper edges | session `render: 'bicubic'`, else `'bilinear'` |

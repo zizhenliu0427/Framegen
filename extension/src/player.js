@@ -3,7 +3,8 @@
 // on each tick and what to generate for the coming ones (the engine's ARCHITECTURE.md, the Pacer). Everything GPU-side lives on
 // the backend's device: the stream's slots, the canvas, the upscaler.
 import { log } from './log.js';
-import { loadEngine, tuneStore, SIZES } from './engine.js';
+import { loadEngine, tuneStore, SIZES, HELD_FRAMES } from './engine.js';
+import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
 import { calibratedCurve, sourceTransfer } from './native-hdr.js';
@@ -40,7 +41,7 @@ function planWarning(plan, message = t) {
   return plan.warning;
 }
 
-export const STREAM_KEYS = ['res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr'];
+export const STREAM_KEYS = ['res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'duplicateFrames'];
 export const PACER_KEYS = ['factor', 'targetFps', 'fpsLimit', 'limitToDisplay', 'fillDisplay', 'motionAdaptive', 'anime', 'cadenceSmoothing', 'periodicRepair'];
 export const PRESENT_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'hdr', 'sharpness', 'pictureMode'];
 export const MODE_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'canvas4k', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'compare'];
@@ -88,8 +89,7 @@ export class Player {
     this.compareRing = [];
     this.lastShownSource = -1;
     this.busyEpoch = null;
-    this.lastPts = null;
-    this.lastPresentedFrames = null;
+    this.cadence = new DuplicateCadence();
     this.sourceIntervalMs = 42;
     this.stats = this.freshStats();
     this.nextUiAt = 0;
@@ -223,7 +223,7 @@ export class Player {
   buildSpec(width, height) {
     const c = this.cfg;
     const spec = { width, height, res: c.res, repair: this.repairLevel(), render: c.renderCubic ? 'bicubic' : 'bilinear',
-      guard: !!c.guard, video: this.videoMode(), anime: !!c.anime, tune: null };
+      guard: !!c.guard, video: this.videoMode(), anime: !!c.anime, filterDuplicates: c.duplicateFrames !== 'off', tune: null };
     spec.tune = tuneStore.get(this.backend.tuneKey(spec));
     return spec;
   }
@@ -337,8 +337,7 @@ export class Player {
     this.outputSlots = [];
     this.compareRing = [];
     this.lastShownSource = -1;
-    this.lastPts = null;
-    this.lastPresentedFrames = null;
+    this.cadence = new DuplicateCadence();
   }
 
   // A seek, a new source, a rate change: forget the pushed frames and the output grid.
@@ -716,22 +715,15 @@ export class Player {
       this.ensureStream(w, h);
       stream = this.stream;
       const pts = Number.isFinite(metadata?.mediaTime) ? metadata.mediaTime * 1000 : now * this.playbackRate();
-      const presented = Number(metadata?.presentedFrames);
-      let skipped = 0;
-      if (Number.isFinite(presented)) {
-        if (this.lastPresentedFrames !== null && presented - this.lastPresentedFrames > 1) skipped = presented - this.lastPresentedFrames - 1;
-        this.lastPresentedFrames = presented;
-      }
-      if (this.lastPts !== null && pts > this.lastPts) {
-        const d = (pts - this.lastPts) / (skipped + 1);
-        if (d > 1 && d < 500) this.sourceIntervalMs = this.sourceIntervalMs * 0.9 + d * 0.1;
-      }
-      this.lastPts = pts;
+      const cadence = this.cadence;
+      if (cadence.advance(pts, metadata?.presentedFrames, this.cfg.duplicateFrames)) return;
 
       const slot = stream.nextInput(this.inUse());
       if (slot < 0) {
         if (stream.report().inputs < MAX_INPUTS) { stream.addInput(); this.presenter?.invalidate(); }
         this.stats.inputExhausted++;
+        cadence.missing++;
+        cadence.resetPattern();
         return;
       }
       this.source.write(slot, video);
@@ -742,18 +734,33 @@ export class Player {
       let kind = 'motion', motion;
       if (this.prev >= 0) {
         const c = await this.backend.nudge.wrap(stream.classify(this.prev, slot));
-        if (!this.running || epoch !== this.epoch || stream !== this.stream) return;
+        if (!this.running || epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
+        if (this.cfg.duplicateFrames === 'auto' && cadence.omitDuplicate(c)) return;
         kind = c.kind;
         motion = c.motion;
+        if (this.spec.filterDuplicates && this.spec.anime && !c.busy) {
+          const held = kind !== 'cut' && c.mean < HELD_FRAMES.mean && c.max < HELD_FRAMES.max;
+          if (held) kind = 'hold';
+          else if (cadence.lastKeptHold && !this.spec.video) kind = 'cut';
+          cadence.lastKeptHold = held;
+        }
       }
+      const skipped = cadence.missing;
+      cadence.missing = 0;
+      const sourcePts = pts - cadence.offsetMs;
+      if (cadence.keptPts != null && sourcePts > cadence.keptPts) {
+        const d = (sourcePts - cadence.keptPts) / (skipped + 1);
+        if (d > 1 && d < 500) this.sourceIntervalMs = this.sourceIntervalMs * 0.9 + d * 0.1;
+      }
+      cadence.keptPts = sourcePts;
       const t = performance.now();
       // media time as it is: the Pacer has the playback rate. Dividing here as well made a 60 fps video at 1.5x read as
       // 135 fps, and Auto stopped generating
-      const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: pts, kind, motion, skipped });
+      const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: sourcePts, kind, motion, skipped });
       this.generate(t, flush);
-      const p = this.costs.push(stream, slot, pts);
+      const p = this.costs.push(stream, slot, sourcePts);
       if (p.statsPending) await this.backend.nudge.wrap(stream.stats());
-      if (epoch !== this.epoch || stream !== this.stream) return;
+      if (epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
       this.prev = slot;
       const history = Math.max(3, Math.ceil(this.pacer.delayMs() / Math.max(1, this.sourceIntervalMs / this.playbackRate())) + 3);
       this.recent.push(slot);
@@ -1046,6 +1053,7 @@ export class Player {
       `buf ${r.delay_ms.toFixed(0)} · rAF ${r.display.display_hz}Hz · late ${r.late_avg_ms.toFixed(1)}`,
       `drop ${this.stats.drops} (${r.pressure.toFixed(1)}) · penalty ${r.penalty}+${r.strain_penalty}`,
       `cut ${r.counters.cuts} hold ${r.counters.holds} · motion ${r.motion_avg.toFixed(0)} · queue ${r.queued}`,
+      `dedup ${this.cfg.duplicateFrames} · omitted ${this.cadence.omitted}`,
       `${this.backend.class} · pool ${this.spec?.width}x${this.spec?.height}${this.spec?.video ? ' video' : ''}`,
     ].join('  ·  ');
   }

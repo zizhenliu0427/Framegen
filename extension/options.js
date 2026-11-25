@@ -200,6 +200,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   function readForm() {
     const candidate = {
+      duplicateFrames: $('duplicateFrames').value,
       nativeHdr: $('nativeHdr').value,
       nativeHdrGain: Number($('nativeHdrGain').value),
       rtxVideo: $('rtxVideo').checked ? 'auto' : 'off',
@@ -217,6 +218,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   function writeForm(settings) {
     const clean = Profiles.sanitizeSettings(settings);
+    $('duplicateFrames').value = clean.duplicateFrames;
     $('factor').value = String(clean.factor);
     $('targetFps').value = String(clean.targetFps);
     $('fpsLimit').value = String(Profiles.fpsLimitPresetIndex(clean.fpsLimit));

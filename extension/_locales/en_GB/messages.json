@@ -1,4 +1,16 @@
 {
+  "duplicate_frames": {
+    "message": "Duplicate frames"
+  },
+  "duplicate_frames_hint": {
+    "message": "Auto detects regular frame repeats and follows frame rate changes during playback. For alternating original and generated frames, choose which frames to keep."
+  },
+  "duplicate_frames_first": {
+    "message": "60 → 30 · Keep odd frames"
+  },
+  "duplicate_frames_second": {
+    "message": "60 → 30 · Keep even frames"
+  },
   "extension_name": {
     "message": "Framegen - Frame Interpolation"
   },
