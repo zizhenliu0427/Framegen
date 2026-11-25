@@ -45,7 +45,14 @@ test('each packaged locale has the English keys and preserves placeholders', () 
   }
   for (const locale of locales) {
     const messages = catalog(locale);
-    assert.deepEqual(Object.keys(messages).sort(), Object.keys(english).sort());
+    if (locale === 'en_GB') {
+      for (const [key, entry] of Object.entries(messages)) {
+        assert.ok(Object.hasOwn(english, key), key);
+        assert.notEqual(entry.message, english[key].message, key);
+      }
+    } else {
+      assert.deepEqual(Object.keys(messages).sort(), Object.keys(english).sort());
+    }
     for (const [key, { message }] of Object.entries(messages)) {
       assert.ok(message.trim(), `${locale}: ${key}`);
       assert.deepEqual(placeholders(message), placeholders(english[key].message), `${locale}: ${key}`);
@@ -112,6 +119,7 @@ test('settings changes switch catalogs, interpolate text and use English for a m
       assert.match(player.status().rateState, /Авто.*лимит браузера/);
     });
     for (const [locale, settings, preview] of [
+      ['en_GB', 'Settings', 'Previewing <Film> & TV'],
       ['ja', '設定', '「<Film> & TV」をプレビュー中'],
       ['zh_CN', '设置', '正在预览“<Film> & TV”'],
       ['en', 'Settings', 'Previewing <Film> & TV'],
@@ -123,6 +131,7 @@ test('settings changes switch catalogs, interpolate text and use English for a m
       assert.equal(getLanguage(), locale);
       assert.equal(t('settings'), settings);
       assert.equal(t('previewing', { name: '<Film> & TV' }), preview);
+      if (locale === 'en_GB') assert.match(t('picture_mode_hint'), /colour/);
     }
   } finally {
     globalThis.fetch = fetchCatalog;

@@ -763,8 +763,5 @@
   },
   "real_hdr": {
     "message": "Real HDR (experimental)"
-  },
-  "hdr_off": {
-    "message": "Off"
   }
 }

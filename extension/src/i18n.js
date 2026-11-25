@@ -1,5 +1,5 @@
 export const DEFAULT_LANGUAGE = 'en';
-export const LANGUAGES = Object.freeze({ en: 'English', en_GB: 'English (AU)', ru: 'Русский', ja: '日本語', zh_CN: '简体中文' });
+export const LANGUAGES = Object.freeze({ en: 'English', en_GB: 'English (UK/AU)', ru: 'Русский', ja: '日本語', zh_CN: '简体中文' });
 export const LANGUAGE_KEY = 'fcLanguage';
 
 export function chooseLanguage(preference, browserLanguages) {

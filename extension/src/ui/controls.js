@@ -593,7 +593,7 @@ export class Controls {
       <label class="fc-row"><span data-i18n="rtxUnblock"></span><input class="fc-sw" type="checkbox" id="fcRtxUnblock"></label>
       <label class="fc-row"><span data-i18n="macHdrFix"></span><input class="fc-sw" type="checkbox" id="fcMacHdr"></label>
       <label class="fc-row"><span data-i18n="canvas4k"></span><input class="fc-sw" type="checkbox" id="fc4K"></label>
-      <label class="fc-row"><span data-i18n="nativeHdr"></span><select class="fc-sel" id="fcNativeHdr"><option value="original" data-i18n="original_hdr"></option><option value="fix" data-i18n="gentle_hdr"></option><option value="real" data-i18n="real_hdr"></option><option value="off" data-i18n="hdr_off"></option></select></label>
+      <label class="fc-row"><span data-i18n="nativeHdr"></span><select class="fc-sel" id="fcNativeHdr"><option value="original" data-i18n="original_hdr"></option><option value="fix" data-i18n="gentle_hdr"></option><option value="real" data-i18n="real_hdr"></option><option value="off" data-i18n="off"></option></select></label>
       <label class="fc-row"><span data-i18n="nativeHdrGain"></span><select class="fc-sel" id="fcNativeHdrGain"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
       </div>
       <div class="fc-view" data-view="settings">

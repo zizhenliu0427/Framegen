@@ -763,8 +763,5 @@
   },
   "real_hdr": {
     "message": "リアル HDR（実験的）"
-  },
-  "hdr_off": {
-    "message": "オフ"
   }
 }
