@@ -200,6 +200,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   function readForm() {
     const candidate = {
+      fgMethod: $('fgMethod').value,
       duplicateFrames: $('duplicateFrames').value,
       nativeHdr: $('nativeHdr').value,
       nativeHdrGain: Number($('nativeHdrGain').value),
@@ -218,6 +219,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   function writeForm(settings) {
     const clean = Profiles.sanitizeSettings(settings);
+    $('fgMethod').value = clean.fgMethod;
     $('duplicateFrames').value = clean.duplicateFrames;
     $('factor').value = String(clean.factor);
     $('targetFps').value = String(clean.targetFps);

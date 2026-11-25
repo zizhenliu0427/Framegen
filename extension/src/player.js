@@ -3,7 +3,8 @@
 // on each tick and what to generate for the coming ones (the engine's ARCHITECTURE.md, the Pacer). Everything GPU-side lives on
 // the backend's device: the stream's slots, the canvas, the upscaler.
 import { log } from './log.js';
-import { loadEngine, tuneStore, SIZES, HELD_FRAMES } from './engine.js';
+import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
+import { OpticalFlowStream } from './optical-flow.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -41,7 +42,7 @@ function planWarning(plan, message = t) {
   return plan.warning;
 }
 
-export const STREAM_KEYS = ['res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'duplicateFrames'];
+export const STREAM_KEYS = ['res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'fgMethod', 'duplicateFrames'];
 export const PACER_KEYS = ['factor', 'targetFps', 'fpsLimit', 'limitToDisplay', 'fillDisplay', 'motionAdaptive', 'anime', 'cadenceSmoothing', 'periodicRepair'];
 export const PRESENT_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'hdr', 'sharpness', 'pictureMode'];
 export const MODE_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'canvas4k', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'compare'];
@@ -217,14 +218,14 @@ export class Player {
   // smoothing and repair on.
   videoMode() {
     const c = this.cfg;
-    return !!(c.anime && c.cadenceSmoothing && c.periodicRepair !== false);
+    return !!(!isFlowMethod(c.fgMethod) && c.anime && c.cadenceSmoothing && c.periodicRepair !== false);
   }
 
   buildSpec(width, height) {
     const c = this.cfg;
-    const spec = { width, height, res: c.res, repair: this.repairLevel(), render: c.renderCubic ? 'bicubic' : 'bilinear',
+    const spec = { width, height, fgMethod: c.fgMethod || 'flyhigh', res: c.res, repair: this.repairLevel(), render: c.renderCubic ? 'bicubic' : 'bilinear',
       guard: !!c.guard, video: this.videoMode(), anime: !!c.anime, filterDuplicates: c.duplicateFrames !== 'off', tune: null };
-    spec.tune = tuneStore.get(this.backend.tuneKey(spec));
+    if (!isFlowMethod(spec.fgMethod)) spec.tune = tuneStore.get(this.backend.tuneKey(spec));
     return spec;
   }
 
@@ -287,7 +288,13 @@ export class Player {
     const replacing = !!this.stream;
     const now = performance.now();
     this.freeStream();
-    this.stream = this.backend.openStream(spec);
+    const inputStream = this.backend.openStream(spec);
+    if (isFlowMethod(spec.fgMethod)) {
+      try { this.stream = new OpticalFlowStream(this.backend.device, inputStream, spec); }
+      catch (e) { inputStream.free(); throw e; }
+    } else {
+      this.stream = inputStream;
+    }
     this.source = new this.backend.adapters.VideoSource(this.backend.device, this.stream);
     this.spec = spec;
     this.streamKey = key;
@@ -304,7 +311,8 @@ export class Player {
       this.costs = new this.backend.adapters.CostSampler(this.costSink, this.backend.nudge);
     }
     log('stream', `${width}x${height}`, spec.video ? 'video' : 'realtime', `rung ${spec.res}`, `repair ${spec.repair}`, spec.tune ? 'tuned' : 'untuned', this.backend.class);
-    if (!spec.tune) this.scheduleTune(spec);
+    clearTimeout(this.tuneTimer);
+    if (!isFlowMethod(spec.fgMethod) && !spec.tune) this.scheduleTune(spec);
     return true;
   }
 
@@ -596,7 +604,7 @@ export class Player {
         } else throw e;
       }
       if (epoch !== this.epoch || this.video !== video) return;
-      if (this.cfg.fg && this.stream && !this.warmedUp) {
+      if (this.cfg.fg && this.stream && !isFlowMethod(this.spec?.fgMethod) && !this.warmedUp) {
         const stream = this.stream;
         const t0 = performance.now();
         try { await backend.warmUp(stream); } catch (e) { if (stream === this.stream) log('warm-up skipped', e); }
@@ -716,7 +724,7 @@ export class Player {
       stream = this.stream;
       const pts = Number.isFinite(metadata?.mediaTime) ? metadata.mediaTime * 1000 : now * this.playbackRate();
       const cadence = this.cadence;
-      if (cadence.advance(pts, metadata?.presentedFrames, this.cfg.duplicateFrames)) return;
+      cadence.advance(pts, metadata?.presentedFrames);
 
       const slot = stream.nextInput(this.inUse());
       if (slot < 0) {
@@ -758,6 +766,7 @@ export class Player {
       // 135 fps, and Auto stopped generating
       const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: sourcePts, kind, motion, skipped });
       this.generate(t, flush);
+      if (this.spec.fgMethod === 'flow') stream.continuous = kind === 'motion' && !skipped;
       const p = this.costs.push(stream, slot, sourcePts);
       if (p.statsPending) await this.backend.nudge.wrap(stream.stats());
       if (epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
@@ -1075,7 +1084,7 @@ export class Player {
     const hdr = !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
-      `engine: ${engine}`,
+      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)' }[this.spec?.fgMethod] || engine}`,
       `FG: ${c.fg ? 'on' : 'OFF'} · upscale: ${srState}`,
       `source: ${video?.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'unknown'}`,
       `output rate: ${this.rateState(r, tEnglish)}`,
@@ -1100,7 +1109,7 @@ export class Player {
     const r = this.report();
     const frameSize = this.spec || this.pictureInput;
     return {
-      running: this.running,
+      running: this.running, fgMethod: this.spec?.fgMethod || null,
       gpu: this.sys.gpu, integrated: this.sys.integrated, f16: this.sys.f16,
       engine: this.backend ? this.backend.class : null, blocked: this.blocked ? t('blocked_wasm') : null,
       fps: this.stats.fpsWin.length, factor: this.stats.factor,

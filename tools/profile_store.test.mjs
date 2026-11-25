@@ -35,7 +35,8 @@ const customSettings = Object.freeze({
   periodicRepair: false,
   cadenceSmoothing: false,
   renderCubic: false,
-  duplicateFrames: 'second',
+  fgMethod: 'flow',
+  duplicateFrames: 'off',
 });
 
 test('picture modes roundtrip through saved profiles without altering motion settings', () => {

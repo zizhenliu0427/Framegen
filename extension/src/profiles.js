@@ -9,7 +9,7 @@ const SETTINGS_KEYS = Object.freeze([
   'factor', 'targetFps', 'fpsLimit', 'anime', 'debug', 'res', 'hoverReveal', 'compare',
   'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay',
   'rtxVideo', 'rtxUnblock', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'canvas4k', 'autoSmall', 'autoAds',
-  'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'duplicateFrames',
+  'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'fgMethod', 'duplicateFrames',
 ]);
 const OUTPUT_RATES = Object.freeze(['auto', 'hz', 'target', 2, 3, 4, 5, 6]);
 const RESOLUTIONS = Object.freeze([288, 360, 480, 720, 1080]);
@@ -53,6 +53,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   periodicRepair: true,
   cadenceSmoothing: false,
   renderCubic: true,
+  fgMethod: 'flyhigh',
   duplicateFrames: 'auto',
 });
 const LEGACY_CURRENT_PROFILE = Object.freeze({
@@ -164,7 +165,8 @@ function sanitizeSettings(value = {}) {
     periodicRepair: booleanValue(source.periodicRepair, DEFAULT_SETTINGS.periodicRepair),
     cadenceSmoothing: booleanValue(source.cadenceSmoothing, DEFAULT_SETTINGS.cadenceSmoothing),
     renderCubic: booleanValue(source.renderCubic, DEFAULT_SETTINGS.renderCubic),
-    duplicateFrames: ['off', 'first', 'second'].includes(source.duplicateFrames) ? source.duplicateFrames : 'auto',
+    fgMethod: ['flow', 'flowLegacy'].includes(source.fgMethod) ? source.fgMethod : 'flyhigh',
+    duplicateFrames: source.duplicateFrames === 'off' ? 'off' : 'auto',
   };
 }
 

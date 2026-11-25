@@ -583,6 +583,19 @@ export class Controls {
       <div class="fc-view" data-view="picture">
       <div class="fc-looks" id="fcLooks" role="radiogroup" aria-label="Picture mode" data-i18n-aria-label="picture_mode"></div>
       <div class="fc-divider"></div>
+      <div class="fc-row"><span data-i18n="fg_method">Interpolation method</span>
+        <select class="fc-sel" id="fcFgMethod">
+          <option value="flyhigh">FlyHigh</option>
+          <option value="flowLegacy" data-i18n="flow_legacy">Flow (legacy)</option>
+          <option value="flow" data-i18n="flow_new">Flow (new)</option>
+        </select>
+      </div>
+      <div class="fc-row"><span data-i18n="duplicate_frames">Duplicate frames</span>
+        <select class="fc-sel" id="fcDuplicateFrames">
+          <option value="auto" data-i18n="auto">Auto</option>
+          <option value="off" data-i18n="off">Off</option>
+        </select></div>
+      <label class="fc-row"><span data-i18n="canvas4k">4K canvas</span><input class="fc-sw" type="checkbox" id="fc4K"></label>
       <div class="fc-row"><span data-i18n="sharpness">Sharpness</span>
         <div class="fc-seg" id="fcSharpness" role="radiogroup" aria-label="Sharpness" data-i18n-aria-label="sharpness"></div></div>
       <label class="fc-row"><span><span data-i18n="upscale">Upscale</span><small data-i18n="upscale_short_hint">2× neural resolution boost</small></span>
@@ -592,7 +605,6 @@ export class Controls {
       <label class="fc-row"><span data-i18n="rtxVideo"></span><input class="fc-sw" type="checkbox" id="fcRtx"></label>
       <label class="fc-row"><span data-i18n="rtxUnblock"></span><input class="fc-sw" type="checkbox" id="fcRtxUnblock"></label>
       <label class="fc-row"><span data-i18n="macHdrFix"></span><input class="fc-sw" type="checkbox" id="fcMacHdr"></label>
-      <label class="fc-row"><span data-i18n="canvas4k"></span><input class="fc-sw" type="checkbox" id="fc4K"></label>
       <label class="fc-row"><span data-i18n="nativeHdr"></span><select class="fc-sel" id="fcNativeHdr"><option value="original" data-i18n="original_hdr"></option><option value="fix" data-i18n="gentle_hdr"></option><option value="real" data-i18n="real_hdr"></option><option value="off" data-i18n="off"></option></select></label>
       <label class="fc-row"><span data-i18n="nativeHdrGain"></span><select class="fc-sel" id="fcNativeHdrGain"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
       </div>
@@ -714,6 +726,8 @@ export class Controls {
     q('#fcRtxUnblock').onchange = e => set({ rtxUnblock: e.currentTarget.checked });
     q('#fcMacHdr').onchange = e => set({ macHdrFix: e.currentTarget.checked });
     q('#fc4K').onchange = e => set({ canvas4k: e.currentTarget.checked });
+    q('#fcFgMethod').onchange = e => set({ fgMethod: e.currentTarget.value });
+    q('#fcDuplicateFrames').onchange = e => set({ duplicateFrames: e.currentTarget.value });
     q('#fcAutoSmall').onchange = e => set({ autoSmall: e.currentTarget.checked });
     q('#fcAutoAds').onchange = e => set({ autoAds: e.currentTarget.checked });
     q('#fcSR').onchange = e => set({ sr: e.currentTarget.checked });
@@ -780,6 +794,12 @@ export class Controls {
     q('#fcRtxUnblock').checked = cfg.rtxUnblock;
     q('#fcMacHdr').checked = cfg.macHdrFix;
     q('#fc4K').checked = cfg.canvas4k;
+    const method = q('#fcFgMethod');
+    method.value = cfg.fgMethod;
+    this.syncCustomSelect(method);
+    const duplicates = q('#fcDuplicateFrames');
+    duplicates.value = cfg.duplicateFrames;
+    this.syncCustomSelect(duplicates);
     q('#fcAutoSmall').checked = cfg.autoSmall;
     q('#fcAutoAds').checked = cfg.autoAds;
     this.syncProfileSelection();

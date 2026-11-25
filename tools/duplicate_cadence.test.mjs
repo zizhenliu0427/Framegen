@@ -58,7 +58,7 @@ test('duplicated 59.94 and 60 fps video supplies the stream and pacer with movin
 test('static scenes, native motion and disabled detection keep their original timing', async () => {
   for (const [mode, hz, value] of [
     ['auto', 60, () => 1], ['auto', 60, i => i], ['auto', 30, i => i],
-    ['off', 60, i => i >> 1], ['first', 30, i => i], ['second', 24, i => i],
+    ['off', 60, i => i >> 1],
   ]) {
     const { feed, frames } = fixture(mode);
     for (let i = 1; i <= 32; i++) await feed(i, value(i), hz);
@@ -66,13 +66,10 @@ test('static scenes, native motion and disabled detection keep their original ti
   }
 });
 
-test('forced phases retain opposite frames across missed callbacks and count only lost original frames', async () => {
-  for (const [mode, parity] of [['first', 1], ['second', 0]]) {
-    const { feed, frames } = fixture(mode);
-    for (const i of [1, 2, 3, 4, 5, 8, 9, 10, 11]) await feed(i, i);
-    const kept = frames.slice(1);
-    assert.ok(kept.every(f => f.value % 2 === parity));
-    assert.equal(kept.reduce((n, f) => n + f.skipped, 0), 1);
+test('old manual duplicate modes load as auto and an explicit off stays off', () => {
+  for (const mode of ['first', 'second', 'auto', 'off']) {
+    const settings = Profiles.sanitizeSettings({ duplicateFrames: mode });
+    assert.equal(settings.duplicateFrames, mode === 'off' ? 'off' : 'auto');
   }
 });
 

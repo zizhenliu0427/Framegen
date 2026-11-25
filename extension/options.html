@@ -174,13 +174,22 @@
 
           <div class="setting-row">
             <div class="setting-copy">
+              <label for="fgMethod" data-i18n="fg_method">Interpolation method</label>
+            </div>
+            <select id="fgMethod" name="fgMethod">
+              <option value="flyhigh">FlyHigh</option>
+              <option value="flowLegacy" data-i18n="flow_legacy">Flow (legacy)</option>
+              <option value="flow" data-i18n="flow_new">Flow (new)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
               <label for="duplicateFrames" data-i18n="duplicate_frames">Duplicate frames</label>
-              <p id="duplicateFramesHint" data-i18n="duplicate_frames_hint">Auto detects regular frame repeats and follows frame rate changes during playback. For alternating original and generated frames, choose which frames to keep.</p>
+              <p id="duplicateFramesHint" data-i18n="duplicate_frames_hint">Auto detects regular frame repeats and follows frame rate changes during playback.</p>
             </div>
             <select id="duplicateFrames" name="duplicateFrames" aria-describedby="duplicateFramesHint">
               <option value="auto" data-i18n="auto">Auto</option>
-              <option value="first" data-i18n="duplicate_frames_first">60 → 30 · Keep odd frames</option>
-              <option value="second" data-i18n="duplicate_frames_second">60 → 30 · Keep even frames</option>
               <option value="off" data-i18n="off">Off</option>
             </select>
           </div>

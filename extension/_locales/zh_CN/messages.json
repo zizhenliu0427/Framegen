@@ -1,15 +1,18 @@
 {
+  "fg_method": {
+    "message": "补帧方式"
+  },
+  "flow_legacy": {
+    "message": "旧版 Flow"
+  },
+  "flow_new": {
+    "message": "新版 Flow"
+  },
   "duplicate_frames": {
     "message": "去除重复帧"
   },
   "duplicate_frames_hint": {
-    "message": "自动识别规律重复的画面，随片段帧率变化调整。如果原帧和生成帧交替出现，可手动选择保留奇数帧或偶数帧。"
-  },
-  "duplicate_frames_first": {
-    "message": "60 → 30 · 保留奇数帧"
-  },
-  "duplicate_frames_second": {
-    "message": "60 → 30 · 保留偶数帧"
+    "message": "自动识别规律重复的画面，随片段帧率变化调整。"
   },
   "extension_name": {
     "message": "Framegen - 视频插帧"

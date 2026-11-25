@@ -1,0 +1,801 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "gpu": "nvidia blackwell",
+  "precision": "portable-f16",
+  "phases": [
+    {
+      "phase": 0.75,
+      "rmse": 0,
+      "maximum": 0
+    },
+    {
+      "phase": 0.25,
+      "rmse": 0,
+      "maximum": 0
+    },
+    {
+      "phase": 1,
+      "rmse": 0,
+      "maximum": 0
+    },
+    {
+      "phase": 0,
+      "rmse": 0,
+      "maximum": 0
+    },
+    {
+      "phase": 0.5,
+      "rmse": 0,
+      "maximum": 0
+    }
+  ],
+  "rows": [
+    {
+      "scene": "Bunny-304",
+      "frame": 18251,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        }
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.98304,
+        "queueMs": 34.80000001192093
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": null,
+        "queueMs": 5.199999988079071
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18253,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 4
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 4.300000011920929
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18255,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 4.300000011920929
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 1.114112,
+        "queueMs": 4.300000011920929
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18257,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 3
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 4.199999988079071
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18259,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 3.900000035762787
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 1.114112,
+        "queueMs": 4
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18261,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 2.899999976158142
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 4.199999988079071
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18263,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 1.179648,
+        "queueMs": 4.199999988079071
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.100000023841858
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18265,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 2.899999976158142
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 8.600000023841858
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18267,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 3.300000011920929
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.399999976158142
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18269,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 1.179648,
+        "queueMs": 3.400000035762787
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 1.179648,
+        "queueMs": 4.399999976158142
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18271,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 3.799999952316284
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.099999964237213
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18273,
+      "blend": {
+        "psnr": 99,
+        "motionPsnr": null
+      },
+      "official": {
+        "target": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "flowToNative": {
+          "psnr": 99,
+          "motionPsnr": null
+        },
+        "temporalFlow": null,
+        "temporalNative": null
+      },
+      "flow": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.917504,
+        "queueMs": 3.5
+      },
+      "flyhigh": {
+        "psnr": 99,
+        "motionPsnr": null,
+        "ms": 0.8519680000000001,
+        "queueMs": 4.200000047683716
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18275,
+      "blend": {
+        "psnr": 44.45179160017706,
+        "motionPsnr": 38.49599875159794
+      },
+      "official": {
+        "target": {
+          "psnr": 33.73820248454574,
+          "motionPsnr": 27.628268109258997
+        },
+        "flowToNative": {
+          "psnr": 35.450473458401845,
+          "motionPsnr": 29.32322056549337
+        },
+        "temporalFlow": 1.9006156552330695,
+        "temporalNative": 10.480211081794195
+      },
+      "flow": {
+        "psnr": 46.57440814923596,
+        "motionPsnr": 40.840096474311764,
+        "ms": 0.98304,
+        "queueMs": 4.199999988079071
+      },
+      "flyhigh": {
+        "psnr": 47.78203947713944,
+        "motionPsnr": 37.842645476213136,
+        "ms": 0.720896,
+        "queueMs": 3.5
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18277,
+      "blend": {
+        "psnr": 48.820072221974456,
+        "motionPsnr": 49.98868091416863
+      },
+      "official": {
+        "target": {
+          "psnr": 34.236719011334685,
+          "motionPsnr": 29.931066122621534
+        },
+        "flowToNative": {
+          "psnr": 33.891179589174676,
+          "motionPsnr": 29.36220784062534
+        },
+        "temporalFlow": 1.687858857918363,
+        "temporalNative": 1.4818874621568012
+      },
+      "flow": {
+        "psnr": 48.553967708193355,
+        "motionPsnr": 47.76032955739173,
+        "ms": 1.114112,
+        "queueMs": 3.600000023841858
+      },
+      "flyhigh": {
+        "psnr": 48.15404439180326,
+        "motionPsnr": 45.50222409104474,
+        "ms": 0.720896,
+        "queueMs": 17.30000001192093
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18279,
+      "blend": {
+        "psnr": 52.06530059732977,
+        "motionPsnr": 50.07353166839997
+      },
+      "official": {
+        "target": {
+          "psnr": 34.46371347479392,
+          "motionPsnr": 29.938074205585316
+        },
+        "flowToNative": {
+          "psnr": 33.812634476312425,
+          "motionPsnr": 29.19732160155747
+        },
+        "temporalFlow": 0.6490586367245095,
+        "temporalNative": 1.3419813995690144
+      },
+      "flow": {
+        "psnr": 50.39946843332758,
+        "motionPsnr": 47.48334571324598,
+        "ms": 1.114112,
+        "queueMs": 3.800000011920929
+      },
+      "flyhigh": {
+        "psnr": 50.234302716267536,
+        "motionPsnr": 44.34844892446773,
+        "ms": 0.786432,
+        "queueMs": 4.599999964237213
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18281,
+      "blend": {
+        "psnr": 48.254762715642165,
+        "motionPsnr": 47.93506141687985
+      },
+      "official": {
+        "target": {
+          "psnr": 34.3150152350968,
+          "motionPsnr": 29.514962821437347
+        },
+        "flowToNative": {
+          "psnr": 34.06745104755637,
+          "motionPsnr": 29.39043438294508
+        },
+        "temporalFlow": 0.9126948775055679,
+        "temporalNative": 0.700890868596882
+      },
+      "flow": {
+        "psnr": 48.922187157514195,
+        "motionPsnr": 48.463377815063,
+        "ms": 1.4417920000000002,
+        "queueMs": 3.899999976158142
+      },
+      "flyhigh": {
+        "psnr": 48.19033463314852,
+        "motionPsnr": 45.77053579736117,
+        "ms": 0.786432,
+        "queueMs": 4.100000023841858
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18283,
+      "blend": {
+        "psnr": 48.26150891620575,
+        "motionPsnr": 46.96361954506301
+      },
+      "official": {
+        "target": {
+          "psnr": 35.63447757827169,
+          "motionPsnr": 29.61669118472937
+        },
+        "flowToNative": {
+          "psnr": 35.45924365267928,
+          "motionPsnr": 29.196885259889804
+        },
+        "temporalFlow": 1.15,
+        "temporalNative": 2.3875
+      },
+      "flow": {
+        "psnr": 48.1704022650656,
+        "motionPsnr": 46.5421550378674,
+        "ms": 0.98304,
+        "queueMs": 4.699999988079071
+      },
+      "flyhigh": {
+        "psnr": 47.78162523724731,
+        "motionPsnr": 42.37603852266011,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.600000023841858
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18285,
+      "blend": {
+        "psnr": 49.74102387626179,
+        "motionPsnr": 49.69788121716916
+      },
+      "official": {
+        "target": {
+          "psnr": 34.95338883691446,
+          "motionPsnr": 29.312759807662218
+        },
+        "flowToNative": {
+          "psnr": 34.98325548685875,
+          "motionPsnr": 29.127283440197807
+        },
+        "temporalFlow": 0.7427385892116183,
+        "temporalNative": 1.9349930843706777
+      },
+      "flow": {
+        "psnr": 51.6230853873254,
+        "motionPsnr": 51.53704718284554,
+        "ms": 1.179648,
+        "queueMs": 4.399999976158142
+      },
+      "flyhigh": {
+        "psnr": 49.652246931542116,
+        "motionPsnr": 44.34800602116205,
+        "ms": 0.786432,
+        "queueMs": 3.899999976158142
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18287,
+      "blend": {
+        "psnr": 49.360390590709756,
+        "motionPsnr": 42.90201615587573
+      },
+      "official": {
+        "target": {
+          "psnr": 37.09082124298986,
+          "motionPsnr": 29.409240881196176
+        },
+        "flowToNative": {
+          "psnr": 36.302997007422874,
+          "motionPsnr": 29.36093176440172
+        },
+        "temporalFlow": 1.5,
+        "temporalNative": 2.1666666666666665
+      },
+      "flow": {
+        "psnr": 49.546812260241154,
+        "motionPsnr": 44.15140352195873,
+        "ms": 1.245184,
+        "queueMs": 5.699999988079071
+      },
+      "flyhigh": {
+        "psnr": 48.93536199568053,
+        "motionPsnr": 47.46133571237297,
+        "ms": 0.720896,
+        "queueMs": 5.199999988079071
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18289,
+      "blend": {
+        "psnr": 48.21721019240768,
+        "motionPsnr": 48.26444322425892
+      },
+      "official": {
+        "target": {
+          "psnr": 37.63084156407442,
+          "motionPsnr": 28.96929607022889
+        },
+        "flowToNative": {
+          "psnr": 36.91973885254654,
+          "motionPsnr": 28.416358213209634
+        },
+        "temporalFlow": 2.963636363636364,
+        "temporalNative": 0.8909090909090909
+      },
+      "flow": {
+        "psnr": 47.37440774751182,
+        "motionPsnr": 47.188104440260624,
+        "ms": 0.98304,
+        "queueMs": 3
+      },
+      "flyhigh": {
+        "psnr": 47.48743177460877,
+        "motionPsnr": 43.40368225053303,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.800000011920929
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18291,
+      "blend": {
+        "psnr": 50.5225758098215,
+        "motionPsnr": 43.685151401039704
+      },
+      "official": {
+        "target": {
+          "psnr": 37.47655913905146,
+          "motionPsnr": 29.34845892192866
+        },
+        "flowToNative": {
+          "psnr": 37.1258899462742,
+          "motionPsnr": 28.975925850900058
+        },
+        "temporalFlow": 1.4666666666666666,
+        "temporalNative": 2.933333333333333
+      },
+      "flow": {
+        "psnr": 51.48840466214284,
+        "motionPsnr": 42.773643908824006,
+        "ms": 1.048576,
+        "queueMs": 3.300000011920929
+      },
+      "flyhigh": {
+        "psnr": 50.44159483018351,
+        "motionPsnr": 41.77931847170302,
+        "ms": 0.786432,
+        "queueMs": 4.399999976158142
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18293,
+      "blend": {
+        "psnr": 48.385623309369706,
+        "motionPsnr": 48.1308036086791
+      },
+      "official": {
+        "target": {
+          "psnr": 38.07694651309505,
+          "motionPsnr": 29.121245033886524
+        },
+        "flowToNative": {
+          "psnr": 37.415154985575,
+          "motionPsnr": 28.728764866970167
+        },
+        "temporalFlow": 2.4836601307189543,
+        "temporalNative": 0.9019607843137255
+      },
+      "flow": {
+        "psnr": 47.5040101162249,
+        "motionPsnr": 47.42499286582203,
+        "ms": 1.048576,
+        "queueMs": 3.599999964237213
+      },
+      "flyhigh": {
+        "psnr": 47.56687223811564,
+        "motionPsnr": 42.495837646793085,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.800000011920929
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18295,
+      "blend": {
+        "psnr": 49.47303956527239,
+        "motionPsnr": 36.48161280124643
+      },
+      "official": {
+        "target": {
+          "psnr": 49.1579469350298,
+          "motionPsnr": 35.606897142616425
+        },
+        "flowToNative": {
+          "psnr": 54.01830281374977,
+          "motionPsnr": 45.555160589850196
+        },
+        "temporalFlow": 3.4047619047619047,
+        "temporalNative": 5.119047619047619
+      },
+      "flow": {
+        "psnr": 49.95724651779389,
+        "motionPsnr": 37.38229105642421,
+        "ms": 0.98304,
+        "queueMs": 3.300000011920929
+      },
+      "flyhigh": {
+        "psnr": 49.09467961237233,
+        "motionPsnr": 36.3219021893046,
+        "ms": 0.98304,
+        "queueMs": 3.400000035762787
+      }
+    },
+    {
+      "scene": "Bunny-304",
+      "frame": 18297,
+      "blend": {
+        "psnr": 48.55445026244972,
+        "motionPsnr": 46.16709208283965
+      },
+      "official": {
+        "target": {
+          "psnr": 48.229308141469424,
+          "motionPsnr": 46.161740332539466
+        },
+        "flowToNative": {
+          "psnr": 53.478191258867,
+          "motionPsnr": 48.744520484969776
+        },
+        "temporalFlow": 2.85077519379845,
+        "temporalNative": 3.1647286821705425
+      },
+      "flow": {
+        "psnr": 48.556595083614255,
+        "motionPsnr": 47.04872073055422,
+        "ms": 1.179648,
+        "queueMs": 3.599999964237213
+      },
+      "flyhigh": {
+        "psnr": 48.211602690551906,
+        "motionPsnr": 43.345586067665636,
+        "ms": 0.8519680000000001,
+        "queueMs": 3.899999976158142
+      }
+    }
+  ]
+}

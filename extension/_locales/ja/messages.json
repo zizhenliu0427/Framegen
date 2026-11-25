@@ -1,15 +1,18 @@
 {
+  "fg_method": {
+    "message": "補間方式"
+  },
+  "flow_legacy": {
+    "message": "Flow（旧版）"
+  },
+  "flow_new": {
+    "message": "Flow（新版）"
+  },
   "duplicate_frames": {
     "message": "重複フレームの除去"
   },
   "duplicate_frames_hint": {
-    "message": "自動では規則的に繰り返されるフレームを検出し、再生中のフレームレートの変化に追従します。元のフレームと生成フレームが交互に並ぶ場合は、残すフレームを選べます。"
-  },
-  "duplicate_frames_first": {
-    "message": "60 → 30 · 奇数フレームを残す"
-  },
-  "duplicate_frames_second": {
-    "message": "60 → 30 · 偶数フレームを残す"
+    "message": "自動では規則的に繰り返されるフレームを検出し、再生中のフレームレートの変化に追従します。"
   },
   "extension_name": {
     "message": "Framegen - フレーム補間"

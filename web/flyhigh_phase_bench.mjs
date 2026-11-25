@@ -38,7 +38,7 @@ function captionFrame(frame, ctx, w, h) {
   return ctx.getImageData(0, 0, w, h).data;
 }
 
-function pixelErrors(actual, target, before, after) {
+export function pixelErrors(actual, target, before, after) {
   let sum = 0, motionSum = 0, motionCount = 0;
   for (let p = 0; p < target.length; p += 4) {
     const r = actual[p] - target[p], g = actual[p + 1] - target[p + 1], b = actual[p + 2] - target[p + 2];
