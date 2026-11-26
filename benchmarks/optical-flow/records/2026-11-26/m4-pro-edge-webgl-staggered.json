@@ -1,0 +1,1006 @@
+{
+  "date": "2026-11-26",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "baseline": "Installed trajectory guidance version from m4-pro-edge-webgl-guidance.json",
+  "sha256": {
+    "player.js": "11caa47401f70ef27b18da7223281fbe4a6b9ac96804342120e67d7a8d053271",
+    "webgl-player.js": "6a7d717c3c7e17e676d3585b03f9f287550e00e28e713008e6ecf6a2881f8e84",
+    "legacy-flow-webgl.js": "e41a518edf6267e25664b09a5a4cc32afbc1480a3761ad2a7557853c5276abf7",
+    "legacy-flow-webgl-shaders.js": "1c5e8e39a00e7adf7d39506efb68949e3a83afa6e87f2aaaae5cd6fda946a62e"
+  },
+  "method": {
+    "quality": "Isolated Edge uses the before and after extension WebGLFlowStream. Both receive identical RGBA input through write, classify and push. Five 1080p Xiph clips and synthetic motion/dissolve fixtures use endpoints 0,4,8,12 to predict 1/4,1/2,3/4 in each interval. The CPU quality harness requests every phase including on cuts to test isolated rendering. Each output is compared with the withheld frame. Motion mask sums absolute endpoint RGB changes >24 out of 765; temporal error is the mean absolute change of error on that mask. Nonlinear fade uses (frame/12)^1.4. Dim translation overlays 87% near-black. Non-fade cases include normal motion, flash, hard cuts, localized changes and moving text. Results are from short sequences.",
+    "timing": "Two independent runs with 16 alternating rounds per scene in each run. Six pre-uploaded pairs include one static and five moving pairs. Median and nearest-rank P95 wall time to a WebGL fence. Full includes motion estimation and all three intermediate frames. Batch amortizes the fence over four pairs. Decoding, thumbnails, first-time shader compilation, browser composition and scanout are outside the kernel timings. 4K inputs for kernel tests are upscaled.",
+    "product": "Ten seconds after warmup, local 3840x2160 H.264 decode and output, bundled 720p clip upscaled offline, media 24 fps played at 1.25x. Temporary unpacked extension and a fresh Edge profile per trial. Pacer counters count submitted original/intermediate frames. No physical 120 Hz measurement."
+  },
+  "timing": {
+    "1280x720": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.6425,
+          "p95_ms": 2.075
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.695,
+          "p95_ms": 0.785
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.1544,
+          "p95_ms": 1.4363
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.315,
+          "p95_ms": 2.04
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.7,
+          "p95_ms": 0.77
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.0175,
+          "p95_ms": 1.2612
+        }
+      }
+    },
+    "1920x1080": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.965,
+          "p95_ms": 2.495
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.7,
+          "p95_ms": 0.775
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.5131,
+          "p95_ms": 1.6412
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.95,
+          "p95_ms": 2.075
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.7,
+          "p95_ms": 0.79
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.3325,
+          "p95_ms": 1.5438
+        }
+      }
+    },
+    "3840x2160": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 4.0925,
+          "p95_ms": 4.83
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 1.435,
+          "p95_ms": 2.11
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 3.6419,
+          "p95_ms": 4.1238
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 3.5975,
+          "p95_ms": 4.325
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 1.4175,
+          "p95_ms": 2.115
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 3.1969,
+          "p95_ms": 3.6313
+        }
+      }
+    }
+  },
+  "quality": {
+    "five_live_clips": {
+      "before": {
+        "motion_psnr_db": 23.6699,
+        "full_psnr_db": 25.8989,
+        "temporal_error_8bit": 11.63
+      },
+      "after": {
+        "motion_psnr_db": 23.8895,
+        "full_psnr_db": 26.1037,
+        "temporal_error_8bit": 11.4012
+      }
+    },
+    "park": {
+      "before": {
+        "motion_psnr_db": 20.9088,
+        "full_psnr_db": 21.7484,
+        "temporal_error_8bit": 15.9786
+      },
+      "after": {
+        "motion_psnr_db": 21.2435,
+        "full_psnr_db": 22.0859,
+        "temporal_error_8bit": 15.3676
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "ped": {
+      "before": {
+        "motion_psnr_db": 22.7492,
+        "full_psnr_db": 24.2515,
+        "temporal_error_8bit": 13.6817
+      },
+      "after": {
+        "motion_psnr_db": 22.8197,
+        "full_psnr_db": 24.3238,
+        "temporal_error_8bit": 13.5356
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "town": {
+      "before": {
+        "motion_psnr_db": 29.1346,
+        "full_psnr_db": 30.4579,
+        "temporal_error_8bit": 8.3639
+      },
+      "after": {
+        "motion_psnr_db": 29.349,
+        "full_psnr_db": 30.6027,
+        "temporal_error_8bit": 8.3231
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "tree": {
+      "before": {
+        "motion_psnr_db": 30.6467,
+        "full_psnr_db": 31.6619,
+        "temporal_error_8bit": 7.3194
+      },
+      "after": {
+        "motion_psnr_db": 30.6823,
+        "full_psnr_db": 31.6843,
+        "temporal_error_8bit": 7.3017
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "rush": {
+      "before": {
+        "motion_psnr_db": 27.3158,
+        "full_psnr_db": 30.8069,
+        "temporal_error_8bit": 7.4272
+      },
+      "after": {
+        "motion_psnr_db": 27.3026,
+        "full_psnr_db": 30.7937,
+        "temporal_error_8bit": 7.4261
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "branches": {
+      "before": {
+        "motion_psnr_db": 23.2473,
+        "full_psnr_db": 22.1254,
+        "temporal_error_8bit": 11.467
+      },
+      "after": {
+        "motion_psnr_db": 23.7421,
+        "full_psnr_db": 23.3214,
+        "temporal_error_8bit": 10.7896
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "layers": {
+      "before": {
+        "motion_psnr_db": 35.0354,
+        "full_psnr_db": 37.6854,
+        "temporal_error_8bit": 1.6661
+      },
+      "after": {
+        "motion_psnr_db": 35.0484,
+        "full_psnr_db": 37.6877,
+        "temporal_error_8bit": 1.6462
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "fade": {
+      "before": {
+        "motion_psnr_db": 25.3172,
+        "full_psnr_db": 25.9751,
+        "temporal_error_8bit": 8.4909
+      },
+      "after": {
+        "motion_psnr_db": 31.2107,
+        "full_psnr_db": 31.786,
+        "temporal_error_8bit": 3.0879
+      },
+      "dissolve_flags": [
+        false,
+        true,
+        true
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "pan": {
+      "before": {
+        "motion_psnr_db": 38.7181,
+        "full_psnr_db": 41.3907,
+        "temporal_error_8bit": 1.5891
+      },
+      "after": {
+        "motion_psnr_db": 38.4001,
+        "full_psnr_db": 41.106,
+        "temporal_error_8bit": 1.5705
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "panY": {
+      "before": {
+        "motion_psnr_db": 41.0891,
+        "full_psnr_db": 43.0361,
+        "temporal_error_8bit": 2.1552
+      },
+      "after": {
+        "motion_psnr_db": 41.2262,
+        "full_psnr_db": 43.1695,
+        "temporal_error_8bit": 2.1283
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "panDiag": {
+      "before": {
+        "motion_psnr_db": 34.1984,
+        "full_psnr_db": 36.2029,
+        "temporal_error_8bit": 3.1155
+      },
+      "after": {
+        "motion_psnr_db": 34.4545,
+        "full_psnr_db": 36.4677,
+        "temporal_error_8bit": 3.0308
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "dim": {
+      "before": {
+        "motion_psnr_db": 48.3242,
+        "full_psnr_db": 54.731,
+        "temporal_error_8bit": 0.5529
+      },
+      "after": {
+        "motion_psnr_db": 48.1326,
+        "full_psnr_db": 54.6925,
+        "temporal_error_8bit": 0.5494
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "flash": {
+      "before": {
+        "motion_psnr_db": 10.5411,
+        "full_psnr_db": 10.5411,
+        "temporal_error_8bit": 51.7406
+      },
+      "after": {
+        "motion_psnr_db": 10.5279,
+        "full_psnr_db": 10.5279,
+        "temporal_error_8bit": 51.8121
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "cut"
+        ]
+      ]
+    },
+    "cuts": {
+      "before": {
+        "motion_psnr_db": 12.9511,
+        "full_psnr_db": 13.065,
+        "temporal_error_8bit": 39.2115
+      },
+      "after": {
+        "motion_psnr_db": 13.0126,
+        "full_psnr_db": 13.1254,
+        "temporal_error_8bit": 39.4949
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "cut"
+        ]
+      ]
+    },
+    "patch": {
+      "before": {
+        "motion_psnr_db": 25.5206,
+        "full_psnr_db": 37.4923,
+        "temporal_error_8bit": 9.9342
+      },
+      "after": {
+        "motion_psnr_db": 25.6349,
+        "full_psnr_db": 37.614,
+        "temporal_error_8bit": 9.8698
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "roll": {
+      "before": {
+        "motion_psnr_db": 10.0929,
+        "full_psnr_db": 16.5332,
+        "temporal_error_8bit": 63.3243
+      },
+      "after": {
+        "motion_psnr_db": 10.1635,
+        "full_psnr_db": 16.5603,
+        "temporal_error_8bit": 63.9178
+      },
+      "dissolve_flags": [
+        false,
+        false,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "ease": {
+      "before": {
+        "motion_psnr_db": 25.1233,
+        "full_psnr_db": 25.8602,
+        "temporal_error_8bit": 8.636
+      },
+      "after": {
+        "motion_psnr_db": 35.1013,
+        "full_psnr_db": 35.726,
+        "temporal_error_8bit": 1.8357
+      },
+      "dissolve_flags": [
+        false,
+        true,
+        true
+      ],
+      "scene_class_before_after": [
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ],
+        [
+          "cut",
+          "motion"
+        ]
+      ]
+    },
+    "fadeMotion": {
+      "before": {
+        "motion_psnr_db": 23.9124,
+        "full_psnr_db": 24.8212,
+        "temporal_error_8bit": 10.1621
+      },
+      "after": {
+        "motion_psnr_db": 27.3937,
+        "full_psnr_db": 28.2623,
+        "temporal_error_8bit": 5.3663
+      },
+      "dissolve_flags": [
+        false,
+        true,
+        false
+      ],
+      "scene_class_before_after": [
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "motion"
+        ],
+        [
+          "motion",
+          "motion"
+        ]
+      ]
+    },
+    "fastExposure": {
+      "before": {
+        "motion_psnr_db": 22.8735,
+        "full_psnr_db": 22.8733,
+        "temporal_error_8bit": 10.1403
+      },
+      "after": {
+        "motion_psnr_db": 25.3172,
+        "full_psnr_db": 25.3166,
+        "temporal_error_8bit": 5.671
+      },
+      "dissolve_flags": [
+        false,
+        true,
+        true
+      ],
+      "scene_class_before_after": [
+        [
+          "cut",
+          "cut"
+        ],
+        [
+          "cut",
+          "motion"
+        ],
+        [
+          "cut",
+          "motion"
+        ]
+      ]
+    }
+  },
+  "pixel_checks": [
+    {
+      "w": 321,
+      "h": 181,
+      "max": 0,
+      "checks": 48,
+      "mode": "guided"
+    },
+    {
+      "w": 321,
+      "h": 181,
+      "max": 0,
+      "checks": 48,
+      "mode": "fallback"
+    },
+    {
+      "w": 321,
+      "h": 181,
+      "max": 0,
+      "checks": 48,
+      "mode": "legacy"
+    },
+    {
+      "w": 854,
+      "h": 481,
+      "max": 0,
+      "checks": 48,
+      "mode": "guided"
+    },
+    {
+      "w": 854,
+      "h": 481,
+      "max": 0,
+      "checks": 48,
+      "mode": "fallback"
+    },
+    {
+      "w": 854,
+      "h": 481,
+      "max": 0,
+      "checks": 48,
+      "mode": "legacy"
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "max": 0,
+      "checks": 48,
+      "mode": "guided"
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "max": 0,
+      "checks": 48,
+      "mode": "fallback"
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "max": 0,
+      "checks": 48,
+      "mode": "legacy"
+    }
+  ],
+  "stream_playback": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "before",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 176,
+      "mids": 177,
+      "byPhase": [
+        176,
+        0,
+        134,
+        43
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.04912551440329218,
+      "seconds": 6.001400000035763,
+      "drawIntervalP95": 16.700000000000728,
+      "callbackHz": 59.98600326554716,
+      "canvasFps": 58.81960875760597
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "guided",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 176,
+      "mids": 176,
+      "byPhase": [
+        176,
+        0,
+        129,
+        47
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.055041152263374485,
+      "seconds": 6.0011000000238415,
+      "drawIntervalP95": 16.799999999999272,
+      "callbackHz": 59.989002016058684,
+      "canvasFps": 58.65591308236849
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "fallback",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 361,
+      "sources": 177,
+      "mids": 177,
+      "byPhase": [
+        177,
+        0,
+        169,
+        8
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 180,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.05401234567901234,
+      "seconds": 6.000100000023842,
+      "drawIntervalP95": 16.799999999999272,
+      "callbackHz": 60.1656639053625,
+      "canvasFps": 58.999016682820844
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "before",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 176,
+      "mids": 175,
+      "byPhase": [
+        176,
+        0,
+        158,
+        17
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.03420781893004115,
+      "seconds": 6.001300000011921,
+      "drawIntervalP95": 16.799999999999272,
+      "callbackHz": 59.987002815937366,
+      "canvasFps": 58.487327745538934
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "guided",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 175,
+      "mids": 176,
+      "byPhase": [
+        175,
+        0,
+        171,
+        5
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.036265432098765434,
+      "seconds": 6.001899999976158,
+      "drawIntervalP95": 16.700000000004366,
+      "callbackHz": 59.98100601500026,
+      "canvasFps": 58.481480864625254
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "fallback",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 176,
+      "mids": 176,
+      "byPhase": [
+        176,
+        0,
+        136,
+        40
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.0367798353909465,
+      "seconds": 6,
+      "drawIntervalP95": 16.799999999995634,
+      "callbackHz": 60,
+      "canvasFps": 58.666666666666664
+    }
+  ],
+  "product": {
+    "before": {
+      "method": "flowWebGL",
+      "seconds": 10.001300000011922,
+      "pool": {
+        "width": 3840,
+        "height": 2160,
+        "video": false
+      },
+      "requested": 4,
+      "factor": 4,
+      "sourceHz": 30,
+      "callbackHz": 60.00200006666889,
+      "pair": 10.4,
+      "mid": 0,
+      "present": 0,
+      "sources": 27,
+      "mids": 552,
+      "drops": 0,
+      "ticks": 600,
+      "gpuSkipped": 0,
+      "errors": [],
+      "rate": "4\u00d7 source",
+      "plan": null,
+      "stream": {
+        "inputs": 7,
+        "outputs": 20,
+        "flowGenerated": 1318
+      }
+    },
+    "after": {
+      "method": "flowWebGL",
+      "seconds": 10.0115,
+      "pool": {
+        "width": 3840,
+        "height": 2160,
+        "video": false
+      },
+      "requested": 4,
+      "factor": 4,
+      "sourceHz": 30,
+      "callbackHz": 60.00300015000751,
+      "pair": 7.9,
+      "mid": 2.3,
+      "present": 0,
+      "sources": 34,
+      "mids": 545,
+      "drops": 0,
+      "ticks": 600,
+      "gpuSkipped": 0,
+      "errors": [],
+      "rate": "4\u00d7 source",
+      "plan": null,
+      "stream": {
+        "inputs": 8,
+        "outputs": 20,
+        "flowGenerated": 1281
+      }
+    }
+  },
+  "pyramid_allocation_4k_bytes": {
+    "before": 22393472,
+    "after": 11196736,
+    "scope": "Packed luma texture payload across the seven levels, including the two banks and edge guards."
+  }
+}

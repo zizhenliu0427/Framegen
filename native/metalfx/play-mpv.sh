@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --auto) export FRAMEGEN_METALFX_FACTOR=auto ;;
+        --2x|--4x) export FRAMEGEN_METALFX_FACTOR=${1:2:1} ;;
+        --720p) export FRAMEGEN_METALFX_WORK_HEIGHT=720 ;;
+        --1080p) export FRAMEGEN_METALFX_WORK_HEIGHT=1080 ;;
+        --native) export FRAMEGEN_METALFX_WORK_HEIGHT=0 ;;
+        *) break ;;
+    esac
+    shift
+done
+root=$(cd "$(dirname "$0")/../.." && pwd)
+out="$root/output/metalfx"
+export FRAMEGEN_METALFX_FILTER="$out/framegen-metalfx.dylib"
+[[ -f $FRAMEGEN_METALFX_FILTER ]] || { echo 'Build with native/metalfx/build.sh --with-vapoursynth first' >&2; exit 1; }
+if [[ -z ${VSSCRIPT_PATH:-} ]] && command -v vapoursynth >/dev/null; then
+    export VSSCRIPT_PATH=$(vapoursynth get-vsscript)
+fi
+if [[ ${FRAMEGEN_METALFX_FACTOR:-auto} == auto ]]; then
+    export FRAMEGEN_METALFX_SCRIPT="$root/native/metalfx/mpv.vpy"
+    exec mpv --script="$root/native/metalfx/auto.lua" "$@"
+fi
+exec mpv --vf-add="vapoursynth=[$root/native/metalfx/mpv.vpy]:8:4" "$@"

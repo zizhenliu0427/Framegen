@@ -174,7 +174,7 @@ export async function boot() {
       controls.revealFor(2000);
       controls.place(r, v);
       // hovering a video signals intent: the weights and the kernels load now, so the click lands instantly
-      if (insideVideo && !player.backend && !player.backendLoading && !player.blocked && now - preloadFailedAt > 5000) {
+      if (insideVideo && player.requestedBackend !== 'metalfx' && !player.backend && !player.backendLoading && !player.blocked && now - preloadFailedAt > 5000) {
         player.preload().catch(err => { preloadFailedAt = performance.now(); if (!player.blocked) log('preload', err); });
       }
     } else {

@@ -15,6 +15,7 @@ identifiers, no telemetry of any kind.
 
 ## What stays on your device
 
+- When you enable the optional macOS MetalFX mode, the extension sends video-frame pixels to the Framegen host on your Mac. The host processes frames in memory and returns intermediate frames to the same tab.
 - Your settings (quality, interpolation factor, HUD visibility, etc.) are
   saved with the browser's extension storage (`chrome.storage.local`).
 - A one-time GPU kernel benchmark result is saved the same way so the

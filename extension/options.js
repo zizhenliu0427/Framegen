@@ -198,7 +198,17 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     mark(links[0].hash.slice(1));
   }
 
+  function syncMetalFXControls() {
+    const native = $('fg').checked && $('fgMethod').value === 'metalFX';
+    const factor = $('factor'), quality = $('res');
+    for (const option of factor.options) option.disabled = native && !['auto', '2', '4'].includes(option.value);
+    quality.querySelector('option[value="1080"]').disabled = native;
+    if (native && !['auto', '2', '4'].includes(factor.value)) factor.value = '2';
+    if (native && quality.value === '1080') quality.value = '720';
+  }
+
   function readForm() {
+    syncMetalFXControls();
     const candidate = {
       fgMethod: $('fgMethod').value,
       duplicateFrames: $('duplicateFrames').value,
@@ -232,8 +242,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     $('nativeHdrGain').value = String(clean.nativeHdrGain);
     $('rtxVideo').checked = clean.rtxVideo === 'auto';
     for (const key of BOOLEAN_FIELDS) $(key).checked = clean[key];
+    syncMetalFXControls();
     syncChoices();
-    updateRateControlVisibility(clean.factor);
+    updateRateControlVisibility($('factor').value);
   }
 
   function renderProfileSelect() {

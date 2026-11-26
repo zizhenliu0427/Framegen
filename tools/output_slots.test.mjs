@@ -11,7 +11,7 @@ function playerForTest(initialOutputs, write = () => true) {
   const pending = new Map();
   const skipped = [];
   const presented = [];
-  let nextFrame;
+  let nextPresent;
   player.settings = { cfg: { fg: true } };
   player.stats = {};
   player.nextUiAt = Infinity;
@@ -34,23 +34,49 @@ function playerForTest(initialOutputs, write = () => true) {
     generated(_now, id, output) { pending.set(id, { output }); },
     skipped(id) { skipped.push(id); },
     tick() {
-      return { present: { frame: nextFrame }, generate: [], factor: 2, dropped: 0 };
+      return { present: nextPresent, generate: [], factor: 2, dropped: 0 };
     },
   };
   player.stats.dropWin = [];
   player.present = frame => presented.push(frame);
   return {
     player, textures, pending, skipped, presented,
-    show(id, now) {
-      nextFrame = pending.get(id);
-      assert.ok(nextFrame, `request ${id} should be queued`);
+    show(id, now, dueMs) {
+      const frame = pending.get(id);
+      assert.ok(frame, `request ${id} should be queued`);
       pending.delete(id);
+      nextPresent = { frame, due_ms: dueMs };
+      player.tickBody(now);
+    },
+    showSource(source, now, dueMs) {
+      nextPresent = { frame: { source }, due_ms: dueMs };
       player.tickBody(now);
     },
   };
 }
 
 const request = (id, due_ms) => ({ id, due_ms });
+
+test('WebGL recycles superseded outputs while preserving equal deadlines, future frames and retimes', () => {
+  const { player, textures, presented, show, showSource } = playerForTest(5);
+  player.backend = { kind: 'webgl2' };
+  player.generate(100, [
+    request(1, 110), request(2, 120), request(3, 120), request(4, 140),
+    { ...request(5, 108), retime: true },
+  ]);
+
+  show(2, 150, 120);
+  player.generate(151, [request(6, 165), request(7, 170)]);
+  assert.deepEqual(textures, [6, 7, 3, 4, 5]);
+  show(3, 152, 120);
+  showSource(9, 158, 145);
+  assert.equal(player.outputSlots[3].token, null);
+  assert.equal(player.outputSlots[4].token, 5);
+  show(5, 159, 146);
+  show(6, 166, 165);
+  show(7, 171, 170);
+  assert.deepEqual(presented, [2, 3, 'source-9', 5, 6, 7]);
+});
 
 test('a full pool skips extra generation and presents the original frame before reusing its slot', () => {
   const { player, textures, skipped, presented, show } = playerForTest(8);

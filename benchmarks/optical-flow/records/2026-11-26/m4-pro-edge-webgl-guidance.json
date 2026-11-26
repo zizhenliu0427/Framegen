@@ -1,0 +1,454 @@
+{
+  "date": "2026-11-26",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "sha256": {
+    "legacy-flow-webgl-shaders.js": "c87a98bc2170522cee741d8122ef98a669c24a433e26158e8c06adb483e73af2",
+    "legacy-flow-webgl.js": "6933c95f9de95ec8b9ceaa10f160afce125110d5500643e18ed40258adc63edd",
+    "webgl-player.js": "4ad744ca81ce2e548aaa9c9dc018417d10afe8241957c402b954fc0aecce62a5"
+  },
+  "before_glsl_sha256": "749562bff1039b4c7cb70ae4edd4185bbd6ba20ba0ad3e1f379b4124b7f79d44",
+  "method": {
+    "quality": "Five 1080p Xiph sequences. Original frames 0, 4, 8 and 12 are inputs. Withheld quarter, half and three-quarter frames are ground truth. Separate synthetic branches, layers and fade fixtures. Motion mask selects pixels whose summed 8-bit RGB endpoint difference exceeds 24. PSNR pools squared errors; temporal error measures changes in RGB reconstruction error between consecutive generated frames in that mask.",
+    "timing": "Two independent isolated Edge runs, six input pairs (five moving plus static), 16 alternating measurement rounds per pair per run. Alternate A/B/B/A order between consecutive estimates to exercise the live pyramid cache. Wall time through GL fence, with input textures already uploaded. Full includes estimation plus all three outputs. Synthesis times the combined three-output draw. Batch amortizes the fence across four full pairs. P95 uses nearest rank. 4K timing uses upscaled fixtures.",
+    "playback": "Six seconds per configuration; the bundled clip was scaled offline and re-encoded to the measured decode size at 24 fps, then played at 1.25x. Direct video upload, real extension WebGLFlowStream and WebGLPresenter, fixture-driven display scheduler, isolated headless Edge, WebGPU unavailable. Counts are canvas submissions. Fallback run with floating-point render target extensions withheld. Display callbacks were approximately 60 Hz. An uncapped diagnostic did not sustain the input cadence and is excluded.",
+    "scratch": "One optional RGBA16F texture of ceil(width/4) × ceil(height/4), 4,147,200 additional bytes at 3840×2160. The integer fallback reuses the existing target allocation."
+  },
+  "timing": {
+    "1280x720": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.845,
+          "p95_ms": 2.25
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.69,
+          "p95_ms": 0.795
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.2044,
+          "p95_ms": 1.43
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.775,
+          "p95_ms": 2.11
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.695,
+          "p95_ms": 0.82
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.1769,
+          "p95_ms": 1.3863
+        }
+      }
+    },
+    "1920x1080": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.955,
+          "p95_ms": 2.595
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.69,
+          "p95_ms": 1.32
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.5775,
+          "p95_ms": 1.8563
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 1.95,
+          "p95_ms": 2.57
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 0.68,
+          "p95_ms": 0.795
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 1.485,
+          "p95_ms": 1.72
+        }
+      }
+    },
+    "3840x2160": {
+      "before": {
+        "full": {
+          "n": 192,
+          "median_ms": 4.63,
+          "p95_ms": 5.355
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 2.085,
+          "p95_ms": 2.75
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 4.1538,
+          "p95_ms": 4.655
+        }
+      },
+      "after": {
+        "full": {
+          "n": 192,
+          "median_ms": 4.065,
+          "p95_ms": 4.71
+        },
+        "synthesis": {
+          "n": 192,
+          "median_ms": 1.41,
+          "p95_ms": 2.055
+        },
+        "batch": {
+          "n": 192,
+          "median_ms": 3.635,
+          "p95_ms": 4.0363
+        }
+      }
+    }
+  },
+  "quality": {
+    "all_five_clips": {
+      "predictions": 45,
+      "before": {
+        "motion_psnr_db": 23.6191,
+        "temporal_error_8bit": 11.6935
+      },
+      "after": {
+        "motion_psnr_db": 23.6699,
+        "temporal_error_8bit": 11.63
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 23.7348,
+        "temporal_error_8bit": 11.4063
+      }
+    },
+    "park": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 20.8482,
+        "temporal_error_8bit": 16.1098
+      },
+      "after": {
+        "motion_psnr_db": 20.9088,
+        "temporal_error_8bit": 15.9786
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 20.818,
+        "temporal_error_8bit": 16.0121
+      }
+    },
+    "ped": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 22.7338,
+        "temporal_error_8bit": 13.7056
+      },
+      "after": {
+        "motion_psnr_db": 22.7492,
+        "temporal_error_8bit": 13.6817
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 23.0326,
+        "temporal_error_8bit": 13.0175
+      }
+    },
+    "town": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 29.0187,
+        "temporal_error_8bit": 8.4107
+      },
+      "after": {
+        "motion_psnr_db": 29.1346,
+        "temporal_error_8bit": 8.3639
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 29.8011,
+        "temporal_error_8bit": 8.1468
+      }
+    },
+    "tree": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 30.4821,
+        "temporal_error_8bit": 7.3821
+      },
+      "after": {
+        "motion_psnr_db": 30.6467,
+        "temporal_error_8bit": 7.3194
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 30.5748,
+        "temporal_error_8bit": 7.1442
+      }
+    },
+    "rush": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 27.3019,
+        "temporal_error_8bit": 7.427
+      },
+      "after": {
+        "motion_psnr_db": 27.3158,
+        "temporal_error_8bit": 7.4272
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 27.4852,
+        "temporal_error_8bit": 7.3454
+      }
+    },
+    "branches": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 23.2182,
+        "temporal_error_8bit": 11.9035
+      },
+      "after": {
+        "motion_psnr_db": 23.2473,
+        "temporal_error_8bit": 11.467
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 25.7299,
+        "temporal_error_8bit": 8.4377
+      }
+    },
+    "layers": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 34.4829,
+        "temporal_error_8bit": 1.7926
+      },
+      "after": {
+        "motion_psnr_db": 35.0354,
+        "temporal_error_8bit": 1.6661
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 34.8085,
+        "temporal_error_8bit": 1.8097
+      }
+    },
+    "fade": {
+      "predictions": 9,
+      "before": {
+        "motion_psnr_db": 25.2233,
+        "temporal_error_8bit": 8.4945
+      },
+      "after": {
+        "motion_psnr_db": 25.3172,
+        "temporal_error_8bit": 8.4909
+      },
+      "webgpu_flow_new": {
+        "motion_psnr_db": 26.9243,
+        "temporal_error_8bit": 6.2108
+      }
+    }
+  },
+  "pixel_checks": [
+    {
+      "w": 321,
+      "h": 181,
+      "max": 0,
+      "checks": 48,
+      "fallback": false
+    },
+    {
+      "w": 321,
+      "h": 181,
+      "max": 0,
+      "checks": 48,
+      "fallback": true
+    },
+    {
+      "w": 854,
+      "h": 481,
+      "max": 0,
+      "checks": 48,
+      "fallback": false
+    },
+    {
+      "w": 854,
+      "h": 481,
+      "max": 0,
+      "checks": 48,
+      "fallback": true
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "max": 0,
+      "checks": 48,
+      "fallback": false
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "max": 0,
+      "checks": 48,
+      "fallback": true
+    }
+  ],
+  "playback": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "before",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 175,
+      "mids": 176,
+      "byPhase": [
+        175,
+        0,
+        131,
+        45
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.048868312757201646,
+      "seconds": 6.001399999976158,
+      "drawIntervalP95": 16.799999999999727,
+      "callbackHz": 59.98600326614293,
+      "canvasFps": 58.48635318448936
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "guided",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 175,
+      "mids": 176,
+      "byPhase": [
+        175,
+        0,
+        126,
+        50
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.04912551440329218,
+      "seconds": 6.001300000011921,
+      "drawIntervalP95": 16.700000000000728,
+      "callbackHz": 59.987002815937366,
+      "canvasFps": 58.487327745538934
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "mode": "fallback",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 175,
+      "mids": 176,
+      "byPhase": [
+        175,
+        0,
+        131,
+        45
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.052726337448559674,
+      "midpointCanvasMae": 0.048868312757201646,
+      "seconds": 6.003599999964237,
+      "drawIntervalP95": 16.700000000000728,
+      "callbackHz": 59.96402158740497,
+      "canvasFps": 58.46492104771985
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "before",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 161,
+      "mids": 172,
+      "byPhase": [
+        161,
+        0,
+        129,
+        43
+      ],
+      "busySkips": 7,
+      "discontinuities": 10,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.033179012345679014,
+      "seconds": 6,
+      "drawIntervalP95": 16.799999999999272,
+      "callbackHz": 60,
+      "canvasFps": 55.5
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "guided",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 167,
+      "mids": 175,
+      "byPhase": [
+        167,
+        0,
+        140,
+        35
+      ],
+      "busySkips": 4,
+      "discontinuities": 7,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.03420781893004115,
+      "seconds": 6.001199999988079,
+      "drawIntervalP95": 16.80000000000291,
+      "callbackHz": 59.988002399639264,
+      "canvasFps": 56.9886022796573
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "mode": "fallback",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+      "callbacks": 360,
+      "sources": 173,
+      "mids": 175,
+      "byPhase": [
+        173,
+        0,
+        168,
+        7
+      ],
+      "busySkips": 1,
+      "discontinuities": 4,
+      "decodedCallbacks": 178,
+      "sourceCanvasMae": 0.03523662551440329,
+      "midpointCanvasMae": 0.033179012345679014,
+      "seconds": 6,
+      "drawIntervalP95": 16.700000000004366,
+      "callbackHz": 60,
+      "canvasFps": 58
+    }
+  ]
+}

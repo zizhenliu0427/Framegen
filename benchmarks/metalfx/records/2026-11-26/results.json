@@ -1,0 +1,578 @@
+{
+  "device": "Apple M4 Pro",
+  "reference": "Withhold the intermediate original images and measure generated frames only. Pool squared errors over pixels before converting to dB. No realtime scheduling or frame dropping.",
+  "edge_method": "sRGB 8-bit RGB. Motion mask: sum of absolute endpoint RGB differences > 48. NativeStream with product JPEG/raw transport and host. Flow New WebGPU. Each output is drawn at full source dimensions before measuring.",
+  "mpv_method": "8-bit source luma Y; moving pixels have absolute endpoint luma difference > 16. Lossless mpv/VapourSynth output. Verify every original anchor has identical full YUV420 bytes. Edge RGB and mpv luma measurements are separate.",
+  "1080p_source": "Five Xiph sequences: ParkJoy, PedestrianArea, OldTownCross, InToTree and RushHour. 13 consecutive frames each (0\u201312), 25 or 50 fps, decimated by the selected factor.",
+  "uhd_source": "A. Mercat, M. Viitanen, J. Vanne, UVG dataset: 50/120fps 4K sequences for video codec analysis and development (MMSys 2020). https://ultravideo.fi/dataset.html. 8-bit 3840x2160 HEVC distribution, CC BY-NC. 120 fps decoded reference, kept every 4th frame as 30 fps. Jockey and ReadySetGo, indices 20\u201356 for mpv and 20\u201332 for Edge.",
+  "edge_1080p": {
+    "2": {
+      "all": {
+        "flow1080": {
+          "frames": 30,
+          "full_psnr": 28.722,
+          "motion_psnr": 24.026
+        },
+        "flow720": {
+          "frames": 30,
+          "full_psnr": 28.254,
+          "motion_psnr": 23.557
+        },
+        "metal360": {
+          "frames": 30,
+          "full_psnr": 26.13,
+          "motion_psnr": 21.477
+        },
+        "metal480": {
+          "frames": 30,
+          "full_psnr": 26.271,
+          "motion_psnr": 21.654
+        },
+        "metal720": {
+          "frames": 30,
+          "full_psnr": 26.852,
+          "motion_psnr": 22.093
+        }
+      },
+      "park": {
+        "flow1080": {
+          "frames": 6,
+          "full_psnr": 24.689,
+          "motion_psnr": 21.307
+        },
+        "flow720": {
+          "frames": 6,
+          "full_psnr": 24.175,
+          "motion_psnr": 20.831
+        },
+        "metal360": {
+          "frames": 6,
+          "full_psnr": 22.128,
+          "motion_psnr": 18.88
+        },
+        "metal480": {
+          "frames": 6,
+          "full_psnr": 22.258,
+          "motion_psnr": 19.031
+        },
+        "metal720": {
+          "frames": 6,
+          "full_psnr": 22.635,
+          "motion_psnr": 19.371
+        }
+      },
+      "ped": {
+        "flow1080": {
+          "frames": 6,
+          "full_psnr": 28.367,
+          "motion_psnr": 25.329
+        },
+        "flow720": {
+          "frames": 6,
+          "full_psnr": 28.4,
+          "motion_psnr": 25.433
+        },
+        "metal360": {
+          "frames": 6,
+          "full_psnr": 26.574,
+          "motion_psnr": 23.946
+        },
+        "metal480": {
+          "frames": 6,
+          "full_psnr": 26.612,
+          "motion_psnr": 24.035
+        },
+        "metal720": {
+          "frames": 6,
+          "full_psnr": 26.674,
+          "motion_psnr": 23.941
+        }
+      },
+      "rush": {
+        "flow1080": {
+          "frames": 6,
+          "full_psnr": 33.404,
+          "motion_psnr": 28.227
+        },
+        "flow720": {
+          "frames": 6,
+          "full_psnr": 33.47,
+          "motion_psnr": 28.293
+        },
+        "metal360": {
+          "frames": 6,
+          "full_psnr": 32.335,
+          "motion_psnr": 26.777
+        },
+        "metal480": {
+          "frames": 6,
+          "full_psnr": 32.505,
+          "motion_psnr": 27.03
+        },
+        "metal720": {
+          "frames": 6,
+          "full_psnr": 32.947,
+          "motion_psnr": 27.48
+        }
+      },
+      "town": {
+        "flow1080": {
+          "frames": 6,
+          "full_psnr": 31.353,
+          "motion_psnr": 29.02
+        },
+        "flow720": {
+          "frames": 6,
+          "full_psnr": 30.133,
+          "motion_psnr": 26.505
+        },
+        "metal360": {
+          "frames": 6,
+          "full_psnr": 27.146,
+          "motion_psnr": 22.568
+        },
+        "metal480": {
+          "frames": 6,
+          "full_psnr": 27.398,
+          "motion_psnr": 22.918
+        },
+        "metal720": {
+          "frames": 6,
+          "full_psnr": 29.164,
+          "motion_psnr": 24.86
+        }
+      },
+      "tree": {
+        "flow1080": {
+          "frames": 6,
+          "full_psnr": 31.747,
+          "motion_psnr": 29.217
+        },
+        "flow720": {
+          "frames": 6,
+          "full_psnr": 31.048,
+          "motion_psnr": 27.199
+        },
+        "metal360": {
+          "frames": 6,
+          "full_psnr": 28.704,
+          "motion_psnr": 23.381
+        },
+        "metal480": {
+          "frames": 6,
+          "full_psnr": 28.893,
+          "motion_psnr": 23.827
+        },
+        "metal720": {
+          "frames": 6,
+          "full_psnr": 30.003,
+          "motion_psnr": 25.472
+        }
+      }
+    },
+    "4": {
+      "all": {
+        "flow1080": {
+          "frames": 45,
+          "full_psnr": 25.956,
+          "motion_psnr": 22.175
+        },
+        "flow720": {
+          "frames": 45,
+          "full_psnr": 25.899,
+          "motion_psnr": 22.135
+        },
+        "metal360": {
+          "frames": 45,
+          "full_psnr": 23.932,
+          "motion_psnr": 20.288
+        },
+        "metal480": {
+          "frames": 45,
+          "full_psnr": 24.28,
+          "motion_psnr": 20.622
+        },
+        "metal720": {
+          "frames": 45,
+          "full_psnr": 24.462,
+          "motion_psnr": 20.739
+        }
+      },
+      "park": {
+        "flow1080": {
+          "frames": 9,
+          "full_psnr": 21.644,
+          "motion_psnr": 19.682
+        },
+        "flow720": {
+          "frames": 9,
+          "full_psnr": 21.729,
+          "motion_psnr": 19.782
+        },
+        "metal360": {
+          "frames": 9,
+          "full_psnr": 20.028,
+          "motion_psnr": 18.165
+        },
+        "metal480": {
+          "frames": 9,
+          "full_psnr": 20.48,
+          "motion_psnr": 18.584
+        },
+        "metal720": {
+          "frames": 9,
+          "full_psnr": 20.409,
+          "motion_psnr": 18.511
+        }
+      },
+      "ped": {
+        "flow1080": {
+          "frames": 9,
+          "full_psnr": 24.547,
+          "motion_psnr": 22.596
+        },
+        "flow720": {
+          "frames": 9,
+          "full_psnr": 24.544,
+          "motion_psnr": 22.6
+        },
+        "metal360": {
+          "frames": 9,
+          "full_psnr": 22.81,
+          "motion_psnr": 21.158
+        },
+        "metal480": {
+          "frames": 9,
+          "full_psnr": 22.879,
+          "motion_psnr": 21.218
+        },
+        "metal720": {
+          "frames": 9,
+          "full_psnr": 22.872,
+          "motion_psnr": 21.196
+        }
+      },
+      "rush": {
+        "flow1080": {
+          "frames": 9,
+          "full_psnr": 30.92,
+          "motion_psnr": 26.311
+        },
+        "flow720": {
+          "frames": 9,
+          "full_psnr": 30.995,
+          "motion_psnr": 26.364
+        },
+        "metal360": {
+          "frames": 9,
+          "full_psnr": 29.917,
+          "motion_psnr": 25.199
+        },
+        "metal480": {
+          "frames": 9,
+          "full_psnr": 30.078,
+          "motion_psnr": 25.303
+        },
+        "metal720": {
+          "frames": 9,
+          "full_psnr": 30.3,
+          "motion_psnr": 25.54
+        }
+      },
+      "town": {
+        "flow1080": {
+          "frames": 9,
+          "full_psnr": 30.832,
+          "motion_psnr": 28.613
+        },
+        "flow720": {
+          "frames": 9,
+          "full_psnr": 29.932,
+          "motion_psnr": 26.711
+        },
+        "metal360": {
+          "frames": 9,
+          "full_psnr": 26.241,
+          "motion_psnr": 21.933
+        },
+        "metal480": {
+          "frames": 9,
+          "full_psnr": 26.668,
+          "motion_psnr": 22.377
+        },
+        "metal720": {
+          "frames": 9,
+          "full_psnr": 28.042,
+          "motion_psnr": 23.832
+        }
+      },
+      "tree": {
+        "flow1080": {
+          "frames": 9,
+          "full_psnr": 31.574,
+          "motion_psnr": 29.813
+        },
+        "flow720": {
+          "frames": 9,
+          "full_psnr": 30.889,
+          "motion_psnr": 27.621
+        },
+        "metal360": {
+          "frames": 9,
+          "full_psnr": 27.818,
+          "motion_psnr": 22.8
+        },
+        "metal480": {
+          "frames": 9,
+          "full_psnr": 28.483,
+          "motion_psnr": 23.679
+        },
+        "metal720": {
+          "frames": 9,
+          "full_psnr": 29.475,
+          "motion_psnr": 25.234
+        }
+      }
+    }
+  },
+  "mpv_1080p_4x": {
+    "all": {
+      "1080": {
+        "frames": 45,
+        "full_psnr": 25.756,
+        "motion_psnr": 21.594
+      },
+      "720": {
+        "frames": 45,
+        "full_psnr": 25.896,
+        "motion_psnr": 21.744
+      }
+    },
+    "park": {
+      "1080": {
+        "frames": 9,
+        "full_psnr": 21.152,
+        "motion_psnr": 19.112
+      },
+      "720": {
+        "frames": 9,
+        "full_psnr": 21.445,
+        "motion_psnr": 19.404
+      }
+    },
+    "ped": {
+      "1080": {
+        "frames": 9,
+        "full_psnr": 24.217,
+        "motion_psnr": 22.438
+      },
+      "720": {
+        "frames": 9,
+        "full_psnr": 24.452,
+        "motion_psnr": 22.634
+      }
+    },
+    "rush": {
+      "1080": {
+        "frames": 9,
+        "full_psnr": 31.781,
+        "motion_psnr": 26.666
+      },
+      "720": {
+        "frames": 9,
+        "full_psnr": 32.081,
+        "motion_psnr": 26.936
+      }
+    },
+    "town": {
+      "1080": {
+        "frames": 9,
+        "full_psnr": 31.623,
+        "motion_psnr": 27.064
+      },
+      "720": {
+        "frames": 9,
+        "full_psnr": 30.41,
+        "motion_psnr": 25.341
+      }
+    },
+    "tree": {
+      "1080": {
+        "frames": 9,
+        "full_psnr": 33.215,
+        "motion_psnr": 29.213
+      },
+      "720": {
+        "frames": 9,
+        "full_psnr": 32.382,
+        "motion_psnr": 27.202
+      }
+    }
+  },
+  "mpv_4k_4x": {
+    "all": {
+      "1080": {
+        "frames": 54,
+        "full_psnr": 25.895,
+        "motion_psnr": 24.118
+      },
+      "2160": {
+        "frames": 54,
+        "full_psnr": 24.473,
+        "motion_psnr": 22.421
+      },
+      "720": {
+        "frames": 54,
+        "full_psnr": 27.023,
+        "motion_psnr": 25.164
+      },
+      "blend": {
+        "frames": 54,
+        "full_psnr": 21.717,
+        "motion_psnr": 18.518
+      },
+      "hold": {
+        "frames": 54,
+        "full_psnr": 19.427,
+        "motion_psnr": 15.433
+      }
+    },
+    "Jockey": {
+      "1080": {
+        "frames": 27,
+        "full_psnr": 25.995,
+        "motion_psnr": 24.456
+      },
+      "2160": {
+        "frames": 27,
+        "full_psnr": 23.941,
+        "motion_psnr": 21.247
+      },
+      "720": {
+        "frames": 27,
+        "full_psnr": 27.053,
+        "motion_psnr": 25.397
+      },
+      "blend": {
+        "frames": 27,
+        "full_psnr": 23.092,
+        "motion_psnr": 19.653
+      },
+      "hold": {
+        "frames": 27,
+        "full_psnr": 21.159,
+        "motion_psnr": 16.794
+      }
+    },
+    "ReadySetGo": {
+      "1080": {
+        "frames": 27,
+        "full_psnr": 25.798,
+        "motion_psnr": 23.892
+      },
+      "2160": {
+        "frames": 27,
+        "full_psnr": 25.078,
+        "motion_psnr": 23.51
+      },
+      "720": {
+        "frames": 27,
+        "full_psnr": 26.993,
+        "motion_psnr": 25.004
+      },
+      "blend": {
+        "frames": 27,
+        "full_psnr": 20.674,
+        "motion_psnr": 17.857
+      },
+      "hold": {
+        "frames": 27,
+        "full_psnr": 18.192,
+        "motion_psnr": 14.669
+      }
+    }
+  },
+  "edge_4k_4x": {
+    "all": {
+      "flow1080": {
+        "frames": 18,
+        "full_psnr": 30.386,
+        "motion_psnr": 27.678
+      },
+      "flow2160": {
+        "frames": 18,
+        "full_psnr": 30.356,
+        "motion_psnr": 27.627
+      },
+      "flow720": {
+        "frames": 18,
+        "full_psnr": 30.289,
+        "motion_psnr": 27.527
+      },
+      "metal480": {
+        "frames": 18,
+        "full_psnr": 25.621,
+        "motion_psnr": 23.364
+      },
+      "metal720": {
+        "frames": 18,
+        "full_psnr": 26.267,
+        "motion_psnr": 24.415
+      }
+    },
+    "Jockey": {
+      "flow1080": {
+        "frames": 9,
+        "full_psnr": 30.489,
+        "motion_psnr": 27.556
+      },
+      "flow2160": {
+        "frames": 9,
+        "full_psnr": 30.277,
+        "motion_psnr": 27.272
+      },
+      "flow720": {
+        "frames": 9,
+        "full_psnr": 30.704,
+        "motion_psnr": 27.757
+      },
+      "metal480": {
+        "frames": 9,
+        "full_psnr": 25.797,
+        "motion_psnr": 24.194
+      },
+      "metal720": {
+        "frames": 9,
+        "full_psnr": 25.314,
+        "motion_psnr": 23.836
+      }
+    },
+    "ReadySetGo": {
+      "flow1080": {
+        "frames": 9,
+        "full_psnr": 30.286,
+        "motion_psnr": 27.775
+      },
+      "flow2160": {
+        "frames": 9,
+        "full_psnr": 30.436,
+        "motion_psnr": 27.92
+      },
+      "flow720": {
+        "frames": 9,
+        "full_psnr": 29.91,
+        "motion_psnr": 27.359
+      },
+      "metal480": {
+        "frames": 9,
+        "full_psnr": 25.451,
+        "motion_psnr": 22.82
+      },
+      "metal720": {
+        "frames": 9,
+        "full_psnr": 27.488,
+        "motion_psnr": 24.919
+      }
+    }
+  }
+}

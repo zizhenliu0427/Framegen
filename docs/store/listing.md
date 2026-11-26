@@ -44,6 +44,7 @@ Photos (or: Fun / Entertainment)
 ## Permission justifications (store review form)
 - host_permissions <all_urls>: the content script must run on any site the user watches video on; there is no fixed
   site list for "any <video>".
+- `nativeMessaging` connects the optional MetalFX mode to the Framegen host installed on the same Mac.
 - storage: persists the user's settings, local profiles and the per-GPU autotune tables.
 - declarativeNetRequest: relaxes CORS on media requests so cross-origin video frames can be read into GPU textures
   (rules.json, media only).

@@ -5,6 +5,8 @@
 import { log } from './log.js';
 import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
 import { OpticalFlowStream } from './optical-flow.js';
+import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
+import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openMetalFXPlayer } from './metalfx-player.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -87,6 +89,7 @@ export class Player {
     this.prev = -1;
     this.recent = [];
     this.outputSlots = [];
+    this.lastPresentDue = -Infinity;
     this.compareRing = [];
     this.lastShownSource = -1;
     this.busyEpoch = null;
@@ -117,6 +120,12 @@ export class Player {
   }
 
   get cfg() { return this.settings.cfg; }
+  get wantsWebGL() { return !!this.cfg.fg && this.cfg.fgMethod === 'flowWebGL'; }
+  get requestedBackend() {
+    if (this.wantsWebGL) return 'webgl2';
+    if (this.cfg.fg && this.cfg.fgMethod === 'metalFX') return 'metalfx';
+    return 'engine';
+  }
   isRunning() { return this.running; }
 
   get nativeMode() {
@@ -135,10 +144,37 @@ export class Player {
 
   // ---------- backend ----------
   async ensureBackend() {
+    await this.settings.ready;
+    const kind = this.requestedBackend;
+    if (this.backendLoading && this.loadingKind !== kind) {
+      try { await this.backendLoading; } catch { /* the newly selected backend can still start */ }
+      return this.ensureBackend();
+    }
+    if (this.backend && this.backend.kind !== kind) this.releaseBackend();
     if (this.backend) return this.backend;
     if (!this.backendLoading) {
+      this.loadingKind = kind;
       this.backendLoading = (async () => {
-        await this.settings.ready;
+        if (kind === 'metalfx') {
+          const backend = await openMetalFXPlayer();
+          this.sys.gpu = backend.name;
+          this.sys.integrated = this.sys.f16 = this.sys.rtxOk = false;
+          this.interpolationReady = true;
+          this.backend = backend;
+          return backend;
+        }
+        if (kind === 'webgl2') {
+          const backend = await openWebGLPlayer(this.overlay.ensure());
+          this.sys.gpu = backend.name;
+          this.sys.integrated = isIntegrated(backend.name);
+          this.sys.f16 = this.sys.rtxOk = false;
+          this.overlay.canvas.addEventListener('webglcontextlost', () => {
+            if (backend === this.backend) this.onDeviceLost(backend, {reason:'WebGL context lost'}).catch(e => log('WebGL recovery', e));
+          }, {once:true});
+          this.interpolationReady = true;
+          this.backend = backend;
+          return backend;
+        }
         if (!navigator.gpu) throw new Error(t('gpu_help'));
         // the engine would fail on the same empty answer with wgpu's backend dump instead of something a viewer can act on
         const adapter = await navigator.gpu.requestAdapter().catch(() => null);
@@ -173,6 +209,16 @@ export class Player {
 
   // Adapter info for the popup before any device exists: no device, no weights.
   async probeAdapter() {
+    if (this.requestedBackend === 'metalfx') return this.backend?.kind === 'metalfx';
+    if (this.wantsWebGL) {
+      if (this.backend?.kind === 'webgl2') return true;
+      if (this.webglAvailable === undefined) {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        this.webglAvailable = !!gl;
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+      return this.webglAvailable;
+    }
     if (this.backend || this.sys.gpu !== '-') return true;
     if (!navigator.gpu) return false;
     try {
@@ -189,6 +235,7 @@ export class Player {
   }
 
   prepareInterpolation(backend) {
+    if (backend.kind === 'webgl2' || backend.kind === 'metalfx') return Promise.resolve();
     if (!this.kernelsReady) {
       this.kernelsReady = Promise.all([backend.loadModel(), tuneStore.loaded ? null : tuneStore.load()])
         .then(() => backend.precompile().catch(e => log('precompile', e)))
@@ -202,6 +249,7 @@ export class Player {
   }
 
   async preload() {
+    await this.settings.ready;
     if (this.blocked) throw new Error(t('blocked_wasm'));
     const backend = await this.ensureBackend();
     if (this.cfg.fg) await this.prepareInterpolation(backend);
@@ -229,13 +277,44 @@ export class Player {
     return spec;
   }
 
+  nativeFactor() {
+    if (this.cfg.factor === 'auto') return this.metalAutoFactor ?? 2;
+    const requested = this.cfg.factor === 4 ? 4 : 2;
+    return this.cfg.limitToDisplay === false ? requested : Math.min(requested, this.metalDisplayLimit ?? 2);
+  }
+
+  updateNativeRate(now) {
+    const automatic = this.cfg.factor === 'auto';
+    if (!automatic && this.cfg.limitToDisplay === false) return;
+    const report = this.report();
+    if (!report?.source_ready || !report.source_hz || !this.stream) return;
+    const before = this.nativeFactor();
+    if (report.display?.measured) {
+      this.metalDisplayLimit = nativeDisplayLimit(report.display.display_hz, report.source_hz, this.metalDisplayLimit);
+    }
+    if (automatic) {
+      const cap = this.cfg.fpsLimit;
+      let ceiling = this.cfg.limitToDisplay === false ? 4 : (this.metalDisplayLimit ?? 2);
+      if (cap > 0) {
+        for (const factor of [4, 2]) {
+          if (ceiling === factor && report.source_hz * factor > cap + 0.01) ceiling /= 2;
+        }
+      }
+      this.metalAutoRate ??= new NativeAutoRate();
+      const maxQuality = Math.min(720, this.cfg.res, ...this.wantedPoolDims());
+      this.metalAutoFactor = this.metalAutoRate.update(now, ceiling, report.counters, this.stream.busyPairs, maxQuality);
+    }
+    if (this.nativeFactor() !== before) this.ensurePacer(now);
+  }
+
   pacerOptions() {
     const c = this.cfg;
     const mode = c.factor === 'auto' ? 'auto' : c.factor === 'hz' ? 'display_hz'
       : c.factor === 'target' ? { target: c.targetFps } : { factor: Number(c.factor) };
     const w = this.spec?.width || 848, h = this.spec?.height || 480;
     return {
-      mode,
+      mode: this.backend?.kind === 'metalfx' ? { factor: this.nativeFactor() } : mode,
+      ...(this.backend?.kind === 'metalfx' && this.nativeFactor() === 4 ? {delayFloorMs:100} : {}),
       fpsLimit: c.factor === 'auto' ? c.fpsLimit : null,
       limitToDisplay: c.limitToDisplay !== false,
       fillDisplay: c.fillDisplay === true,
@@ -246,7 +325,7 @@ export class Player {
       // until the first measurement: with the fast render and linear t a generated frame is only the render (about
       // 0.2 to 1 ms), the exact render about 1 ms at the 480 rung on a mid-range GPU. A seed far above the real cost
       // kept fixed factors from generating at all, and held Auto at x2 wherever the measurement did not land
-      midCostSeedMs: this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
+      midCostSeedMs: ['webgl2', 'metalfx'].includes(this.backend?.kind) || this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
     };
   }
 
@@ -289,18 +368,18 @@ export class Player {
     const now = performance.now();
     this.freeStream();
     const inputStream = this.backend.openStream(spec);
-    if (isFlowMethod(spec.fgMethod)) {
+    if (spec.fgMethod === 'flow' || spec.fgMethod === 'flowLegacy') {
       try { this.stream = new OpticalFlowStream(this.backend.device, inputStream, spec); }
       catch (e) { inputStream.free(); throw e; }
     } else {
       this.stream = inputStream;
     }
-    this.source = new this.backend.adapters.VideoSource(this.backend.device, this.stream);
+    this.source = ['metalfx', 'webgl2'].includes(this.backend.kind) ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
     this.spec = spec;
     this.streamKey = key;
     this.warmedUp = false;
     this.presenter?.invalidate();
-    this.resetSlots();
+    this.resetSlots(replacing && this.backend.kind === 'metalfx' && this.cfg.factor === 'auto');
     if (this.pacer) {
       this.ensurePacer(now);
       this.pacer.reset(now);
@@ -339,10 +418,17 @@ export class Player {
     this.resetSlots();
   }
 
-  resetSlots() {
+  resetSlots(keepNativePolicy = false) {
+    if (keepNativePolicy) {
+      if (this.metalAutoRate) this.metalAutoRate.baseline = null;
+    } else {
+      this.metalDisplayLimit = undefined;
+      this.metalAutoRate = this.metalAutoFactor = undefined;
+    }
     this.prev = -1;
     this.recent = [];
     this.outputSlots = [];
+    this.lastPresentDue = -Infinity;
     this.compareRing = [];
     this.lastShownSource = -1;
     this.cadence = new DuplicateCadence();
@@ -418,6 +504,11 @@ export class Player {
   // or a scrollbar nudge it by a few pixels every tick, and a rebuilt stream is a visible freeze.
   poolDimsNow() {
     const dims = this.wantedPoolDims();
+    if (this.backend?.kind === 'metalfx') {
+      const limit = this.cfg.factor === 'auto' ? this.metalAutoRate?.qualityLimit ?? 720 : 720;
+      return bridgeSize(...dims, Math.min(this.cfg.res, limit));
+    }
+    if (this.backend?.kind === 'webgl2') return dims;
     const stable = this.poolDims;
     if (stable) {
       const tolW = Math.max(16, Math.round(dims[0] * 0.02)), tolH = Math.max(16, Math.round(dims[1] * 0.02));
@@ -452,7 +543,12 @@ export class Player {
 
   ensurePresenter() {
     if (this.presenter) return;
-    this.presenter = new Presenter(this.backend.device, this.overlay.ensure(), log);
+    if (this.backend.kind === 'metalfx') {
+      this.presenter = new NativePresenter(this.overlay.ensure());
+      return;
+    }
+    this.presenter = this.backend.kind === 'webgl2' ? new WebGLPresenter(this.backend.gl, () => this.stream)
+      : new Presenter(this.backend.device, this.overlay.ensure(), log);
     this.configurePresenter();
   }
 
@@ -501,6 +597,7 @@ export class Player {
     const win = this.stats.fpsWin;
     win.push(now);
     while (win.length && win[0] < now - 1000) win.shift();
+    return true;
   }
 
   // ---------- lifecycle ----------
@@ -540,6 +637,7 @@ export class Player {
   updateNativeHdr() {
     if (!this.sys.hdrOk || !this.video) return;
     if (this.nativeSource === undefined) this.nativeSource = sourceTransfer(this.video);
+    if (['webgl2', 'metalfx'].includes(this.backend?.kind)) { this.nativeCalibrationFailed = !!this.nativeSource; return; }
     if (!['fix', 'real'].includes(this.nativeMode) || this.hdrRequest === this.nativeSource) return;
     const transfer = this.nativeSource, video = this.video, epoch = this.epoch;
     this.hdrRequest = transfer;
@@ -562,7 +660,10 @@ export class Player {
     this.video = video;
     this.watch(video);
     await this.ensureBackend();
-    if (epoch !== this.epoch || this.video !== video) return;
+    if (epoch !== this.epoch || this.video !== video) {
+      if (this.backend?.kind === 'metalfx' && !this.running && !this.isPreparing) this.releaseBackend();
+      return;
+    }
     const backend = this.backend;
     this.overlay.ensure();
     this.nativeSource = undefined;
@@ -653,12 +754,13 @@ export class Player {
     const wasRunning = this.running;
     this.preparing(false);
     // kernels compiled while running (the classifier, the cadence composite, a tuned conv variant) join the list
-    if (this.stream) this.backend?.rememberKernels();
+    if (this.stream) this.backend?.rememberKernels?.();
     this.running = false;
     this.cancelLoops();
     this.busyEpoch = null;
     this.releaseInterpolation();
     this.freePictureInput();
+    if (this.backend?.kind === 'metalfx') this.releaseBackend();
     this.overlay.fadeOut(() => !this.running);
     this.notices.hideAll();
     this.subtitles.sync({ active: false, video: this.video, canvas: this.overlay.canvas, canvasVisible: false });
@@ -741,7 +843,7 @@ export class Player {
       if (!this.overlay.visible) this.present(stream.inputTexture(slot), now, { source: slot });
       let kind = 'motion', motion;
       if (this.prev >= 0) {
-        const c = await this.backend.nudge.wrap(stream.classify(this.prev, slot));
+        const c = await this.backend.nudge.wrap(stream.classify(this.prev, slot, pts - cadence.offsetMs));
         if (!this.running || epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
         if (this.cfg.duplicateFrames === 'auto' && cadence.omitDuplicate(c)) return;
         kind = c.kind;
@@ -764,6 +866,9 @@ export class Player {
       const t = performance.now();
       // media time as it is: the Pacer has the playback rate. Dividing here as well made a 60 fps video at 1.5x read as
       // 135 fps, and Auto stopped generating
+      if (stream.preparePair && this.stats.factor >= 2 && this.prev >= 0 && kind === 'motion' && !skipped) {
+        stream.preparePair(this.prev, slot, this.sourceIntervalMs / 1000, this.nativeFactor() === 4 && this.stats.factor > 2 ? 4 : 2);
+      }
       const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: sourcePts, kind, motion, skipped });
       this.generate(t, flush);
       if (this.spec.fgMethod === 'flow') stream.continuous = kind === 'motion' && !skipped;
@@ -806,7 +911,7 @@ export class Player {
   }
 
   // ---------- generated frames ----------
-  acquireOutput(now, dueMs) {
+  acquireOutput(now, request) {
     const slots = this.outputSlots;
     const count = this.stream.report().outputs;
     while (slots.length < count) slots.push({ token: null, freeAt: 0 });
@@ -818,14 +923,32 @@ export class Player {
       this.presenter?.invalidate();
     }
     slots[slot].token = null;
-    slots[slot].freeAt = Math.max(now, dueMs) + OUTPUT_HOLD_MS;
+    slots[slot].freeAt = Math.max(now, request.due_ms) + OUTPUT_HOLD_MS;
+    // Retimed frames can enter the presentation queue with a different deadline.
+    slots[slot].due = request.retime ? Infinity : request.due_ms;
     return slot;
   }
 
   generate(now, requests) {
     if (!requests || !requests.length) return;
+    if (this.backend?.kind === 'metalfx') {
+      for (const request of requests) this.generateNative(now, request);
+      return;
+    }
+    if (this.stream?.generate4x && requests.length === 3 && requests.every((r, i) =>
+      !r.probe && r.t === (i+1)/4 && r.previous === this.stream.previous && r.current === this.stream.latest)) {
+      const slots = requests.map(r => this.acquireOutput(now, r));
+      if (slots.every(slot => slot >= 0) && this.stream.generate4x(slots)) {
+        requests.forEach((r, i) => {
+          this.outputSlots[slots[i]].token = r.id >>> 0;
+          this.pacer.generated(now, r.id, r.id >>> 0);
+        });
+        return;
+      }
+      for (const slot of slots) if (slot >= 0) this.outputSlots[slot].freeAt = 0;
+    }
     for (const r of requests) {
-      const out = this.acquireOutput(now, r.due_ms);
+      const out = this.acquireOutput(now, r);
       if (out < 0) {
         this.pacer.skipped(r.id);
         continue;
@@ -841,6 +964,27 @@ export class Player {
         slot.freeAt = 0;
         this.pacer.skipped(r.id);
       }
+    }
+  }
+
+  async generateNative(now, request) {
+    const stream = this.stream, pacer = this.pacer, slots = this.outputSlots;
+    const phases = this.nativeFactor() === 4 ? [0.25, 0.5, 0.75] : [0.5];
+    if (request.retime || !phases.includes(request.t)) { pacer.skipped(request.id); return; }
+    const out = this.acquireOutput(now, request);
+    if (out < 0) { pacer.skipped(request.id); return; }
+    const slot = slots[out];
+    slot.freeAt = Infinity;
+    try {
+      const written = await stream.midpoint(request, out);
+      if (slots !== this.outputSlots || stream !== this.stream || pacer !== this.pacer) return;
+      if (written && request.due_ms >= this.lastPresentDue) {
+        slot.token = request.id >>> 0;
+        slot.freeAt = Math.max(performance.now(), request.due_ms) + OUTPUT_HOLD_MS;
+        pacer.generated(performance.now(), request.id, slot.token);
+      } else { slot.freeAt = 0; pacer.skipped(request.id); }
+    } catch (error) {
+      if (slots === this.outputSlots && stream === this.stream) this.fail(t('framegen_error', {detail:error.message}), error);
     }
   }
 
@@ -868,7 +1012,7 @@ export class Player {
       if ('output' in f) {
         const slot = this.outputSlots.findIndex(output => output.token === f.output);
         if (slot >= 0) {
-          this.present(this.stream.outputTexture(slot), now);
+          if (this.present(this.stream.outputTexture(slot), now)) this.stream.didPresentOutput?.(slot);
           this.outputSlots[slot].token = null;
           this.outputSlots[slot].freeAt = 0;
         } else if (this.lastShownSource >= 0) {
@@ -878,6 +1022,16 @@ export class Player {
         }
       } else {
         this.present(this.stream.inputTexture(f.source), now, { source: f.source });
+      }
+      // The Pacer consumes entries in deadline order. Older mids cannot be presented after this tick.
+      if (this.backend?.kind === 'webgl2' || this.backend?.kind === 'metalfx') {
+        this.lastPresentDue = tick.present.due_ms;
+        for (const slot of this.outputSlots) {
+          if (slot.token !== null && slot.due < tick.present.due_ms) {
+            slot.token = null;
+            slot.freeAt = 0;
+          }
+        }
       }
     }
     if (tick.dropped) {
@@ -889,6 +1043,7 @@ export class Player {
     this.generate(now, tick.generate);
     if (now - this.hudAt > HUD_INTERVAL_MS) {
       this.hudAt = now;
+      if (this.backend?.kind === 'metalfx') this.updateNativeRate(now);
       this.notices.setHud(this.hudText(), this.cfg.debug || this.cfg.showFps);
       this.hooks.onStatus();
     }
@@ -904,7 +1059,18 @@ export class Player {
 
   // ---------- settings ----------
   applySettings(changed) {
+    if (changed.has('factor') || changed.has('res')) this.metalAutoRate = this.metalAutoFactor = undefined;
     const has = keys => keys.some(k => changed.has(k));
+    if ((changed.has('fgMethod') || changed.has('fg')) && (this.running || this.isPreparing) &&
+        (this.backend ? (this.backend.kind || 'engine') : this.loadingKind) !== this.requestedBackend) {
+      const video = this.video;
+      this.stop();
+      this.overlay.hideInstant();
+      const pending = this.start(video);
+      const epoch = this.epoch;
+      pending.catch(e => { if (epoch === this.epoch) this.fail(t('framegen_error', {detail:e.message}), e); });
+      return;
+    }
     if (changed.has('fg') && !this.cfg.fg) this.releaseInterpolation();
     if (has(STREAM_KEYS)) {
       this.streamKey = '';
@@ -962,6 +1128,22 @@ export class Player {
   }
 
   // ---------- device loss ----------
+  releaseBackend() {
+    const backend = this.backend;
+    this.releaseInterpolation();
+    this.freePictureInput();
+    this.presenter?.destroy();
+    this.upscaler?.destroy();
+    this.backend = this.presenter = this.upscaler = this.kernelsReady = null;
+    this.interpolationReady = false;
+    this.sys.hdrOn = false;
+    this.blocked = null;
+    this.overlay.closeOutput();
+    this.overlay.canvas?.remove();
+    this.overlay.canvas = null;
+    backend?.free();
+  }
+
   async onDeviceLost(backend, info) {
     if (this.backend !== backend) return;
     log('device lost', info?.reason || 'unknown', info?.message || '');
@@ -984,6 +1166,11 @@ export class Player {
     this.interpolationReady = false;
     this.overlay.hideInstant();
     this.overlay.closeOutput();
+    if (backend.kind === 'webgl2') {
+      this.overlay.canvas?.remove();
+      this.overlay.canvas = null;
+      this.busyEpoch = null;
+    }
     if (!wasRunning || !video?.isConnected || this.recovering) { this.hooks.onStateChange(false); return; }
     this.recovering = true;
     this.notices.showCritical(t('gpu_recovering'));
@@ -1011,6 +1198,7 @@ export class Player {
 
   rateLabel(message = t) {
     const c = this.cfg;
+    if (this.backend?.kind === 'metalfx') return `${c.factor === 'auto' ? message('auto') + ' · ' : ''}${this.nativeFactor()}× MetalFX`;
     if (c.factor === 'auto') return c.fpsLimit !== null ? message('auto_limit', { rate: rateNumber(c.fpsLimit) }) : message('auto');
     if (c.factor === 'hz') return message('match_display');
     if (c.factor === 'target') return message('custom_rate', { rate: rateNumber(c.targetFps) });
@@ -1042,7 +1230,7 @@ export class Player {
     if (c.factor === 'auto' && plan?.state === 'no_two_x_gpu') return t('warning_auto_gpu');
     if (plan?.warning && !['measuring', 'factor'].includes(plan.state)
         && !['display', 'minimum', 'runtime'].includes(plan.clamp)) return planWarning(plan);
-    if (fixed && this.stats.factor > 1 && this.stats.factor < c.factor) {
+    if (fixed && this.stats.factor > 1 && this.stats.factor < (this.backend?.kind === 'metalfx' ? this.nativeFactor() : c.factor)) {
       return t('warning_fixed_gpu', { actual: this.stats.factor, requested: c.factor });
     }
     return null;
@@ -1053,12 +1241,14 @@ export class Player {
     const fps = this.stats.fpsWin.length;
     const v = this.video;
     const mid = r ? r.mid_cost_ms : 0;
+    const native = this.backend?.kind === 'metalfx' ? this.stream?.report() : null;
+    if (native && !this.cfg.debug) return `FG ${fps}fps · ${this.rateLabel()}`;
     if (!this.cfg.debug) return t('hud_fps_rate', { fps, rate: this.rateLabel(), mid: mid.toFixed(0) });
     if (!r) return `FG ${fps}fps`;
     const srcHz = r.source_hz ? r.source_hz.toFixed(0) : '?';
     return [
       `${v.videoWidth}x${v.videoHeight}@${srcHz} → ${fps}fps ×${this.stats.factor} (${this.rateLabel(tEnglish)})`,
-      `pair ${r.pair_cost_ms.toFixed(1)} + mid ${mid.toFixed(1)}ms@${this.cfg.res}p · present ${r.present_cost_ms.toFixed(1)}`,
+      native ? `MetalFX round trip ${native.meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair ${r.pair_cost_ms.toFixed(1)} + mid ${mid.toFixed(1)}ms@${this.cfg.res}p · present ${r.present_cost_ms.toFixed(1)}`,
       `buf ${r.delay_ms.toFixed(0)} · rAF ${r.display.display_hz}Hz · late ${r.late_avg_ms.toFixed(1)}`,
       `drop ${this.stats.drops} (${r.pressure.toFixed(1)}) · penalty ${r.penalty}+${r.strain_penalty}`,
       `cut ${r.counters.cuts} hold ${r.counters.holds} · motion ${r.motion_avg.toFixed(0)} · queue ${r.queued}`,
@@ -1084,7 +1274,7 @@ export class Player {
     const hdr = !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
-      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)' }[this.spec?.fgMethod] || engine}`,
+      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,
       `FG: ${c.fg ? 'on' : 'OFF'} · upscale: ${srState}`,
       `source: ${video?.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'unknown'}`,
       `output rate: ${this.rateState(r, tEnglish)}`,
@@ -1098,7 +1288,7 @@ export class Player {
       lines.push(
         `out: ${this.stats.fpsWin.length}fps · factor ×${this.stats.factor}`,
         `browser callbacks: ${r.display.measured ? r.display.display_hz + 'Hz' : 'measuring'} · source: ${r.source_hz ? r.source_hz.toFixed(2) : '?'}fps`,
-        `pair: ${r.pair_cost_ms.toFixed(1)}ms · mid: ${r.mid_cost_ms.toFixed(1)}ms @ ${c.res}p · present: ${r.present_cost_ms.toFixed(1)}ms`,
+        this.backend?.kind === 'metalfx' ? `MetalFX round trip ${this.stream?.report().meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair: ${r.pair_cost_ms.toFixed(1)}ms · mid: ${r.mid_cost_ms.toFixed(1)}ms @ ${c.res}p · present: ${r.present_cost_ms.toFixed(1)}ms`,
         `delay: ${r.delay_ms.toFixed(0)}ms · drops: ${this.stats.drops} · queue: ${r.queued}`,
         `VRAM pool: ~${pool.toFixed(0)}MB${this.spec?.video ? ' · video mode (lookahead)' : ''}`);
     }

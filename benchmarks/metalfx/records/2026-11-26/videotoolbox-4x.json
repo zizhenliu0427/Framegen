@@ -1,0 +1,85 @@
+{
+  "device": "Apple M4 Pro",
+  "algorithm": "VTLowLatencyFrameInterpolation; request all 3 phases from the same two original anchors at scale 1",
+  "fixtures": "UVG Jockey and ReadySetGo 3840x2160p120 HEVC, frame indices 20..56, decimate to 30 fps. Full reference source description in results.json.",
+  "comparison": "mpv_4k_4x in results.json; same 54 withheld images and >16 luma-difference motion mask. VT uses bicubic NV12 inputs and bilinear luma upsampling. MetalFX baseline uses mpv/VapourSynth RGB conversion. This compares paths.",
+  "timing": "Synchronous processing time per source pair, for all three outputs. Excludes input/output scaling, transfers outside API and display. Exclude first call per clip for median.",
+  "scores": [
+    {
+      "scene": "Jockey",
+      "height": 720,
+      "squared_error": 2795285998.0,
+      "channels": 58515717,
+      "psnr": 31.339266426560528,
+      "ms": [
+        17.733,
+        13.791,
+        11.81,
+        11.709,
+        11.206,
+        11.324,
+        11.846,
+        11.609,
+        11.335
+      ],
+      "frames": 27
+    },
+    {
+      "scene": "Jockey",
+      "height": 1080,
+      "squared_error": 2312952507.0,
+      "channels": 58515717,
+      "psnr": 32.16186176451266,
+      "ms": [
+        39.596,
+        32.448,
+        32.951,
+        32.788,
+        32.747,
+        32.463,
+        32.717,
+        32.587,
+        32.855
+      ],
+      "frames": 27
+    },
+    {
+      "scene": "ReadySetGo",
+      "height": 720,
+      "squared_error": 7042094468.0,
+      "channels": 81820878,
+      "psnr": 28.782426496349935,
+      "ms": [
+        17.632,
+        10.669,
+        10.459,
+        10.496,
+        10.623,
+        11.153,
+        10.313,
+        10.352,
+        10.391
+      ],
+      "frames": 27
+    },
+    {
+      "scene": "ReadySetGo",
+      "height": 1080,
+      "squared_error": 6819094840.0,
+      "channels": 81820878,
+      "psnr": 28.92217765707901,
+      "ms": [
+        39.469,
+        33.085,
+        32.826,
+        33.173,
+        32.938,
+        33.077,
+        32.601,
+        32.763,
+        32.812
+      ],
+      "frames": 27
+    }
+  ]
+}

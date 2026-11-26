@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-26",
+  "browser": "Microsoft Edge 158 headless, ANGLE Metal on Apple M4 Pro",
+  "backend": "flowWebGL",
+  "fixture": "3840x2160 H.264 continuous pan across a photograph, 24 fps at 1.25x playback, 4K canvas enabled",
+  "measurement": "Warm up for 5.5 s, then count source and intermediate presentations for 10 s with the extension player and Pacer. Callback frequency is measured in the browser.",
+  "settingsOverrides": {
+    "auto": {},
+    "forced4x": {
+      "factor": 4,
+      "limitToDisplay": false,
+      "anime": false,
+      "duplicateFrames": "off"
+    }
+  },
+  "outputTexture": {
+    "format": "RGBA8",
+    "bytesPerTexture": 33177600,
+    "payloadDefinition": "Output texture count at the end of the run multiplied by bytes per texture. Excludes inputs, scratch textures and driver allocations."
+  },
+  "runs": [
+    {
+      "mode": "auto",
+      "revision": "before",
+      "elapsedSeconds": 10.0115,
+      "callbackHz": 60.002,
+      "inputHz": 30,
+      "factor": 2,
+      "sourcePresentations": 294,
+      "intermediatePresentations": 293,
+      "presentationsPerSecond": 58.63,
+      "outputTextures": 3,
+      "outputPixelMiB": 94.92,
+      "pacerDrops": 0,
+      "gpuSkippedPairs": 0,
+      "errors": []
+    },
+    {
+      "mode": "auto",
+      "revision": "after",
+      "elapsedSeconds": 10.0013,
+      "callbackHz": 60.003,
+      "inputHz": 30,
+      "factor": 2,
+      "sourcePresentations": 295,
+      "intermediatePresentations": 294,
+      "presentationsPerSecond": 58.89,
+      "outputTextures": 2,
+      "outputPixelMiB": 63.28,
+      "pacerDrops": 0,
+      "gpuSkippedPairs": 0,
+      "errors": []
+    },
+    {
+      "mode": "forced4x",
+      "revision": "before",
+      "elapsedSeconds": 10.0065,
+      "callbackHz": 60.002,
+      "inputHz": 30,
+      "factor": 4,
+      "sourcePresentations": 53,
+      "intermediatePresentations": 536,
+      "presentationsPerSecond": 58.86,
+      "outputTextures": 20,
+      "outputPixelMiB": 632.81,
+      "pacerDrops": 0,
+      "gpuSkippedPairs": 0,
+      "errors": []
+    },
+    {
+      "mode": "forced4x",
+      "revision": "after",
+      "elapsedSeconds": 10.0021,
+      "callbackHz": 60.003,
+      "inputHz": 30,
+      "factor": 4,
+      "sourcePresentations": 144,
+      "intermediatePresentations": 444,
+      "presentationsPerSecond": 58.79,
+      "outputTextures": 7,
+      "outputPixelMiB": 221.48,
+      "pacerDrops": 0,
+      "gpuSkippedPairs": 0,
+      "errors": []
+    },
+    {
+      "mode": "forced4x",
+      "revision": "after",
+      "elapsedSeconds": 10.0105,
+      "callbackHz": 60.003,
+      "inputHz": 30,
+      "factor": 4,
+      "sourcePresentations": 102,
+      "intermediatePresentations": 467,
+      "presentationsPerSecond": 56.84,
+      "outputTextures": 10,
+      "outputPixelMiB": 316.41,
+      "pacerDrops": 0,
+      "gpuSkippedPairs": 0,
+      "errors": []
+    }
+  ]
+}

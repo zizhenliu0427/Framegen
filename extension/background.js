@@ -18,3 +18,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }));
   return true;
 });
+
+chrome.runtime.onConnect.addListener(page => {
+  if (page.name !== 'framegen-metal' || page.sender?.id !== chrome.runtime.id || !page.sender.tab) return;
+  const host = chrome.runtime.connectNative('org.framegen.metalfx');
+  page.onMessage.addListener(message => host.postMessage(message));
+  host.onMessage.addListener(message => page.postMessage(message));
+  page.onDisconnect.addListener(() => host.disconnect());
+  host.onDisconnect.addListener(() => {
+    const error = chrome.runtime.lastError?.message;
+    if (error) { try { page.postMessage({error}); } catch { /* tab closed */ } }
+    page.disconnect();
+  });
+});

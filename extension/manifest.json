@@ -23,7 +23,7 @@
     "page": "options.html",
     "open_in_tab": true
   },
-  "permissions": ["storage", "declarativeNetRequest"],
+  "permissions": ["storage", "declarativeNetRequest", "nativeMessaging"],
   "host_permissions": ["<all_urls>"],
   "declarative_net_request": {
     "rule_resources": [{ "id": "cors_media", "enabled": true, "path": "rules.json" }]

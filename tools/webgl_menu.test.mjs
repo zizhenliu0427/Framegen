@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { Profiles } from '../extension/src/profiles.js';
+import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
+import { isLinearDissolve, WebGLFlowStream } from '../extension/src/webgl-player.js';
+
+globalThis.chrome = {runtime:{getURL:path => path}};
+const { Player } = await import('../extension/src/player.js');
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('both menus select the same persisted WebGL mode and use the WebGL pipeline', () => {
+  for (const file of ['../extension/options.html', '../extension/src/ui/controls.js']) {
+    assert.match(read(file), /value="flowWebGL" data-i18n="flow_webgl"/);
+  }
+  const cfg = Profiles.sanitizeSettings({fgMethod:'flowWebGL'});
+  const player = new Player({settings:{cfg}, hooks:{}});
+  assert.equal(player.wantsWebGL, true);
+  assert.equal(player.buildSpec(1280, 720).fgMethod, 'flowWebGL');
+  const calls = [];
+  const stream = {write() {}, free() {}};
+  player.backend = {kind:'webgl2', class:'WebGL 2', openStream(spec) { calls.push(spec.fgMethod); return stream; }};
+  player.ensureStream(1280, 720);
+  assert.equal(player.stream, stream);
+  assert.equal(player.source, stream);
+  assert.deepEqual(calls, ['flowWebGL']);
+  player.ensureStream(1280, 720);
+  assert.equal(calls.length, 1);
+  assert.equal(Profiles.sanitizeSettings({}).fgMethod, 'flyhigh');
+});
+
+test('GL estimates once per input pair and renders the requested phase using its own slots', () => {
+  const stream = Object.create(WebGLFlowStream.prototype);
+  const calls = [];
+  Object.assign(stream, {inputs:['a','b','c'], samples:[], outputs:['mid'], generated:0, flow:{
+    estimate:(a,b) => calls.push([a,b]), generate:(t,out) => calls.push([t,out]),
+  }});
+  stream.reset();
+  stream.push(0, 0);
+  assert.equal(stream.generate(0.5, 0), false);
+  stream.push(1, 33);
+  assert.equal(stream.nextInput([]), 2);
+  for (const phase of [0.25,0.5,0.75]) assert.equal(stream.generate(phase, 0), true);
+  assert.deepEqual(calls, [['a','b'],[0.25,'mid'],[0.5,'mid'],[0.75,'mid']]);
+  stream.reset();
+  assert.equal(stream.generate(0.5, 0), false);
+});
+
+test('GL only reuses luminance for the same uninterrupted, unmodified source frame', () => {
+  const stream = Object.create(WebGLFlowStream.prototype);
+  const reuse = [];
+  Object.assign(stream, {
+    inputs:['a','b','c'], size:[16,9], samples:[],
+    gl:{ bindTexture() {}, texSubImage2D() {} },
+    thumbnail:{ drawImage() {}, getImageData:() => ({data:new Uint8ClampedArray(16*9*4)}) },
+    flow:{ estimate:(a,b,cached) => reuse.push([a,b,cached]) },
+  });
+  const video = {videoWidth:16, videoHeight:9};
+  stream.reset();
+  stream.push(0, 0);
+  stream.push(1, 33);
+  stream.write(2, video);
+  stream.push(2, 67);
+  stream.write(2, video);
+  stream.push(0, 100);
+  stream.reset();
+  stream.push(0, 3000);
+  stream.push(1, 3033);
+  assert.deepEqual(reuse, [['a','b',false],['b','c',true],['c','a',false],['a','b',false]]);
+});
+
+test('GL preserves the cached bank at every pyramid level and keeps output vectors in time order', () => {
+  const flow = Object.create(LegacyFlowWebGL.prototype);
+  const calls = [];
+  Object.assign(flow, {
+    prepare:'prepare', down:'down', filter:'filter', clean:{texture:0},
+    levels:[32,16,8].map(size => ({size:[size,size], luma:{texture:1}, vectors:{texture:2}})),
+    draw(pass, target, textures, options) { calls.push({pass, textures, options}); },
+  });
+  for (const [a,b,reuse,bank,reversed] of [
+    ['a','b',false,undefined,false], ['b','c',true,0,true], ['c','d',true,1,false],
+    ['e','f',true,undefined,false], ['f','g',false,undefined,false],
+  ]) {
+    calls.length = 0;
+    flow.estimate(a,b,reuse);
+    assert.deepEqual(calls[0].textures, reversed ? [b,a] : [a,b]);
+    const luma = calls.filter(call => call.pass === 'prepare' || call.pass === 'down');
+    assert.deepEqual(luma.map(call => call.options.bank), [bank,bank,bank]);
+    assert.equal(calls.find(call => call.pass === 'filter').options.reversed, reversed);
+  }
+});
+
+function dissolveSample(step, activePixels = 16 * 9) {
+  const sample = new Uint8ClampedArray(16 * 9 * 4);
+  for (let i = 0; i < sample.length; i += 4) {
+    const change = i / 4 < activePixels ? step : 0;
+    sample.set([96 + change, 128 - change, 150 + change, 255], i);
+  }
+  return sample;
+}
+
+test('dissolves require broad, consistent RGB changes over adjacent input times', () => {
+  const a = dissolveSample(0), b = dissolveSample(8), c = dissolveSample(24);
+  assert.equal(isLinearDissolve(a,b,c,20,40), true);
+  for (const [older,first,last,previousGap,gap] of [
+    [null,b,c,20,40], [a,b,a,33,33], [a,b,b,33,33], [a,b,c,33,0], [a,b,c,33,300],
+    [a,b,c,33,120], [a,dissolveSample(8,28),dissolveSample(16,28),33,33],
+  ]) assert.equal(isLinearDissolve(older,first,last,previousGap,gap), false);
+});
+
+test('WebGL enters a dissolve, rebuilds the next motion pair and clears history on seek', () => {
+  const calls = [];
+  const stream = Object.create(WebGLFlowStream.prototype);
+  Object.assign(stream, {inputs:['a','b'], samples:[], flow:{
+    estimate:(a,b,reuse) => calls.push(['flow',a,b,reuse]),
+    blendPair:(a,b) => calls.push(['blend',a,b]),
+  }});
+  stream.reset();
+  const push = (slot, pts, value) => { stream.samples[slot] = dissolveSample(value); stream.push(slot,pts); };
+  push(0,0,0); push(1,33,8); push(0,66,16); push(1,99,24);
+  push(0,132,0); push(1,165,8);
+  stream.reset(); push(1,3000,8); push(0,3033,16);
+  assert.deepEqual(calls, [
+    ['flow','a','b',false], ['blend','b','a'], ['blend','a','b'],
+    ['flow','b','a',false], ['flow','a','b',true], ['flow','b','a',false],
+  ]);
+});
+
+test('a fast fade crosses the cut threshold without suppressing its intermediate frames', () => {
+  const stream = Object.create(WebGLFlowStream.prototype);
+  Object.assign(stream, {inputs:['a','b','c'], samples:[-40,0,40].map(v => dissolveSample(v)),
+    flow:{ estimate() {} }});
+  stream.reset();
+  stream.push(0,0);
+  assert.equal(stream.classify(0,1,33).kind, 'cut');
+  stream.push(1,33);
+  assert.equal(stream.classify(1,2,66).kind, 'motion');
+  assert.equal(stream.classify(1,0,66).kind, 'cut');
+  assert.equal(stream.classify(1,2,5000).kind, 'cut');
+});

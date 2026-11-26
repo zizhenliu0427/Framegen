@@ -588,6 +588,8 @@ export class Controls {
           <option value="flyhigh">FlyHigh</option>
           <option value="flowLegacy" data-i18n="flow_legacy">Flow (legacy)</option>
           <option value="flow" data-i18n="flow_new">Flow (new)</option>
+          <option value="flowWebGL" data-i18n="flow_webgl">Flow (WebGL 2)</option>
+          <option value="metalFX" data-i18n="metalfx_native">MetalFX (Mac · 2×/4× preview)</option>
         </select>
       </div>
       <div class="fc-row"><span data-i18n="duplicate_frames">Duplicate frames</span>
@@ -750,18 +752,24 @@ export class Controls {
     const panel = this.panel;
     if (!panel) return;
     const cfg = this.settings.cfg;
+    const basicPicture = cfg.fg && ['flowWebGL', 'metalFX'].includes(cfg.fgMethod);
     for (const look of panel.querySelectorAll('.fc-look')) {
+      look.disabled = basicPicture;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
     }
     for (const option of panel.querySelectorAll('#fcSharpness button')) {
+      option.disabled = basicPicture;
       option.setAttribute('aria-checked', String(Number(option.dataset.value) === cfg.sharpness));
     }
     const factor = panel.querySelector('#fcFactor');
     const resolution = panel.querySelector('#fcRes');
-    factor.value = String(cfg.factor);
+    const nativeMetal = cfg.fg && cfg.fgMethod === 'metalFX';
+    for (const option of factor.options) option.disabled = nativeMetal && !['auto', '2', '4'].includes(option.value);
+    factor.value = nativeMetal && !['auto', 2, 4].includes(cfg.factor) ? '2' : String(cfg.factor);
     this.syncCustomSelect(factor);
     this.syncRateSlider();
-    resolution.value = String(cfg.res);
+    resolution.querySelector('option[value="1080"]').disabled = nativeMetal;
+    resolution.value = String(nativeMetal ? Math.min(cfg.res, 720) : cfg.res);
     this.syncCustomSelect(resolution);
     panel.querySelector('#fcFG').checked = cfg.fg;
     panel.querySelector('#fcSR').checked = cfg.sr;
@@ -783,8 +791,8 @@ export class Controls {
     const transfer = this.host.transfer();
     const native = this.host.hdrSupported() && (transfer === 'pq' || transfer === 'hlg');
     const calibrated = native && ['fix', 'real'].includes(cfg.nativeHdr);
-    hdr.disabled = !this.host.hdrSupported() || (rtx && !calibrated);
-    q('#fcSR').disabled = rtx && !calibrated;
+    hdr.disabled = basicPicture || !this.host.hdrSupported() || (rtx && !calibrated);
+    q('#fcSR').disabled = basicPicture || (rtx && !calibrated);
     for (const [id, value, enabled] of [['#fcNativeHdr', cfg.nativeHdr, native], ['#fcNativeHdrGain', cfg.nativeHdrGain, calibrated]]) {
       const field = q(id);
       field.value = String(value);
@@ -850,7 +858,7 @@ export class Controls {
     if (!input) return;
     const cfg = this.settings.cfg;
     const control = input.closest('.fc-target-control');
-    const visible = cfg.factor === 'auto' || cfg.factor === 'target';
+    const visible = cfg.factor === 'auto' || (cfg.factor === 'target' && !(cfg.fg && cfg.fgMethod === 'metalFX'));
     control.hidden = !visible;
     if (!visible) return;
     const title = this.panel.querySelector('#fcRateSliderTitle');
@@ -1005,7 +1013,8 @@ export class Controls {
     component.value.textContent = selected?.textContent || '';
     component.trigger.disabled = select.disabled;
     component.trigger.setAttribute('aria-disabled', String(select.disabled));
-    component.menu.querySelectorAll('.fc-select-option').forEach(item => {
+    component.menu.querySelectorAll('.fc-select-option').forEach((item, index) => {
+      item.disabled = select.options[index].disabled;
       item.setAttribute('aria-selected', String(item.dataset.value === select.value));
     });
     if (select.disabled) this.closeCustomSelect(component);

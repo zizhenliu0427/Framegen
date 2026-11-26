@@ -5,6 +5,12 @@
   "flow_legacy": {
     "message": "Flow (прежняя версия)"
   },
+  "metalfx_native": {
+    "message": "MetalFX (Mac · 2×/4×, предпросмотр)"
+  },
+  "flow_webgl": {
+    "message": "Flow (WebGL 2)"
+  },
   "flow_new": {
     "message": "Flow (новая версия)"
   },
