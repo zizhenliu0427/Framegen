@@ -6,7 +6,7 @@
 export const SIZES = { 288: [512, 288], 360: [640, 352], 480: [848, 480], 720: [1280, 720], 1080: [1920, 1088] };
 export const INPUT_SLOTS = 12;
 export const OUTPUT_SLOTS = 8;
-export const isFlowMethod = method => method === 'flow' || method === 'flowLegacy';
+export const isFlowMethod = method => method === 'flow' || method === 'flowLegacy' || method === 'flowWebGL';
 // Scene cuts at a mean cell difference above 90 / 765: the threshold the extension has used since 1.0 (the engine's
 // default 0.08 flags fast anime action as cuts).
 const SCENE_CUT = 90 / 765;

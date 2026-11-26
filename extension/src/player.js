@@ -5,6 +5,7 @@
 import { log } from './log.js';
 import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
 import { OpticalFlowStream } from './optical-flow.js';
+import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -117,6 +118,7 @@ export class Player {
   }
 
   get cfg() { return this.settings.cfg; }
+  get wantsWebGL() { return !!this.cfg.fg && this.cfg.fgMethod === 'flowWebGL'; }
   isRunning() { return this.running; }
 
   get nativeMode() {
@@ -135,10 +137,29 @@ export class Player {
 
   // ---------- backend ----------
   async ensureBackend() {
+    await this.settings.ready;
+    const webgl = this.wantsWebGL;
+    if (this.backendLoading && this.loadingWebGL !== webgl) {
+      try { await this.backendLoading; } catch { /* the newly selected backend can still start */ }
+      return this.ensureBackend();
+    }
+    if (this.backend && (this.backend.kind === 'webgl2') !== webgl) this.releaseBackend();
     if (this.backend) return this.backend;
     if (!this.backendLoading) {
+      this.loadingWebGL = webgl;
       this.backendLoading = (async () => {
-        await this.settings.ready;
+        if (webgl) {
+          const backend = await openWebGLPlayer(this.overlay.ensure());
+          this.sys.gpu = backend.name;
+          this.sys.integrated = isIntegrated(backend.name);
+          this.sys.f16 = this.sys.rtxOk = false;
+          this.overlay.canvas.addEventListener('webglcontextlost', () => {
+            if (backend === this.backend) this.onDeviceLost(backend, {reason:'WebGL context lost'}).catch(e => log('WebGL recovery', e));
+          }, {once:true});
+          this.interpolationReady = true;
+          this.backend = backend;
+          return backend;
+        }
         if (!navigator.gpu) throw new Error(t('gpu_help'));
         // the engine would fail on the same empty answer with wgpu's backend dump instead of something a viewer can act on
         const adapter = await navigator.gpu.requestAdapter().catch(() => null);
@@ -173,6 +194,15 @@ export class Player {
 
   // Adapter info for the popup before any device exists: no device, no weights.
   async probeAdapter() {
+    if (this.wantsWebGL) {
+      if (this.backend?.kind === 'webgl2') return true;
+      if (this.webglAvailable === undefined) {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        this.webglAvailable = !!gl;
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+      return this.webglAvailable;
+    }
     if (this.backend || this.sys.gpu !== '-') return true;
     if (!navigator.gpu) return false;
     try {
@@ -189,6 +219,7 @@ export class Player {
   }
 
   prepareInterpolation(backend) {
+    if (backend.kind === 'webgl2') return Promise.resolve();
     if (!this.kernelsReady) {
       this.kernelsReady = Promise.all([backend.loadModel(), tuneStore.loaded ? null : tuneStore.load()])
         .then(() => backend.precompile().catch(e => log('precompile', e)))
@@ -202,6 +233,7 @@ export class Player {
   }
 
   async preload() {
+    await this.settings.ready;
     if (this.blocked) throw new Error(t('blocked_wasm'));
     const backend = await this.ensureBackend();
     if (this.cfg.fg) await this.prepareInterpolation(backend);
@@ -246,7 +278,7 @@ export class Player {
       // until the first measurement: with the fast render and linear t a generated frame is only the render (about
       // 0.2 to 1 ms), the exact render about 1 ms at the 480 rung on a mid-range GPU. A seed far above the real cost
       // kept fixed factors from generating at all, and held Auto at x2 wherever the measurement did not land
-      midCostSeedMs: this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
+      midCostSeedMs: this.backend?.kind === 'webgl2' || this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
     };
   }
 
@@ -289,13 +321,13 @@ export class Player {
     const now = performance.now();
     this.freeStream();
     const inputStream = this.backend.openStream(spec);
-    if (isFlowMethod(spec.fgMethod)) {
+    if (isFlowMethod(spec.fgMethod) && spec.fgMethod !== 'flowWebGL') {
       try { this.stream = new OpticalFlowStream(this.backend.device, inputStream, spec); }
       catch (e) { inputStream.free(); throw e; }
     } else {
       this.stream = inputStream;
     }
-    this.source = new this.backend.adapters.VideoSource(this.backend.device, this.stream);
+    this.source = this.backend.kind === 'webgl2' ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
     this.spec = spec;
     this.streamKey = key;
     this.warmedUp = false;
@@ -418,6 +450,7 @@ export class Player {
   // or a scrollbar nudge it by a few pixels every tick, and a rebuilt stream is a visible freeze.
   poolDimsNow() {
     const dims = this.wantedPoolDims();
+    if (this.backend?.kind === 'webgl2') return dims;
     const stable = this.poolDims;
     if (stable) {
       const tolW = Math.max(16, Math.round(dims[0] * 0.02)), tolH = Math.max(16, Math.round(dims[1] * 0.02));
@@ -452,7 +485,8 @@ export class Player {
 
   ensurePresenter() {
     if (this.presenter) return;
-    this.presenter = new Presenter(this.backend.device, this.overlay.ensure(), log);
+    this.presenter = this.backend.kind === 'webgl2' ? new WebGLPresenter(this.backend.gl, () => this.stream)
+      : new Presenter(this.backend.device, this.overlay.ensure(), log);
     this.configurePresenter();
   }
 
@@ -540,6 +574,7 @@ export class Player {
   updateNativeHdr() {
     if (!this.sys.hdrOk || !this.video) return;
     if (this.nativeSource === undefined) this.nativeSource = sourceTransfer(this.video);
+    if (this.backend?.kind === 'webgl2') { this.nativeCalibrationFailed = !!this.nativeSource; return; }
     if (!['fix', 'real'].includes(this.nativeMode) || this.hdrRequest === this.nativeSource) return;
     const transfer = this.nativeSource, video = this.video, epoch = this.epoch;
     this.hdrRequest = transfer;
@@ -653,7 +688,7 @@ export class Player {
     const wasRunning = this.running;
     this.preparing(false);
     // kernels compiled while running (the classifier, the cadence composite, a tuned conv variant) join the list
-    if (this.stream) this.backend?.rememberKernels();
+    if (this.stream) this.backend?.rememberKernels?.();
     this.running = false;
     this.cancelLoops();
     this.busyEpoch = null;
@@ -824,6 +859,18 @@ export class Player {
 
   generate(now, requests) {
     if (!requests || !requests.length) return;
+    if (this.stream?.generate4x && requests.length === 3 && requests.every((r, i) =>
+      !r.probe && r.t === (i+1)/4 && r.previous === this.stream.previous && r.current === this.stream.latest)) {
+      const slots = requests.map(r => this.acquireOutput(now, r.due_ms));
+      if (slots.every(slot => slot >= 0) && this.stream.generate4x(slots)) {
+        requests.forEach((r, i) => {
+          this.outputSlots[slots[i]].token = r.id >>> 0;
+          this.pacer.generated(now, r.id, r.id >>> 0);
+        });
+        return;
+      }
+      for (const slot of slots) if (slot >= 0) this.outputSlots[slot].freeAt = 0;
+    }
     for (const r of requests) {
       const out = this.acquireOutput(now, r.due_ms);
       if (out < 0) {
@@ -905,6 +952,16 @@ export class Player {
   // ---------- settings ----------
   applySettings(changed) {
     const has = keys => keys.some(k => changed.has(k));
+    if ((changed.has('fgMethod') || changed.has('fg')) && (this.running || this.isPreparing) &&
+        (this.backend ? this.backend.kind === 'webgl2' : this.loadingWebGL) !== this.wantsWebGL) {
+      const video = this.video;
+      this.stop();
+      this.overlay.hideInstant();
+      const pending = this.start(video);
+      const epoch = this.epoch;
+      pending.catch(e => { if (epoch === this.epoch) this.fail(t('framegen_error', {detail:e.message}), e); });
+      return;
+    }
     if (changed.has('fg') && !this.cfg.fg) this.releaseInterpolation();
     if (has(STREAM_KEYS)) {
       this.streamKey = '';
@@ -962,6 +1019,22 @@ export class Player {
   }
 
   // ---------- device loss ----------
+  releaseBackend() {
+    const backend = this.backend;
+    this.releaseInterpolation();
+    this.freePictureInput();
+    this.presenter?.destroy();
+    this.upscaler?.destroy();
+    this.backend = this.presenter = this.upscaler = this.kernelsReady = null;
+    this.interpolationReady = false;
+    this.sys.hdrOn = false;
+    this.blocked = null;
+    this.overlay.closeOutput();
+    this.overlay.canvas?.remove();
+    this.overlay.canvas = null;
+    backend?.free();
+  }
+
   async onDeviceLost(backend, info) {
     if (this.backend !== backend) return;
     log('device lost', info?.reason || 'unknown', info?.message || '');
@@ -984,6 +1057,11 @@ export class Player {
     this.interpolationReady = false;
     this.overlay.hideInstant();
     this.overlay.closeOutput();
+    if (backend.kind === 'webgl2') {
+      this.overlay.canvas?.remove();
+      this.overlay.canvas = null;
+      this.busyEpoch = null;
+    }
     if (!wasRunning || !video?.isConnected || this.recovering) { this.hooks.onStateChange(false); return; }
     this.recovering = true;
     this.notices.showCritical(t('gpu_recovering'));
@@ -1084,7 +1162,7 @@ export class Player {
     const hdr = !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
-      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)' }[this.spec?.fgMethod] || engine}`,
+      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,
       `FG: ${c.fg ? 'on' : 'OFF'} · upscale: ${srState}`,
       `source: ${video?.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'unknown'}`,
       `output rate: ${this.rateState(r, tEnglish)}`,

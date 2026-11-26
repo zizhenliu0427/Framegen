@@ -165,7 +165,7 @@ function sanitizeSettings(value = {}) {
     periodicRepair: booleanValue(source.periodicRepair, DEFAULT_SETTINGS.periodicRepair),
     cadenceSmoothing: booleanValue(source.cadenceSmoothing, DEFAULT_SETTINGS.cadenceSmoothing),
     renderCubic: booleanValue(source.renderCubic, DEFAULT_SETTINGS.renderCubic),
-    fgMethod: ['flow', 'flowLegacy'].includes(source.fgMethod) ? source.fgMethod : 'flyhigh',
+    fgMethod: ['flow', 'flowLegacy', 'flowWebGL'].includes(source.fgMethod) ? source.fgMethod : 'flyhigh',
     duplicateFrames: source.duplicateFrames === 'off' ? 'off' : 'auto',
   };
 }

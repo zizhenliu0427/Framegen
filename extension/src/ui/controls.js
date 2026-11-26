@@ -588,6 +588,7 @@ export class Controls {
           <option value="flyhigh">FlyHigh</option>
           <option value="flowLegacy" data-i18n="flow_legacy">Flow (legacy)</option>
           <option value="flow" data-i18n="flow_new">Flow (new)</option>
+          <option value="flowWebGL" data-i18n="flow_webgl">Flow (WebGL 2)</option>
         </select>
       </div>
       <div class="fc-row"><span data-i18n="duplicate_frames">Duplicate frames</span>
@@ -750,10 +751,13 @@ export class Controls {
     const panel = this.panel;
     if (!panel) return;
     const cfg = this.settings.cfg;
+    const webgl = cfg.fg && cfg.fgMethod === 'flowWebGL';
     for (const look of panel.querySelectorAll('.fc-look')) {
+      look.disabled = webgl;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
     }
     for (const option of panel.querySelectorAll('#fcSharpness button')) {
+      option.disabled = webgl;
       option.setAttribute('aria-checked', String(Number(option.dataset.value) === cfg.sharpness));
     }
     const factor = panel.querySelector('#fcFactor');
@@ -783,8 +787,8 @@ export class Controls {
     const transfer = this.host.transfer();
     const native = this.host.hdrSupported() && (transfer === 'pq' || transfer === 'hlg');
     const calibrated = native && ['fix', 'real'].includes(cfg.nativeHdr);
-    hdr.disabled = !this.host.hdrSupported() || (rtx && !calibrated);
-    q('#fcSR').disabled = rtx && !calibrated;
+    hdr.disabled = webgl || !this.host.hdrSupported() || (rtx && !calibrated);
+    q('#fcSR').disabled = webgl || (rtx && !calibrated);
     for (const [id, value, enabled] of [['#fcNativeHdr', cfg.nativeHdr, native], ['#fcNativeHdrGain', cfg.nativeHdrGain, calibrated]]) {
       const field = q(id);
       field.value = String(value);

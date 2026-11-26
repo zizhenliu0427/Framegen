@@ -5,6 +5,9 @@
   "flow_legacy": {
     "message": "Flow (legacy)"
   },
+  "flow_webgl": {
+    "message": "Flow (WebGL 2)"
+  },
   "flow_new": {
     "message": "Flow (new)"
   },

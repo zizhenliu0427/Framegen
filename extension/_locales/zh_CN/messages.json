@@ -5,6 +5,9 @@
   "flow_legacy": {
     "message": "旧版 Flow"
   },
+  "flow_webgl": {
+    "message": "光流（WebGL 2）"
+  },
   "flow_new": {
     "message": "新版 Flow"
   },
