@@ -591,6 +591,7 @@ export class Controls {
           <option value="flow" data-i18n="flow_new">Flow (new)</option>
           <option value="flowWebGL" data-i18n="flow_webgl">Flow (WebGL 2)</option>
           <option value="metalFX" data-i18n="metalfx_native">MetalFX (Mac · 2×/4× preview)</option>
+          <option value="videoToolbox" data-i18n="videotoolbox_native">VideoToolbox (Mac · 2×/4× preview)</option>
           <option value="winDLSS">DLSS-G (Windows · 2×/4×)</option>
           <option value="winVFG">NVIDIA VFG (Windows · 2×/4×)</option>
           <option value="winFSR">FSR 3.1 (Windows · 2×)</option>

@@ -11,7 +11,7 @@ static NSData *pixels(id encoded, NSUInteger bytes) {
     return data.length == bytes ? data : nil;
 }
 
-#ifdef FRAMEGEN_BENCH_TURBOJPEG
+#ifdef FRAMEGEN_TURBOJPEG
 #include "turbo-jpeg.inc"
 #else
 static NSData *decodeJPEG(id text, NSUInteger w, NSUInteger h) {
@@ -81,7 +81,7 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
     if ([request[@"op"] isEqual:@"probe"]) {
         NSString *device = [FramePair deviceName];
         return device ? @{@"device" : device, @"version" : @2, @"factors" : @[ @2, @4 ]}
-                      : reject(@"MetalFX frame interpolation is unavailable");
+                      : reject(@"Native frame interpolation is unavailable");
     }
     if (![request[@"op"] isEqual:@"mid"])
         return reject(@"Unknown request");

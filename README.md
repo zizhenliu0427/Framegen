@@ -76,7 +76,7 @@ Download the archive for your browser from the [latest release](https://github.c
 Requirements: **Chrome or Edge 121+** (Windows, macOS with Apple Silicon, Linux) or **Firefox 142+ on Windows**, and
 a GPU with WebGPU support. GPUs without `shader-f16` run the engine's f32 kernels, slower but the same picture.
 
-The optional macOS MetalFX client adds adaptive 1×/2×/4× playback to Edge and mpv, with manual 2× and 4× modes. [Build and playback instructions](native/metalfx/README.md)
+The optional SwiftUI macOS client opens local SDR video in mpv and connects Edge to VideoToolbox or MetalFX. Both backends support adaptive 1×/2×/4× playback and fixed 2×/4× modes. [Build and playback instructions](native/metalfx/README.md)
 
 ## How to use
 

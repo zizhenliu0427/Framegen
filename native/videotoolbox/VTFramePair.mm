@@ -1,5 +1,7 @@
 #import "FramePair.h"
 #import <Metal/Metal.h>
+#include <algorithm>
+#include <cmath>
 #import <VideoToolbox/VideoToolbox.h>
 extern "C" {
 #include <libswscale/swscale.h>
@@ -12,17 +14,37 @@ extern "C" {
     double time;
 }
 + (NSString *)deviceName {
-    if (![VTLowLatencyFrameInterpolationConfiguration isSupported])
+    if (![VTLowLatencyFrameInterpolationConfiguration isSupported] || !MTLCreateSystemDefaultDevice())
         return nil;
     return [@"VideoToolbox / " stringByAppendingString:MTLCreateSystemDefaultDevice().name];
 }
 - (instancetype)initWithWidth:(NSUInteger)w height:(NSUInteger)h error:(NSError **)err {
     if (!(self = [super init]))
         return nil;
+    if (!w || !h || w > 4096 || h > 4096 || w * h > 3840 * 2160 || ![FramePair deviceName]) {
+        if (err) *err = [NSError errorWithDomain:@"Framegen.VideoToolbox" code:1
+            userInfo:@{NSLocalizedDescriptionKey: @"Unsupported VideoToolbox device or work size"}];
+        return nil;
+    }
     width = (int)w;
     height = (int)h;
-    paddedWidth = (width + 15) & ~15;
-    paddedHeight = (height + 15) & ~15;
+    int dimensionLimit = 1920, pixelLimit = 1920 * 1080;
+    if (@available(macOS 27.0, *)) {
+        dimensionLimit = (int)[VTLowLatencyFrameInterpolationConfiguration maximumDimensionForSpatialScaleFactor:1];
+        pixelLimit = (int)[VTLowLatencyFrameInterpolationConfiguration maximumPixelCountForSpatialScaleFactor:1];
+    }
+    if (dimensionLimit < 16 || pixelLimit < 256) return nil;
+    double scale = std::min({1., (double)dimensionLimit / std::max(width, height),
+                             std::sqrt((double)pixelLimit / (width * height))});
+    // VT accepts the exact 1080 raster. Other sizes such as 640x360 need 16-aligned surfaces.
+    auto align = [](int side) { return side == 1080 ? side : std::max(16, (side + 15) & ~15); };
+    paddedWidth = align((int)std::round(width * scale));
+    paddedHeight = align((int)std::round(height * scale));
+    while (paddedWidth > dimensionLimit || paddedHeight > dimensionLimit ||
+           (int64_t)paddedWidth * paddedHeight > pixelLimit) {
+        int &side = paddedWidth >= paddedHeight ? paddedWidth : paddedHeight;
+        side = (side - 1) & ~15;
+    }
     VTLowLatencyFrameInterpolationConfiguration *cfg =
         [[VTLowLatencyFrameInterpolationConfiguration alloc] initWithFrameWidth:paddedWidth
                                                                     frameHeight:paddedHeight
@@ -92,11 +114,17 @@ extern "C" {
     };
     NSArray *phases = factor == 4 ? @[ @.25, @.5, @.75 ] : @[ @.5 ];
     NSMutableArray *dst = [NSMutableArray new];
-    for (NSUInteger i = 0; i < phases.count; i++)
-        [dst addObject:frame(output[i], [phases[i] doubleValue])];
+    for (NSUInteger i = 0; i < phases.count; i++) {
+        auto image = frame(output[i], [phases[i] doubleValue]);
+        if (!image) return nil;
+        [dst addObject:image];
+    }
+    auto left = frame(input[slot], 0);
+    auto right = frame(input[1-slot], 1);
+    if (!left || !right) return nil;
     auto params =
-        [[VTLowLatencyFrameInterpolationParameters alloc] initWithSourceFrame:frame(input[1 - slot], 1)
-                                                                previousFrame:frame(input[slot], 0)
+        [[VTLowLatencyFrameInterpolationParameters alloc] initWithSourceFrame:right
+                                                                previousFrame:left
                                                            interpolationPhase:phases
                                                             destinationFrames:dst];
     if (!params || ![processor processWithParameters:params error:err])

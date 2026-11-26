@@ -1,6 +1,6 @@
 # macOS 视频补帧实验
 
-产品版 MetalFX 通过 Edge 扩展和 mpv/VapourSynth 调用同一套本机插帧实现。这里归档采用 Apple VideoToolbox 的独立研究主机，以及两条路径与 WebGPU Flow (new) 的对照结果。[产品安装与使用](../../native/metalfx/README.md) · [跨机交接](../../docs/handoff-2026-11-26.md)
+产品版 MetalFX 通过 Edge 扩展和 mpv/VapourSynth 调用同一套本机插帧实现。这里保留了接入播放器之前的独立实验和与 WebGPU Flow (new) 的对照结果。当前 Edge 和 mpv 均可直接选择 VideoToolbox。[产品安装与使用](../../native/metalfx/README.md) · [跨机交接](../../docs/handoff-2026-11-26.md)
 
 ## 2026-11-26 的结果
 

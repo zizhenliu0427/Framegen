@@ -92,7 +92,7 @@ static const VSFrame *VS_CC midpoint(int n, int reason, void *data, void **, VSF
         int propError = 0;
         int transfer = vs->mapGetInt(props, "_Transfer", 0, &propError);
         if (transfer == 16 || transfer == 18 || vs->mapGetInt(props, "_FieldBased", 0, &propError) > 0) {
-            vs->setFilterError("MetalFX needs progressive SDR frames", ctx);
+            vs->setFilterError("Framegen needs progressive SDR frames", ctx);
             vs->freeFrame(left);
             if (right)
                 vs->freeFrame(right);
@@ -135,7 +135,7 @@ static const VSFrame *VS_CC midpoint(int n, int reason, void *data, void **, VSF
                                         error:&error];
                 if (!f.frames) {
                     f.last = f.cached = -1;
-                    vs->setFilterError(error.localizedDescription.UTF8String, ctx);
+                    vs->setFilterError((error.localizedDescription ?: @"Frame interpolation failed").UTF8String, ctx);
                     vs->freeFrame(left);
                     vs->freeFrame(right);
                     return nullptr;
@@ -169,14 +169,14 @@ static void VS_CC create(const VSMap *in, VSMap *out, void *userData, VSCore *co
         auto vi = *vs->getVideoInfo(node);
         if (vi.format.colorFamily != cfRGB || vi.format.bitsPerSample != 8 ||
             vi.format.sampleType != stInteger || !vi.width || !vi.height) {
-            vs->mapSetError(out, "MetalFX needs constant-size RGB24 input");
+            vs->mapSetError(out, "Framegen needs constant-size RGB24 input");
             vs->freeNode(node);
             return;
         }
         NSError *error = nil;
         FramePair *pair = [[FramePair alloc] initWithWidth:vi.width height:vi.height error:&error];
         if (!pair) {
-            vs->mapSetError(out, error.localizedDescription.UTF8String);
+            vs->mapSetError(out, (error.localizedDescription ?: @"Frame interpolation failed").UTF8String);
             vs->freeNode(node);
             return;
         }
@@ -191,12 +191,17 @@ static void VS_CC create(const VSMap *in, VSMap *out, void *userData, VSCore *co
         f->previous.resize(vi.width * vi.height * 4, 255);
         f->current = f->previous;
         VSFilterDependency deps[] = {{node, rpGeneral}};
-        vs->createVideoFilter(out, "MetalFX midpoint", &vi, midpoint, releaseFilter, fmParallelRequests, deps,
+        vs->createVideoFilter(out, "Framegen interpolation", &vi, midpoint, releaseFilter, fmParallelRequests, deps,
                               1, f, core);
     }
 }
 VS_EXTERNAL_API(void) VapourSynthPluginInit2(VSPlugin *plugin, const VSPLUGINAPI *api) {
-    api->configPlugin("org.framegen.metalfx", "framegenfx", "Framegen MetalFX", VS_MAKE_VERSION(0, 1),
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+    api->configPlugin("org.framegen.videotoolbox", "framegenvt", "Framegen VideoToolbox",
+#else
+    api->configPlugin("org.framegen.metalfx", "framegenfx", "Framegen MetalFX",
+#endif
+                      VS_MAKE_VERSION(0, 1),
                       VAPOURSYNTH_API_VERSION, 0, plugin);
     static int expand = 1;
     api->registerFunction("Interpolate4x", "clip:vnode;", "clip:vnode;", create, &expand, plugin);

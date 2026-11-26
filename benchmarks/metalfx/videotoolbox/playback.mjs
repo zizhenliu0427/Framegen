@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { WINDOWS_FG, isWindowsFG, maxNativeFactor } from '../../../extension/src/native-methods.js';
 
 const [clip, backend, report, resolution = '720', canvas = '4k', rate = 'fixed'] = process.argv.slice(2);
-const binaries = { metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
+const binaries = { videoToolbox: 'metalfx/framegen-videotoolbox', metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
 const pure = backend === 'flyhigh', windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
 if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !['288', '360', '480', '720', ...(pure || windows ? ['1080'] : [])].includes(resolution) || !['4k', 'hd'].includes(canvas) || !['fixed','auto','2'].includes(rate)) {
   throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2]');
@@ -24,7 +24,7 @@ const token = randomBytes(16).toString('hex');
 const sampleSeconds = Number(process.env.FRAMEGEN_BENCH_SECONDS || 10);
 if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
 const config = { token, expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
-  method: pure || windows ? backend : 'metalFX', factor: rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds };
+  method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds };
 
 async function measure({ token, expected, method, factor, res, canvas4k, sampleSeconds }) {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -138,7 +138,8 @@ try {
     const id = createHash('sha256').update(ext).digest('hex').slice(0, 32).replace(/./g, c => String.fromCharCode(97 + parseInt(c, 16)));
     const folder = join(profile, 'NativeMessagingHosts');
     await mkdir(folder);
-    await writeFile(join(folder, 'org.framegen.metalfx.json'), JSON.stringify({ name: 'org.framegen.metalfx', description: 'Framegen benchmark',
+    const name = backend === 'videoToolbox' ? 'org.framegen.videotoolbox' : 'org.framegen.metalfx';
+    await writeFile(join(folder, name + '.json'), JSON.stringify({ name, description: 'Framegen benchmark',
       type: 'stdio', path: host, allowed_origins: [`chrome-extension://${id}/`] }));
   }
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });

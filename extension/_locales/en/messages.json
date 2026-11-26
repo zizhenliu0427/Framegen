@@ -8,6 +8,9 @@
   "metalfx_native": {
     "message": "MetalFX (Mac · 2×/4× preview)"
   },
+  "videotoolbox_native": {
+    "message": "VideoToolbox (Mac · 2×/4× preview)"
+  },
   "flow_webgl": {
     "message": "Flow (WebGL 2)"
   },

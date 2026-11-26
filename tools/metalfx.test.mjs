@@ -28,7 +28,13 @@ test('MetalFX caps only the native bridge dimensions and keeps the aspect ratio 
   assert.deepEqual(bridgeSize(2160, 3840, 360), [360, 640]);
   assert.deepEqual(bridgeSize(3840, 2160, 480), [853, 480]);
   assert.deepEqual(bridgeSize(320, 240, 720), [320, 240]);
-  assert.equal(Profiles.sanitizeSettings({fgMethod:'metalFX'}).fgMethod, 'metalFX');
+  for (const [method, backend] of [['metalFX', 'metalfx'], ['videoToolbox', 'videoToolbox']]) {
+    const player = Object.create(Player.prototype);
+    player.settings = {cfg:{fg:true, fgMethod:method, factor:4, limitToDisplay:false}};
+    assert.equal(Profiles.sanitizeSettings(player.cfg).fgMethod, method);
+    assert.equal(player.requestedBackend, backend);
+    assert.equal(player.nativeFactor(), 4);
+  }
 });
 
 test('Windows full-resolution bridge negotiates 1080p and adapts independently of the canvas', () => {

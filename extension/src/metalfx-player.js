@@ -72,9 +72,9 @@ export class NativeAutoRate {
 }
 
 class Connection {
-  constructor(windows) {
+  constructor(portName) {
     this.queue = Promise.resolve();
-    this.port = chrome.runtime.connect({ name: windows ? 'framegen-windows' : 'framegen-metal' });
+    this.port = chrome.runtime.connect({ name: portName });
     this.port.onMessage.addListener(reply => {
       if (this.pending?.chunks) {
         const chunks = this.pending.chunks;
@@ -301,7 +301,7 @@ export class NativeStream {
 
 export async function openNativePlayer(kind) {
   const windows = isWindowsFG(kind);
-  const connection = new Connection(windows);
+  const connection = new Connection(windows ? 'framegen-windows' : kind === 'videoToolbox' ? 'framegen-vt' : 'framegen-metal');
   connection.cold = windows;
   try {
     const [reply] = await Promise.all([connection.send(windows ? {op:'probe', provider:kind} : {op:'probe'}), init()]);
@@ -309,7 +309,7 @@ export async function openNativePlayer(kind) {
     connection.jpegParts = windows && reply.jpegParts === true;
     return {
       kind, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
-      class:windows ? WINDOWS_FG[kind] : 'MetalFX', name:reply.device, f16:false, timestamps:false,
+      class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),
       openStream:spec => new NativeStream(connection, spec), report:() => ({backend:kind}),

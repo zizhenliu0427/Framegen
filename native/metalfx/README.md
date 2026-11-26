@@ -1,6 +1,27 @@
-# MetalFX 视频补帧客户端（macOS）
+# Framegen 视频补帧客户端（macOS）
 
-Edge 扩展和 VapourSynth 滤镜共用 `FramePair.mm`。输入是相邻的两张已解码 SDR 彩色帧。Metal 着色器从当前帧向前一帧做分块运动估计，向 MetalFX 提供像素位移和常量深度。2× 模式生成一个时间中点。4× 模式先生成中点，再用第二个 MetalFX 实例分别处理前后半段，得到 ¼、½、¾ 三个相位。两次半段插值复用同一组运动矢量，按半段时长缩放位移。遮挡区域的质量受运动估计和常量深度限制。
+MetalFX 的 Edge 主机和 VapourSynth 滤镜共用 `FramePair.mm`。输入是相邻的两张已解码 SDR 彩色帧。Metal 着色器从当前帧向前一帧做分块运动估计，向 MetalFX 提供像素位移和常量深度。2× 模式生成一个时间中点。4× 模式先生成中点，再用第二个 MetalFX 实例分别处理前后半段，得到 ¼、½、¾ 三个相位。两次半段插值复用同一组运动矢量，按半段时长缩放位移。遮挡区域的质量受运动估计和常量深度限制。
+
+## 图形客户端与 VideoToolbox
+
+运行下列命令构建并打开本机的 SwiftUI 客户端。桌面应用会随包携带两个 Edge 主机、两个 VapourSynth 滤镜和 mpv 脚本。编译使用 Xcode 26 或更高版本、Homebrew 的 FFmpeg、jpeg-turbo 和 VapourSynth，播放还需要支持 VapourSynth 的 mpv。VideoToolbox 动态链接本机的 FFmpeg 与 jpeg-turbo；在另一台 Mac 上应使用该机的依赖重新构建。
+
+```sh
+native/metalfx/desktop/build.sh
+open output/metalfx/Framegen.app
+```
+
+**本地视频**页可以选择 VideoToolbox 或 MetalFX，指定自动、2× 或 4× 以及插帧工作尺寸，再用文件选择器打开 8 位 SDR 视频。帧率自适应、字幕和音频使用现有 mpv 路径。支持 VideoToolbox 的 Mac 首次使用时默认选中它。
+
+**浏览器扩展**页选择 Edge 已加载的 `extension/` 目录及所需后端，可检查或注册对应本机主机。Edge 和 mpv 的设置独立。重新加载扩展并刷新网页后，在 Picture → Interpolation method 中选择 **VideoToolbox (Mac · 2×/4× preview)** 或 **MetalFX (Mac · 2×/4× preview)**。移动 App 后，可在这里重新注册已失效的主机路径。
+
+VideoToolbox 使用 Apple 的低延迟插帧接口，对同一对原帧直接请求 ½ 或 ¼、½、¾ 相位。网页 JPEG 通道采用 TurboJPEG，插帧使用 8 位 BT.709 NV12。可单独通过命令行构建和使用。[画质、开销与慢放](../../benchmarks/metalfx/README.md)
+
+```sh
+native/metalfx/build.sh --with-videotoolbox --with-vapoursynth
+python3 native/metalfx/register-edge.py --backend videotoolbox
+native/metalfx/play-mpv.sh --videotoolbox --auto --720p /path/to/video.mp4
+```
 
 ## 编译和使用
 
