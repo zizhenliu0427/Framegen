@@ -1,0 +1,27 @@
+{
+  "webgpuAdapter": false,
+  "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "callbacks": 720,
+      "sources": 176,
+      "mids": 524,
+      "byPhase": [
+        176,
+        176,
+        176,
+        172
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.04063786008230453,
+      "seconds": 6.000199999988079,
+      "drawIntervalP95": 8.800000000000182,
+      "callbackHz": 119.99600013356729,
+      "canvasFps": 116.66277790763486
+    }
+  ]
+}

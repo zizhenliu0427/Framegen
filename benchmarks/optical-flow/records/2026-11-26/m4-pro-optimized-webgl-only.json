@@ -1,0 +1,48 @@
+{
+  "webgpuAdapter": false,
+  "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "results": [
+    {
+      "width": 1280,
+      "height": 720,
+      "callbacks": 720,
+      "sources": 176,
+      "mids": 522,
+      "byPhase": [
+        176,
+        176,
+        177,
+        169
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.0779320987654321,
+      "seconds": 6.000100000023842,
+      "drawIntervalP95": 9.300000000000182,
+      "callbackHz": 119.99800003285596,
+      "canvasFps": 116.33139447629647
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "callbacks": 720,
+      "sources": 176,
+      "mids": 530,
+      "byPhase": [
+        176,
+        177,
+        177,
+        176
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.04063786008230453,
+      "seconds": 6.000800000011921,
+      "drawIntervalP95": 9.299999999999272,
+      "callbackHz": 119.98400213281057,
+      "canvasFps": 117.65097986911704
+    }
+  ]
+}

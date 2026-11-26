@@ -1,0 +1,77 @@
+{
+  "webgpuAdapter": false,
+  "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "withheldExtensions": [
+    "EXT_color_buffer_float",
+    "EXT_color_buffer_half_float",
+    "OES_texture_float_linear"
+  ],
+  "results": [
+    {
+      "width": 1280,
+      "height": 720,
+      "callbacks": 721,
+      "sources": 176,
+      "mids": 526,
+      "byPhase": [
+        176,
+        177,
+        175,
+        174
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.0779320987654321,
+      "midpointCanvasMae": 0.07510288065843622,
+      "seconds": 6.001400000035763,
+      "drawIntervalP95": 9.299999999999727,
+      "callbackHz": 120.13863431794306,
+      "canvasFps": 116.97270636781697
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "callbacks": 720,
+      "sources": 176,
+      "mids": 529,
+      "byPhase": [
+        176,
+        177,
+        177,
+        175
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 179,
+      "sourceCanvasMae": 0.04063786008230453,
+      "midpointCanvasMae": 0.042695473251028807,
+      "seconds": 6.000899999976158,
+      "drawIntervalP95": 9.200000000000728,
+      "callbackHz": 119.98200270007175,
+      "canvasFps": 117.48237764382026
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "callbacks": 721,
+      "sources": 177,
+      "mids": 530,
+      "byPhase": [
+        177,
+        176,
+        177,
+        177
+      ],
+      "busySkips": 0,
+      "discontinuities": 3,
+      "decodedCallbacks": 180,
+      "sourceCanvasMae": 0.027777777777777776,
+      "midpointCanvasMae": 0.030349794238683128,
+      "seconds": 6.002,
+      "drawIntervalP95": 9.299999999999272,
+      "callbackHz": 120.12662445851383,
+      "canvasFps": 117.79406864378541
+    }
+  ]
+}

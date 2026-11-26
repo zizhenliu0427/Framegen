@@ -1,0 +1,6639 @@
+{
+  "gpu": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "description": "",
+    "fallback": false,
+    "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/150.0.0.0 Safari/537.36",
+  "source": "demo/test_720p.mp4",
+  "sourceSize": [
+    1280,
+    720
+  ],
+  "frameIndices": [
+    [
+      9,
+      13
+    ],
+    [
+      30,
+      34
+    ],
+    [
+      51,
+      55
+    ]
+  ],
+  "additionalPairs": [
+    "demo/I0_{0,1}.png",
+    "3px crop pan of demo/I0_0.png before scaling"
+  ],
+  "phases": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "units": "milliseconds from CPU submission to GPU queue completion",
+  "order": [
+    "WebGPU/WebGL",
+    "WebGL/WebGPU",
+    "WebGPU/WebGL",
+    "WebGL/WebGPU"
+  ],
+  "results": [
+    {
+      "width": 321,
+      "height": 181,
+      "summary": {
+        "webgpu": {
+          "full": {
+            "n": 40,
+            "p50": 0.6699999570846558,
+            "p95": 1.0600000023841858
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 0.5900000333786011,
+            "p95": 0.8300000429153442
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 0.26499998569488525,
+            "p95": 0.4049999713897705
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 0.5899999737739563,
+            "p95": 0.8899999856948853
+          }
+        },
+        "webgl2": {
+          "full": {
+            "n": 40,
+            "p50": 0.7049999833106995,
+            "p95": 1.5450000166893005
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 0.6950000524520874,
+            "p95": 1.2949999570846558
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 0.6050000190734863,
+            "p95": 0.7549999952316284
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 0.7049999833106995,
+            "p95": 1.2300000190734863
+          }
+        }
+      },
+      "timings": [
+        {
+          "full": [
+            2.1100000143051147,
+            0.7599999904632568,
+            0.8949999809265137,
+            1.26500004529953,
+            0.7549999952316284,
+            0.60999995470047,
+            0.5699999928474426,
+            0.6200000047683716,
+            0.5899999737739563,
+            0.9399999976158142,
+            0.6699999570846558,
+            0.7250000238418579,
+            0.7950000166893005,
+            0.7649999856948853,
+            0.625,
+            0.7250000238418579,
+            0.800000011920929,
+            0.7149999737739563,
+            0.8100000023841858,
+            0.6700000166893005,
+            0.5900000333786011,
+            0.6100000143051147,
+            0.75,
+            0.6150000095367432,
+            0.5899999737739563,
+            0.5899999737739563,
+            0.5900000333786011,
+            1.01500004529953,
+            0.5849999785423279,
+            0.675000011920929,
+            0.625,
+            0.949999988079071,
+            0.5550000071525574,
+            0.5399999618530273,
+            0.5249999761581421,
+            0.6000000238418579,
+            0.6050000190734863,
+            0.6850000023841858,
+            1.0600000023841858,
+            0.5600000023841858
+          ],
+          "estimate": [
+            0.8349999785423279,
+            0.8300000429153442,
+            0.7400000095367432,
+            0.8399999737739563,
+            0.6349999904632568,
+            0.5900000333786011,
+            0.5600000023841858,
+            0.5349999666213989,
+            0.5600000023841858,
+            0.5499999523162842,
+            0.5900000333786011,
+            0.6800000071525574,
+            0.7699999809265137,
+            0.7549999952316284,
+            0.6150000095367432,
+            0.7699999809265137,
+            0.6449999809265137,
+            0.7049999833106995,
+            0.6299999952316284,
+            0.625,
+            0.574999988079071,
+            0.6899999976158142,
+            0.6150000095367432,
+            0.5799999833106995,
+            0.5899999737739563,
+            0.5699999928474426,
+            0.5899999737739563,
+            0.5949999690055847,
+            0.5850000381469727,
+            0.5699999928474426,
+            0.5600000023841858,
+            0.6150000095367432,
+            0.5300000309944153,
+            0.5350000262260437,
+            0.5,
+            0.6399999856948853,
+            0.5400000214576721,
+            0.6200000047683716,
+            0.5900000333786011,
+            0.550000011920929
+          ],
+          "synthesis": [
+            0.3050000071525574,
+            0.26999998092651367,
+            0.375,
+            0.29500001668930054,
+            0.27500003576278687,
+            0.2549999952316284,
+            0.25,
+            0.23000001907348633,
+            0.3800000548362732,
+            0.39500004053115845,
+            0.22999995946884155,
+            0.3399999737739563,
+            0.27000004053115845,
+            0.25999999046325684,
+            0.25999999046325684,
+            0.6100000143051147,
+            0.3500000238418579,
+            0.3149999976158142,
+            0.26499998569488525,
+            0.22499996423721313,
+            0.25999999046325684,
+            0.48000001907348633,
+            0.26499998569488525,
+            0.2549999952316284,
+            0.24500000476837158,
+            0.23000001907348633,
+            0.32499998807907104,
+            0.24000000953674316,
+            0.26499998569488525,
+            0.2549999952316284,
+            0.3799999952316284,
+            0.2849999666213989,
+            0.24500000476837158,
+            0.22499996423721313,
+            0.2749999761581421,
+            0.3700000047683716,
+            0.3349999785423279,
+            0.4049999713897705,
+            0.2549999952316284,
+            0.2549999952316284
+          ],
+          "midpointPair": [
+            0.8149999976158142,
+            0.5899999737739563,
+            0.5800000429153442,
+            0.559999942779541,
+            0.8300000429153442,
+            0.5600000023841858,
+            0.5249999761581421,
+            0.5400000214576721,
+            0.6150000095367432,
+            0.8799999952316284,
+            0.6650000214576721,
+            0.675000011920929,
+            0.6149999499320984,
+            0.7600000500679016,
+            0.8899999856948853,
+            0.7049999833106995,
+            0.7850000262260437,
+            0.6499999761581421,
+            0.7200000286102295,
+            0.625,
+            0.699999988079071,
+            1.2450000047683716,
+            0.6449999809265137,
+            0.5750000476837158,
+            0.5799999833106995,
+            0.5699999928474426,
+            0.5649999976158142,
+            0.5400000214576721,
+            0.5649999976158142,
+            0.5600000023841858,
+            0.5149999856948853,
+            0.6100000143051147,
+            0.9649999737739563,
+            0.6150000095367432,
+            0.5250000357627869,
+            0.5,
+            0.5649999976158142,
+            0.5199999809265137,
+            0.5450000166893005,
+            0.5299999713897705
+          ]
+        },
+        {
+          "full": [
+            0.6899999976158142,
+            0.6350000500679016,
+            0.6299999952316284,
+            0.6349999904632568,
+            0.6549999713897705,
+            0.7049999833106995,
+            0.6700000166893005,
+            5.724999964237213,
+            0.6150000095367432,
+            0.6549999713897705,
+            1.4699999690055847,
+            0.6549999713897705,
+            0.7350000143051147,
+            1.3199999928474426,
+            1.2899999618530273,
+            1.9299999475479126,
+            0.6549999713897705,
+            0.6399999856948853,
+            1.3850000500679016,
+            0.7150000333786011,
+            0.6699999570846558,
+            0.6200000047683716,
+            1.5450000166893005,
+            0.6450000405311584,
+            0.6700000166893005,
+            1.3600000143051147,
+            0.6499999761581421,
+            0.6449999809265137,
+            0.6350000500679016,
+            1.375,
+            1.284999966621399,
+            0.6700000166893005,
+            0.7099999785423279,
+            0.7350000143051147,
+            0.7249999642372131,
+            0.7200000286102295,
+            1.4599999785423279,
+            1.215000033378601,
+            0.7300000190734863,
+            0.7550000548362732
+          ],
+          "estimate": [
+            0.7599999904632568,
+            0.6850000023841858,
+            0.6899999976158142,
+            0.6850000023841858,
+            0.699999988079071,
+            0.7450000047683716,
+            0.6899999976158142,
+            0.7400000095367432,
+            0.7149999737739563,
+            1.4100000262260437,
+            0.7400000095367432,
+            0.6949999928474426,
+            0.7350000143051147,
+            0.7150000333786011,
+            0.550000011920929,
+            0.6950000524520874,
+            0.7100000381469727,
+            0.7100000381469727,
+            1.2949999570846558,
+            0.6800000071525574,
+            0.6850000023841858,
+            0.6200000047683716,
+            0.675000011920929,
+            0.7049999833106995,
+            0.6899999976158142,
+            0.7300000190734863,
+            0.6850000023841858,
+            0.6850000023841858,
+            0.6749999523162842,
+            0.699999988079071,
+            1.300000011920929,
+            0.5799999833106995,
+            0.7649999856948853,
+            1.090000033378601,
+            0.7549999952316284,
+            0.5299999713897705,
+            0.8149999976158142,
+            0.5400000214576721,
+            0.5449999570846558,
+            0.5549999475479126
+          ],
+          "synthesis": [
+            0.574999988079071,
+            0.6399999856948853,
+            0.5799999833106995,
+            0.5900000333786011,
+            0.5800000429153442,
+            0.5849999785423279,
+            0.5850000381469727,
+            0.6100000143051147,
+            0.6050000190734863,
+            0.6349999904632568,
+            0.6000000238418579,
+            0.6200000047683716,
+            0.6549999713897705,
+            2.1100000143051147,
+            0.5299999713897705,
+            0.574999988079071,
+            0.5999999642372131,
+            0.5999999642372131,
+            0.6850000023841858,
+            0.5899999737739563,
+            0.6150000095367432,
+            1.2549999952316284,
+            0.5999999642372131,
+            0.5949999690055847,
+            0.75,
+            0.5849999785423279,
+            0.5800000429153442,
+            0.5899999737739563,
+            0.5800000429153442,
+            0.5999999642372131,
+            0.7049999833106995,
+            0.6650000214576721,
+            0.6800000071525574,
+            0.75,
+            0.6299999952316284,
+            0.6650000214576721,
+            0.7549999952316284,
+            0.6499999761581421,
+            0.6299999952316284,
+            0.6450000405311584
+          ],
+          "midpointPair": [
+            0.7350000143051147,
+            0.6949999928474426,
+            0.6200000047683716,
+            0.6599999666213989,
+            0.6349999904632568,
+            0.690000057220459,
+            0.7049999833106995,
+            0.7350000143051147,
+            0.6949999928474426,
+            0.6699999570846558,
+            0.8100000023841858,
+            0.6449999809265137,
+            1.2700000405311584,
+            1.2149999737739563,
+            0.7599999904632568,
+            0.5649999976158142,
+            1.340000033378601,
+            0.7249999642372131,
+            0.7050000429153442,
+            0.6649999618530273,
+            0.675000011920929,
+            0.64000004529953,
+            0.6549999713897705,
+            0.7749999761581421,
+            0.6650000214576721,
+            0.6600000262260437,
+            0.7049999833106995,
+            0.6700000166893005,
+            0.6699999570846558,
+            0.6600000262260437,
+            0.550000011920929,
+            0.7649999856948853,
+            0.7249999642372131,
+            0.7300000190734863,
+            0.7599999904632568,
+            0.7300000190734863,
+            1.2300000190734863,
+            0.8149999976158142,
+            0.7549999952316284,
+            0.7450000047683716
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "pair": 0,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 0,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 0,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 0,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7102
+        },
+        {
+          "pair": 1,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 1,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 1,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 1,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7111
+        },
+        {
+          "pair": 2,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 2,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 2,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 2,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 7107
+        },
+        {
+          "pair": 3,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205,
+          "maeFromBlend": 5.844870713642336
+        },
+        {
+          "pair": 3,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205
+        },
+        {
+          "pair": 3,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205,
+          "maeFromBlend": 5.844870713642336
+        },
+        {
+          "pair": 3,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 13205
+        },
+        {
+          "pair": 4,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970,
+          "maeFromBlend": 6.778345754232572
+        },
+        {
+          "pair": 4,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970
+        },
+        {
+          "pair": 4,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970,
+          "maeFromBlend": 6.778345754232572
+        },
+        {
+          "pair": 4,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 24970
+        }
+      ],
+      "batches": {
+        "webgpu": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.390625,
+            "submitMsPerPair": 0.029375001788139343,
+            "idleFenceMs": 0.039999961853027344
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.38499999791383743,
+            "submitMsPerPair": 0.027500003576278687,
+            "idleFenceMs": 0.04500001668930054
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4337500035762787,
+            "submitMsPerPair": 0.02187500149011612,
+            "idleFenceMs": 0.04999995231628418
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3868749961256981,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.06000000238418579
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.5293750017881393,
+            "submitMsPerPair": 0.02437499910593033,
+            "idleFenceMs": 0.039999961853027344
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.5075000002980232,
+            "submitMsPerPair": 0.026875004172325134,
+            "idleFenceMs": 0.07499998807907104
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.5256249979138374,
+            "submitMsPerPair": 0.023125000298023224,
+            "idleFenceMs": 0.050000011920928955
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.453125,
+            "submitMsPerPair": 0.023125000298023224,
+            "idleFenceMs": 0.06499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.42249999940395355,
+            "submitMsPerPair": 0.02250000089406967,
+            "idleFenceMs": 0.039999961853027344
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.45374999940395355,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.04500001668930054
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4456249997019768,
+            "submitMsPerPair": 0.025000005960464478,
+            "idleFenceMs": 0.06499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4450000002980232,
+            "submitMsPerPair": 0.020000003278255463,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.40625,
+            "submitMsPerPair": 0.02250000089406967,
+            "idleFenceMs": 0.04500001668930054
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.43562500178813934,
+            "submitMsPerPair": 0.020624995231628418,
+            "idleFenceMs": 0.050000011920928955
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4100000038743019,
+            "submitMsPerPair": 0.026875004172325134,
+            "idleFenceMs": 0.04999995231628418
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3818749934434891,
+            "submitMsPerPair": 0.021874994039535522,
+            "idleFenceMs": 0.050000011920928955
+          }
+        ],
+        "webgl2": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.494999997317791,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6450000405311584
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.38374999910593033,
+            "submitMsPerPair": 0.0031249970197677612,
+            "idleFenceMs": 0.6450000405311584
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4662500023841858,
+            "submitMsPerPair": 0.005625002086162567,
+            "idleFenceMs": 0.6349999904632568
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.47999999672174454,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.6499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3987499997019768,
+            "submitMsPerPair": 0.0031249970197677612,
+            "idleFenceMs": 0.6350000500679016
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4906250014901161,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6649999618530273
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3987499997019768,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.6150000095367432
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.4781249985098839,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.6650000214576721
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.41062499582767487,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.6200000047683716
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3293750062584877,
+            "submitMsPerPair": 0.006250001490116119,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.32750000059604645,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.7249999642372131
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3243750035762787,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.625
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.36000000685453415,
+            "submitMsPerPair": 0.002500005066394806,
+            "idleFenceMs": 0.7249999642372131
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.32750000059604645,
+            "submitMsPerPair": 0.006875000894069672,
+            "idleFenceMs": 0.7199999690055847
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.32874999940395355,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.75
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.3256250023841858,
+            "submitMsPerPair": 0.005625002086162567,
+            "idleFenceMs": 2.649999976158142
+          }
+        ]
+      },
+      "motionSequence": [
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.5400000214576721,
+              1.324999988079071,
+              0.6800000071525574
+            ],
+            "webgl2": [
+              1.3349999785423279,
+              0.6600000262260437,
+              0.699999988079071
+            ]
+          },
+          "changedSamples": 651
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.8299999833106995,
+              0.75,
+              0.5849999785423279
+            ],
+            "webgl2": [
+              0.7850000262260437,
+              0.6600000262260437,
+              0.6399999856948853
+            ]
+          },
+          "changedSamples": 667
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.5699999928474426,
+              0.9350000023841858,
+              0.675000011920929
+            ],
+            "webgl2": [
+              0.7000000476837158,
+              1.5149999856948853,
+              0.6399999856948853
+            ]
+          },
+          "changedSamples": 667
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.5850000381469727,
+              0.5600000023841858,
+              0.5649999976158142
+            ],
+            "webgl2": [
+              0.6599999666213989,
+              0.6399999856948853,
+              0.6399999856948853
+            ]
+          },
+          "changedSamples": 671
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.6949999928474426,
+              0.5699999928474426,
+              0.5799999833106995
+            ],
+            "webgl2": [
+              0.6699999570846558,
+              0.6500000357627869,
+              0.6899999976158142
+            ]
+          },
+          "changedSamples": 1127
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.5649999976158142,
+              0.5249999761581421,
+              0.6550000309944153
+            ],
+            "webgl2": [
+              0.6699999570846558,
+              0.6450000405311584,
+              1.3799999952316284
+            ]
+          },
+          "changedSamples": 2156
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.6499999761581421,
+              0.5950000286102295,
+              0.5849999785423279
+            ],
+            "webgl2": [
+              1.3700000047683716,
+              1.3050000071525574,
+              0.6800000071525574
+            ]
+          },
+          "changedSamples": 2177
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.6000000238418579,
+              0.6800000071525574,
+              0.625
+            ],
+            "webgl2": [
+              1.4149999618530273,
+              1.3350000381469727,
+              0.6850000023841858
+            ]
+          },
+          "changedSamples": 2168
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.0350000262260437,
+              0.6100000143051147,
+              3.415000021457672
+            ],
+            "webgl2": [
+              1.3550000190734863,
+              0.6599999666213989,
+              0.6449999809265137
+            ]
+          },
+          "changedSamples": 3427
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.5849999785423279,
+              0.6899999976158142,
+              0.6399999856948853
+            ],
+            "webgl2": [
+              1.25,
+              1.2950000166893005,
+              1.2649999856948853
+            ]
+          },
+          "changedSamples": 2200
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.7450000047683716,
+              0.625,
+              0.6299999952316284
+            ],
+            "webgl2": [
+              1.2300000190734863,
+              0.6800000071525574,
+              1.2799999713897705
+            ]
+          },
+          "changedSamples": 2174
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.64000004529953,
+              0.5900000333786011,
+              0.6599999666213989
+            ],
+            "webgl2": [
+              0.6749999523162842,
+              1.2450000047683716,
+              1.4550000429153442
+            ]
+          },
+          "changedSamples": 2141
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.6299999952316284,
+              0.6050000190734863,
+              0.6049999594688416
+            ],
+            "webgl2": [
+              1.2899999618530273,
+              1.2850000262260437,
+              1.324999988079071
+            ]
+          },
+          "changedSamples": 3631
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.6949999928474426,
+              0.6649999618530273,
+              1.4649999737739563
+            ],
+            "webgl2": [
+              1.2300000190734863,
+              1.2400000095367432,
+              1.2400000095367432
+            ]
+          },
+          "changedSamples": 3631
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.64000004529953,
+              0.699999988079071,
+              0.6899999976158142
+            ],
+            "webgl2": [
+              1.2799999713897705,
+              1.25,
+              1.3100000023841858
+            ]
+          },
+          "changedSamples": 3631
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "summary": {
+        "webgpu": {
+          "full": {
+            "n": 40,
+            "p50": 0.9599999785423279,
+            "p95": 1.4149999618530273
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 0.7649999856948853,
+            "p95": 1.14000004529953
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 0.4100000262260437,
+            "p95": 0.6800000071525574
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 0.8349999785423279,
+            "p95": 1.2549999952316284
+          }
+        },
+        "webgl2": {
+          "full": {
+            "n": 40,
+            "p50": 1.8349999785423279,
+            "p95": 2.074999988079071
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 1.3049999475479126,
+            "p95": 1.9700000286102295
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 0.5949999690055847,
+            "p95": 0.7450000047683716
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 1.274999976158142,
+            "p95": 1.9950000047683716
+          }
+        }
+      },
+      "timings": [
+        {
+          "full": [
+            1.9399999976158142,
+            1.284999966621399,
+            1.35999995470047,
+            1.4149999618530273,
+            1.2900000214576721,
+            0.9749999642372131,
+            0.9649999737739563,
+            0.9850000143051147,
+            0.9700000286102295,
+            0.949999988079071,
+            1.0600000023841858,
+            0.9350000023841858,
+            1.0950000286102295,
+            0.9350000023841858,
+            0.9350000023841858,
+            0.9599999785423279,
+            0.9449999928474426,
+            0.9399999976158142,
+            0.9350000023841858,
+            0.9449999928474426,
+            1.0849999785423279,
+            0.9700000286102295,
+            0.9399999976158142,
+            0.925000011920929,
+            0.9599999785423279,
+            1.3050000071525574,
+            0.925000011920929,
+            0.9300000071525574,
+            1.4550000429153442,
+            0.9100000262260437,
+            1.25,
+            0.9599999785423279,
+            0.9549999833106995,
+            1.0799999833106995,
+            0.9399999976158142,
+            0.9549999833106995,
+            0.9300000071525574,
+            1.0600000023841858,
+            0.9399999976158142,
+            0.9350000023841858
+          ],
+          "estimate": [
+            1.0950000286102295,
+            0.9650000333786011,
+            1.14000004529953,
+            1.0250000357627869,
+            1.1449999809265137,
+            0.8600000143051147,
+            0.8050000071525574,
+            0.8600000143051147,
+            0.7899999618530273,
+            0.8199999928474426,
+            0.7849999666213989,
+            0.8149999976158142,
+            0.800000011920929,
+            0.75,
+            0.7300000190734863,
+            0.7600000500679016,
+            0.7400000095367432,
+            0.7200000286102295,
+            0.7200000286102295,
+            0.7649999856948853,
+            1.3350000381469727,
+            0.7200000286102295,
+            0.7199999690055847,
+            0.7649999856948853,
+            0.7250000238418579,
+            0.7549999952316284,
+            0.7250000238418579,
+            0.7199999690055847,
+            0.7549999952316284,
+            0.7199999690055847,
+            0.8949999809265137,
+            0.8450000286102295,
+            0.7699999809265137,
+            0.7250000238418579,
+            0.7199999690055847,
+            0.7250000238418579,
+            0.7649999856948853,
+            0.98499995470047,
+            0.8149999976158142,
+            0.824999988079071
+          ],
+          "synthesis": [
+            0.5449999570846558,
+            0.6800000071525574,
+            0.5550000071525574,
+            0.6449999809265137,
+            0.550000011920929,
+            0.46000003814697266,
+            0.4099999666213989,
+            0.4599999785423279,
+            0.4100000262260437,
+            0.39500004053115845,
+            0.4050000309944153,
+            0.6049999594688416,
+            0.4099999666213989,
+            0.4150000214576721,
+            0.3999999761581421,
+            0.7049999833106995,
+            0.4049999713897705,
+            0.39499998092651367,
+            0.39499998092651367,
+            0.4050000309944153,
+            0.47999995946884155,
+            0.39499998092651367,
+            0.4150000214576721,
+            0.39500004053115845,
+            0.38999998569488525,
+            0.38999998569488525,
+            0.38499999046325684,
+            0.574999988079071,
+            0.38999998569488525,
+            0.40000003576278687,
+            0.42000001668930054,
+            0.4150000214576721,
+            0.7450000047683716,
+            0.4100000262260437,
+            0.4100000262260437,
+            0.39499998092651367,
+            0.40000003576278687,
+            0.4150000214576721,
+            0.4100000262260437,
+            0.39499998092651367
+          ],
+          "midpointPair": [
+            0.8349999785423279,
+            0.7900000214576721,
+            1.0049999952316284,
+            0.8199999928474426,
+            1.2549999952316284,
+            0.824999988079071,
+            0.8349999785423279,
+            0.76500004529953,
+            0.8050000071525574,
+            0.7999999523162842,
+            1.2350000143051147,
+            1.159999966621399,
+            0.8100000023841858,
+            0.7850000262260437,
+            0.7699999809265137,
+            0.8050000071525574,
+            0.7750000357627869,
+            0.9599999785423279,
+            0.8050000071525574,
+            1.2649999856948853,
+            0.7699999809265137,
+            0.7749999761581421,
+            0.7700000405311584,
+            0.7649999856948853,
+            0.7649999856948853,
+            1.1800000071525574,
+            0.8550000190734863,
+            0.8549999594688416,
+            1,
+            0.76500004529953,
+            1.0400000214576721,
+            1.0999999642372131,
+            1.3700000047683716,
+            0.8600000143051147,
+            0.8399999737739563,
+            0.8600000143051147,
+            0.8100000023841858,
+            0.8550000190734863,
+            0.9850000143051147,
+            1.0399999618530273
+          ]
+        },
+        {
+          "full": [
+            1.8349999785423279,
+            1.9450000524520874,
+            1.2350000143051147,
+            2.0299999713897705,
+            1.9100000262260437,
+            1.300000011920929,
+            1.23499995470047,
+            1.2450000047683716,
+            1.9050000309944153,
+            1.8700000047683716,
+            2.4800000190734863,
+            1.2350000143051147,
+            2.074999988079071,
+            1.9950000047683716,
+            1.2750000357627869,
+            1.25,
+            1.3450000286102295,
+            2.8700000047683716,
+            1.9599999785423279,
+            1.9399999976158142,
+            1.9700000286102295,
+            2.009999990463257,
+            1.965000033378601,
+            1.3350000381469727,
+            1.2550000548362732,
+            1.2400000095367432,
+            1.8550000190734863,
+            1.8349999785423279,
+            1.2200000286102295,
+            1.2099999785423279,
+            1.9199999570846558,
+            1.9450000524520874,
+            1.2149999737739563,
+            1.1850000023841858,
+            1.8399999737739563,
+            1.8299999833106995,
+            1.8650000095367432,
+            1.2100000381469727,
+            1.8499999642372131,
+            1.1949999928474426
+          ],
+          "estimate": [
+            1.2549999952316284,
+            1.3049999475479126,
+            1.284999966621399,
+            1.965000033378601,
+            1.300000011920929,
+            1.3550000190734863,
+            1.300000011920929,
+            1.324999988079071,
+            1.9900000095367432,
+            1.2800000309944153,
+            1.2649999856948853,
+            1.284999966621399,
+            1.934999942779541,
+            1.324999988079071,
+            1.3799999952316284,
+            1.2900000214576721,
+            1.2949999570846558,
+            1.9700000286102295,
+            1.8650000095367432,
+            1.199999988079071,
+            1.2949999570846558,
+            2.024999976158142,
+            1.3050000071525574,
+            1.3549999594688416,
+            1.2999999523162842,
+            1.2699999809265137,
+            1.9199999570846558,
+            1.8600000143051147,
+            1.2450000047683716,
+            1.26500004529953,
+            1.5400000214576721,
+            1.3049999475479126,
+            1.3050000071525574,
+            1.225000023841858,
+            1.25,
+            1.8650000095367432,
+            1.8849999904632568,
+            1.3499999642372131,
+            1.2550000548362732,
+            1.25
+          ],
+          "synthesis": [
+            0.5699999928474426,
+            0.6050000190734863,
+            0.6000000238418579,
+            0.6549999713897705,
+            0.5899999737739563,
+            0.6200000047683716,
+            0.5850000381469727,
+            0.5949999690055847,
+            0.60999995470047,
+            0.5999999642372131,
+            0.5950000286102295,
+            0.6200000047683716,
+            0.5800000429153442,
+            0.5899999737739563,
+            0.7049999833106995,
+            0.6399999856948853,
+            0.7450000047683716,
+            0.5600000023841858,
+            0.5849999785423279,
+            0.5550000071525574,
+            0.6450000405311584,
+            0.6200000047683716,
+            0.6049999594688416,
+            0.625,
+            0.6200000047683716,
+            0.5850000381469727,
+            0.5850000381469727,
+            0.5949999690055847,
+            1.2599999904632568,
+            0.5799999833106995,
+            0.7099999785423279,
+            0.64000004529953,
+            0.5799999833106995,
+            0.5600000023841858,
+            0.5750000476837158,
+            0.5799999833106995,
+            0.5899999737739563,
+            1.2200000286102295,
+            0.5799999833106995,
+            0.5699999928474426
+          ],
+          "midpointPair": [
+            1.2300000190734863,
+            1.3349999785423279,
+            1.300000011920929,
+            1.9000000357627869,
+            1.899999976158142,
+            1.2649999856948853,
+            1.324999988079071,
+            1.2800000309944153,
+            2,
+            1.925000011920929,
+            1.2700000405311584,
+            1.274999976158142,
+            1.9700000286102295,
+            1.8849999904632568,
+            1.2099999785423279,
+            1.2350000143051147,
+            1.2149999737739563,
+            1.925000011920929,
+            1.9150000214576721,
+            1.2199999690055847,
+            1.149999976158142,
+            2.4950000047683716,
+            1.925000011920929,
+            1.2300000190734863,
+            1.2299999594688416,
+            1.215000033378601,
+            1.8650000095367432,
+            1.8899999856948853,
+            1.2199999690055847,
+            1.2300000190734863,
+            1.9950000047683716,
+            1.9050000309944153,
+            1.2450000047683716,
+            1.1949999928474426,
+            1.2549999952316284,
+            1.9900000095367432,
+            1.8799999952316284,
+            1.2599999904632568,
+            1.2350000143051147,
+            1.2149999737739563
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "pair": 0,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 0,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 0,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 0,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112755
+        },
+        {
+          "pair": 1,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 1,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 1,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 1,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112670
+        },
+        {
+          "pair": 2,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 2,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 2,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 2,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 112557
+        },
+        {
+          "pair": 3,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091,
+          "maeFromBlend": 5.458129701967593
+        },
+        {
+          "pair": 3,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091
+        },
+        {
+          "pair": 3,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091,
+          "maeFromBlend": 5.458129701967593
+        },
+        {
+          "pair": 3,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 206091
+        },
+        {
+          "pair": 4,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077,
+          "maeFromBlend": 7.284233036747685
+        },
+        {
+          "pair": 4,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077
+        },
+        {
+          "pair": 4,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077,
+          "maeFromBlend": 7.284233036747685
+        },
+        {
+          "pair": 4,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 396077
+        }
+      ],
+      "batches": {
+        "webgpu": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8481250032782555,
+            "submitMsPerPair": 0.023749999701976776,
+            "idleFenceMs": 0.039999961853027344
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8306249976158142,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.06000000238418579
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8531249985098839,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.7818749994039536,
+            "submitMsPerPair": 0.030000001192092896,
+            "idleFenceMs": 0.10500001907348633
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.7837499976158142,
+            "submitMsPerPair": 0.023749999701976776,
+            "idleFenceMs": 0.09000003337860107
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.7993750050663948,
+            "submitMsPerPair": 0.03687500208616257,
+            "idleFenceMs": 0.09999996423721313
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8212499991059303,
+            "submitMsPerPair": 0.023125000298023224,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8562499955296516,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8256250023841858,
+            "submitMsPerPair": 0.023125000298023224,
+            "idleFenceMs": 0.034999966621398926
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8418750017881393,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.7624999955296516,
+            "submitMsPerPair": 0.02437499910593033,
+            "idleFenceMs": 0.06000000238418579
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8125,
+            "submitMsPerPair": 0.02187500149011612,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.7674999982118607,
+            "submitMsPerPair": 0.02187500149011612,
+            "idleFenceMs": 0.04500001668930054
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8206249997019768,
+            "submitMsPerPair": 0.023749999701976776,
+            "idleFenceMs": 0.04000002145767212
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8793749958276749,
+            "submitMsPerPair": 0.023749999701976776,
+            "idleFenceMs": 0.050000011920928955
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 0.8968749940395355,
+            "submitMsPerPair": 0.022499993443489075,
+            "idleFenceMs": 0.07500004768371582
+          }
+        ],
+        "webgl2": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.204374998807907,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.7199999690055847
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.4106250032782555,
+            "submitMsPerPair": 0.005625002086162567,
+            "idleFenceMs": 0.625
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.355624996125698,
+            "submitMsPerPair": 0.006250001490116119,
+            "idleFenceMs": 0.6200000047683716
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.4256249964237213,
+            "submitMsPerPair": 0.005625002086162567,
+            "idleFenceMs": 0.7100000381469727
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2875000014901161,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6150000095367432
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2918750047683716,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3149999976158142,
+            "submitMsPerPair": 0.005625002086162567,
+            "idleFenceMs": 0.7049999833106995
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2806250005960464,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6100000143051147
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3193750008940697,
+            "submitMsPerPair": 0.0031249970197677612,
+            "idleFenceMs": 0.625
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3731250017881393,
+            "submitMsPerPair": 0.006250001490116119,
+            "idleFenceMs": 0.7549999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.1987500041723251,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.6599999666213989
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.1587499976158142,
+            "submitMsPerPair": 0.0062499940395355225,
+            "idleFenceMs": 0.6650000214576721
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.285000003874302,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3674999997019768,
+            "submitMsPerPair": 0.00937499850988388,
+            "idleFenceMs": 0.7249999642372131
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.5099999979138374,
+            "submitMsPerPair": 0.006250001490116119,
+            "idleFenceMs": 0.6150000095367432
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3250000029802322,
+            "submitMsPerPair": 0.006250001490116119,
+            "idleFenceMs": 0.5399999618530273
+          }
+        ]
+      },
+      "motionSequence": [
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.1850000023841858,
+              1.074999988079071,
+              0.9650000333786011
+            ],
+            "webgl2": [
+              1.9350000023841858,
+              2.1200000047683716,
+              2.1049999594688416
+            ]
+          },
+          "changedSamples": 10520
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1,
+              1.1649999618530273,
+              1.050000011920929
+            ],
+            "webgl2": [
+              2.0300000309944153,
+              2.0450000166893005,
+              1.875
+            ]
+          },
+          "changedSamples": 10656
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.949999988079071,
+              1.0400000214576721,
+              0.9350000023841858
+            ],
+            "webgl2": [
+              1.9850000143051147,
+              1.949999988079071,
+              1.8449999690055847
+            ]
+          },
+          "changedSamples": 10626
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1,
+              0.9600000381469727,
+              1.0949999690055847
+            ],
+            "webgl2": [
+              1.8549999594688416,
+              2.6200000047683716,
+              1.8899999856948853
+            ]
+          },
+          "changedSamples": 10483
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              0.9749999642372131,
+              1.0799999833106995,
+              0.949999988079071
+            ],
+            "webgl2": [
+              1.8850000500679016,
+              1.9649999737739563,
+              1.840000033378601
+            ]
+          },
+          "changedSamples": 17539
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.2400000095367432,
+              1.0699999928474426,
+              1.0299999713897705
+            ],
+            "webgl2": [
+              2.634999990463257,
+              2.490000009536743,
+              2.5800000429153442
+            ]
+          },
+          "changedSamples": 33983
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.0999999642372131,
+              1.1100000143051147,
+              1.3650000095367432
+            ],
+            "webgl2": [
+              2.6200000047683716,
+              2.564999997615814,
+              2.6700000166893005
+            ]
+          },
+          "changedSamples": 33806
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.590000033378601,
+              1.0699999928474426,
+              0.9900000095367432
+            ],
+            "webgl2": [
+              2.615000009536743,
+              2.5,
+              2.8899999856948853
+            ]
+          },
+          "changedSamples": 33426
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.0699999928474426,
+              0.9950000047683716,
+              1.5450000166893005
+            ],
+            "webgl2": [
+              3.259999990463257,
+              2.584999978542328,
+              3.375
+            ]
+          },
+          "changedSamples": 54094
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.0499999523162842,
+              1.2850000262260437,
+              1
+            ],
+            "webgl2": [
+              2.600000023841858,
+              2.625,
+              2.4899999499320984
+            ]
+          },
+          "changedSamples": 33822
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.6150000095367432,
+              1.4399999976158142,
+              1.2900000214576721
+            ],
+            "webgl2": [
+              2.675000011920929,
+              2.725000023841858,
+              3.274999976158142
+            ]
+          },
+          "changedSamples": 33210
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.399999976158142,
+              1.4000000357627869,
+              1.35999995470047
+            ],
+            "webgl2": [
+              3.4699999690055847,
+              2.6050000190734863,
+              3.300000011920929
+            ]
+          },
+          "changedSamples": 33149
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.75,
+              1.449999988079071,
+              1.4850000143051147
+            ],
+            "webgl2": [
+              4.739999949932098,
+              5.035000026226044,
+              4.5950000286102295
+            ]
+          },
+          "changedSamples": 57594
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.3950000405311584,
+              1.2299999594688416,
+              1.6100000143051147
+            ],
+            "webgl2": [
+              3.8649999499320984,
+              4.01500004529953,
+              3.1299999952316284
+            ]
+          },
+          "changedSamples": 57597
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              2.040000021457672,
+              1.4700000286102295,
+              1.4149999618530273
+            ],
+            "webgl2": [
+              3.240000009536743,
+              3.2199999690055847,
+              3.275000035762787
+            ]
+          },
+          "changedSamples": 57575
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "summary": {
+        "webgpu": {
+          "full": {
+            "n": 40,
+            "p50": 1.399999976158142,
+            "p95": 1.7700000405311584
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 0.925000011920929,
+            "p95": 1.2300000190734863
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 0.75,
+            "p95": 1.1200000047683716
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 1.0699999928474426,
+            "p95": 1.7099999785423279
+          }
+        },
+        "webgl2": {
+          "full": {
+            "n": 40,
+            "p50": 2.5199999809265137,
+            "p95": 3.5450000166893005
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 1.465000033378601,
+            "p95": 2.6550000309944153
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 1.274999976158142,
+            "p95": 1.8600000143051147
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 2.040000021457672,
+            "p95": 3.199999988079071
+          }
+        }
+      },
+      "timings": [
+        {
+          "full": [
+            1.9749999642372131,
+            1.5450000166893005,
+            1.6649999618530273,
+            1.7700000405311584,
+            1.3849999904632568,
+            1.3300000429153442,
+            1.3349999785423279,
+            1.3700000047683716,
+            1.4599999785423279,
+            1.3950000405311584,
+            1.3849999904632568,
+            1.699999988079071,
+            1.4300000071525574,
+            1.5400000214576721,
+            1.3399999737739563,
+            1.3849999904632568,
+            1.5799999833106995,
+            1.449999988079071,
+            1.4399999976158142,
+            1.399999976158142,
+            1.340000033378601,
+            1.4399999976158142,
+            1.399999976158142,
+            1.3199999928474426,
+            1.3450000286102295,
+            1.8399999737739563,
+            1.3650000095367432,
+            1.4100000262260437,
+            1.3799999952316284,
+            1.3399999737739563,
+            1.4050000309944153,
+            1.3700000047683716,
+            1.3549999594688416,
+            1.3199999928474426,
+            1.2999999523162842,
+            1.4200000166893005,
+            1.5199999809265137,
+            1.7599999904632568,
+            1.4049999713897705,
+            1.3149999976158142
+          ],
+          "estimate": [
+            1.2300000190734863,
+            0.8700000047683716,
+            0.9700000286102295,
+            1.024999976158142,
+            0.9399999976158142,
+            1.2599999904632568,
+            0.9650000333786011,
+            0.8700000047683716,
+            0.9150000214576721,
+            0.9749999642372131,
+            0.875,
+            0.9350000023841858,
+            1.0099999904632568,
+            1.1349999904632568,
+            0.9050000309944153,
+            0.925000011920929,
+            0.9650000333786011,
+            0.9800000190734863,
+            1.1200000047683716,
+            0.8299999833106995,
+            0.8549999594688416,
+            0.8949999809265137,
+            1.5100000500679016,
+            0.8449999690055847,
+            1.034999966621399,
+            0.8950000405311584,
+            0.8799999952316284,
+            1.0600000023841858,
+            0.8949999809265137,
+            0.8700000047683716,
+            0.9599999785423279,
+            0.9050000309944153,
+            0.8950000405311584,
+            0.8899999856948853,
+            0.8799999952316284,
+            0.9300000071525574,
+            0.9350000023841858,
+            0.9350000023841858,
+            0.9000000357627869,
+            0.9000000357627869
+          ],
+          "synthesis": [
+            1.524999976158142,
+            0.7850000262260437,
+            0.7599999904632568,
+            0.6949999928474426,
+            1.0049999952316284,
+            0.800000011920929,
+            0.6599999666213989,
+            1.2599999904632568,
+            0.699999988079071,
+            0.7100000381469727,
+            0.699999988079071,
+            0.7300000190734863,
+            0.8050000071525574,
+            0.7350000143051147,
+            0.75,
+            0.7749999761581421,
+            0.7149999737739563,
+            0.7049999833106995,
+            1.0050000548362732,
+            0.6550000309944153,
+            0.6650000214576721,
+            0.6650000214576721,
+            0.7599999904632568,
+            0.6700000166893005,
+            0.7850000262260437,
+            0.6699999570846558,
+            0.75,
+            0.9799999594688416,
+            0.8449999690055847,
+            0.7799999713897705,
+            0.7549999952316284,
+            1.1200000047683716,
+            0.6800000071525574,
+            0.6600000262260437,
+            1.1050000190734863,
+            0.6899999976158142,
+            0.7200000286102295,
+            0.7350000143051147,
+            0.7849999666213989,
+            0.7599999904632568
+          ],
+          "midpointPair": [
+            1.034999966621399,
+            1.0450000166893005,
+            1.7099999785423279,
+            1.0699999928474426,
+            1.0600000023841858,
+            1.0300000309944153,
+            1.0600000023841858,
+            1.0149999856948853,
+            1.090000033378601,
+            1.7949999570846558,
+            0.9850000143051147,
+            1.35999995470047,
+            1.175000011920929,
+            1.1449999809265137,
+            1.3950000405311584,
+            1.0149999856948853,
+            1,
+            1.0450000166893005,
+            1.1349999904632568,
+            1.0600000023841858,
+            1.0750000476837158,
+            1.3949999809265137,
+            1.149999976158142,
+            1.0999999642372131,
+            1.0649999976158142,
+            1.2649999856948853,
+            1.39000004529953,
+            1.5449999570846558,
+            1.100000023841858,
+            1.0199999809265137,
+            1.7850000262260437,
+            1.0899999737739563,
+            0.9700000286102295,
+            0.9599999785423279,
+            0.9699999690055847,
+            1.3350000381469727,
+            1.0600000023841858,
+            1.4599999785423279,
+            1.0350000262260437,
+            1
+          ]
+        },
+        {
+          "full": [
+            2.5199999809265137,
+            1.8449999690055847,
+            2.5,
+            3.8700000047683716,
+            3.1700000166893005,
+            2.459999978542328,
+            2.4449999928474426,
+            1.8700000047683716,
+            3.1549999713897705,
+            3.0799999833106995,
+            2.1399999856948853,
+            2.4950000047683716,
+            3.1700000166893005,
+            3.259999990463257,
+            1.9350000023841858,
+            2.5549999475479126,
+            1.8600000143051147,
+            3.7300000190734863,
+            3.5450000166893005,
+            2.064999997615814,
+            2.524999976158142,
+            3.290000021457672,
+            3.1549999713897705,
+            2.425000011920929,
+            2.4700000286102295,
+            2.5799999833106995,
+            3.2199999690055847,
+            3.115000009536743,
+            2.0049999952316284,
+            2.5299999713897705,
+            3.3949999809265137,
+            3.1549999713897705,
+            2.490000009536743,
+            1.8899999856948853,
+            2.425000011920929,
+            3.2549999952316284,
+            3.334999978542328,
+            1.9249999523162842,
+            1.9200000166893005,
+            2.509999990463257
+          ],
+          "estimate": [
+            1.2799999713897705,
+            1.215000033378601,
+            1.26500004529953,
+            2.524999976158142,
+            3.185000002384186,
+            1.2600000500679016,
+            1.300000011920929,
+            2.0699999928474426,
+            2.0699999928474426,
+            2.4950000047683716,
+            1.3299999833106995,
+            1.3850000500679016,
+            2.574999988079071,
+            2.8799999952316284,
+            1.2549999952316284,
+            1.2799999713897705,
+            1.3149999976158142,
+            2.6550000309944153,
+            2.6449999809265137,
+            1.3700000047683716,
+            1.3450000286102295,
+            2.634999990463257,
+            2.4950000047683716,
+            1.159999966621399,
+            1.2549999952316284,
+            1.9399999976158142,
+            2.100000023841858,
+            2.6449999809265137,
+            1.2400000095367432,
+            1.9850000143051147,
+            2.165000021457672,
+            2.115000009536743,
+            1.2400000095367432,
+            1.465000033378601,
+            1.8849999904632568,
+            2.5450000166893005,
+            2.6299999952316284,
+            1.4150000214576721,
+            1.324999988079071,
+            1.399999976158142
+          ],
+          "synthesis": [
+            1.2000000476837158,
+            1.3049999475479126,
+            1.199999988079071,
+            1.1899999976158142,
+            1.1949999928474426,
+            1.284999966621399,
+            1.2800000309944153,
+            1.2350000143051147,
+            1.3050000071525574,
+            1.2050000429153442,
+            1.300000011920929,
+            1.3299999833106995,
+            1.2850000262260437,
+            1.2199999690055847,
+            1.3849999904632568,
+            1.3149999976158142,
+            1.2799999713897705,
+            1.3299999833106995,
+            1.3849999904632568,
+            1.2900000214576721,
+            1.274999976158142,
+            1.2300000190734863,
+            1.175000011920929,
+            1.4149999618530273,
+            1.2049999833106995,
+            1.2599999904632568,
+            1.2649999856948853,
+            2.0450000166893005,
+            1.1800000071525574,
+            1.3149999976158142,
+            2.0149999856948853,
+            1.8600000143051147,
+            1.2049999833106995,
+            1.199999988079071,
+            1.2099999785423279,
+            1.7950000166893005,
+            1.2600000500679016,
+            1.25,
+            1.2950000166893005,
+            1.1550000309944153
+          ],
+          "midpointPair": [
+            1.949999988079071,
+            1.8499999642372131,
+            1.850000023841858,
+            2.5049999952316284,
+            3.2450000047683716,
+            1.9000000357627869,
+            1.9299999475479126,
+            1.9450000524520874,
+            3.274999976158142,
+            2.560000002384186,
+            1.949999988079071,
+            2.1100000143051147,
+            2.675000011920929,
+            2.4649999737739563,
+            1.8799999952316284,
+            1.9150000214576721,
+            2.0799999833106995,
+            2.634999990463257,
+            2.615000009536743,
+            2.0350000262260437,
+            1.9150000214576721,
+            2.665000021457672,
+            2.560000002384186,
+            1.8949999809265137,
+            1.850000023841858,
+            2.23499995470047,
+            3.199999988079071,
+            2.465000033378601,
+            1.875,
+            2.040000021457672,
+            2.649999976158142,
+            2.715000033378601,
+            2.1049999594688416,
+            1.9950000047683716,
+            1.965000033378601,
+            2.649999976158142,
+            2.8199999928474426,
+            1.8100000023841858,
+            1.9600000381469727,
+            1.3399999737739563
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "pair": 0,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 0,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 0,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 0,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253396
+        },
+        {
+          "pair": 1,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 1,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 1,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 1,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253237
+        },
+        {
+          "pair": 2,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 2,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 2,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 2,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 253192
+        },
+        {
+          "pair": 3,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309,
+          "maeFromBlend": 5.286904337062757
+        },
+        {
+          "pair": 3,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309
+        },
+        {
+          "pair": 3,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309,
+          "maeFromBlend": 5.286904337062757
+        },
+        {
+          "pair": 3,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 464309
+        },
+        {
+          "pair": 4,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528,
+          "maeFromBlend": 7.362317949459877
+        },
+        {
+          "pair": 4,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528
+        },
+        {
+          "pair": 4,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528,
+          "maeFromBlend": 7.362317949459877
+        },
+        {
+          "pair": 4,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 890528
+        }
+      ],
+      "batches": {
+        "webgpu": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2681249976158142,
+            "submitMsPerPair": 0.028749994933605194,
+            "idleFenceMs": 0.07500004768371582
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2424999997019768,
+            "submitMsPerPair": 0.027500003576278687,
+            "idleFenceMs": 0.07999998331069946
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2506250068545341,
+            "submitMsPerPair": 0.023750007152557373,
+            "idleFenceMs": 0.07499998807907104
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3093750029802322,
+            "submitMsPerPair": 0.03125,
+            "idleFenceMs": 0.11499994993209839
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.21875,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.050000011920928955
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2250000014901161,
+            "submitMsPerPair": 0.02875000238418579,
+            "idleFenceMs": 0.12999999523162842
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2274999991059303,
+            "submitMsPerPair": 0.02749999612569809,
+            "idleFenceMs": 0.06499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2131249979138374,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.06499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2406250014901161,
+            "submitMsPerPair": 0.027500003576278687,
+            "idleFenceMs": 0.06999999284744263
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.328125,
+            "submitMsPerPair": 0.030000001192092896,
+            "idleFenceMs": 0.10000002384185791
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.3331249952316284,
+            "submitMsPerPair": 0.03062499314546585,
+            "idleFenceMs": 0.10500001907348633
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2412500008940697,
+            "submitMsPerPair": 0.029375001788139343,
+            "idleFenceMs": 0.09500002861022949
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2306250035762787,
+            "submitMsPerPair": 0.02250000089406967,
+            "idleFenceMs": 0.04499995708465576
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2231250032782555,
+            "submitMsPerPair": 0.02499999850988388,
+            "idleFenceMs": 0.06999999284744263
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2224999964237213,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.07499998807907104
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.2518749982118607,
+            "submitMsPerPair": 0.030625000596046448,
+            "idleFenceMs": 0.08000004291534424
+          }
+        ],
+        "webgl2": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.028750002384186,
+            "submitMsPerPair": 0.003125004470348358,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.152499996125698,
+            "submitMsPerPair": 0.004999995231628418,
+            "idleFenceMs": 0.625
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.326875001192093,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.6700000166893005
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.4012500047683716,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6399999856948853
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.0606249943375587,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6700000166893005
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.229374997317791,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6450000405311584
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.269375003874302,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.7099999785423279
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.126249998807907,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.1875,
+            "submitMsPerPair": 0.0031249970197677612,
+            "idleFenceMs": 0.6499999761581421
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.166874997317791,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6800000071525574
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.089999996125698,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6550000309944153
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.880000002682209,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.675000011920929
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.153750002384186,
+            "submitMsPerPair": 0.003125004470348358,
+            "idleFenceMs": 0.6800000071525574
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.0618750005960464,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6649999618530273
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 1.9175000041723251,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.625
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 2.121249996125698,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.6899999976158142
+          }
+        ]
+      },
+      "motionSequence": [
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.7900000214576721,
+              1.4300000071525574,
+              1.324999988079071
+            ],
+            "webgl2": [
+              3.2049999833106995,
+              3.3199999928474426,
+              2.564999997615814
+            ]
+          },
+          "changedSamples": 18727
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.7450000047683716,
+              1.625,
+              1.4549999833106995
+            ],
+            "webgl2": [
+              3.2100000381469727,
+              2.625,
+              2.6299999952316284
+            ]
+          },
+          "changedSamples": 19120
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.7450000047683716,
+              2.625,
+              1.4399999976158142
+            ],
+            "webgl2": [
+              2.5699999928474426,
+              2.4950000047683716,
+              2.5199999809265137
+            ]
+          },
+          "changedSamples": 19145
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.4399999976158142,
+              1.5300000309944153,
+              1.449999988079071
+            ],
+            "webgl2": [
+              2.435000002384186,
+              2.5,
+              2.5149999856948853
+            ]
+          },
+          "changedSamples": 19193
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.4900000095367432,
+              1.5199999809265137,
+              1.4150000214576721
+            ],
+            "webgl2": [
+              3.290000021457672,
+              3.324999988079071,
+              3.349999964237213
+            ]
+          },
+          "changedSamples": 34091
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.75,
+              2.2100000381469727,
+              2.0949999690055847
+            ],
+            "webgl2": [
+              4.014999985694885,
+              4.274999976158142,
+              3.9050000309944153
+            ]
+          },
+          "changedSamples": 76418
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              2.3199999928474426,
+              2.2100000381469727,
+              2.2549999952316284
+            ],
+            "webgl2": [
+              5.819999992847443,
+              5.339999973773956,
+              4.375
+            ]
+          },
+          "changedSamples": 75573
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.8550000190734863,
+              1.7350000143051147,
+              1.7800000309944153
+            ],
+            "webgl2": [
+              3.8700000047683716,
+              4.469999969005585,
+              3.9199999570846558
+            ]
+          },
+          "changedSamples": 75391
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              2.0449999570846558,
+              1.6600000262260437,
+              1.7900000214576721
+            ],
+            "webgl2": [
+              3.725000023841858,
+              3.814999997615814,
+              4.439999997615814
+            ]
+          },
+          "changedSamples": 121790
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.4500000476837158,
+              1.4950000047683716,
+              1.4149999618530273
+            ],
+            "webgl2": [
+              3.3050000071525574,
+              3.1949999928474426,
+              3.4050000309944153
+            ]
+          },
+          "changedSamples": 76258
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.7400000095367432,
+              1.6150000095367432,
+              2.059999942779541
+            ],
+            "webgl2": [
+              3.115000009536743,
+              3.1100000143051147,
+              3.2299999594688416
+            ]
+          },
+          "changedSamples": 75123
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.7800000309944153,
+              1.8349999785423279,
+              1.8399999737739563
+            ],
+            "webgl2": [
+              3.25,
+              3.165000021457672,
+              3.185000002384186
+            ]
+          },
+          "changedSamples": 74642
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              2.2549999952316284,
+              2.3549999594688416,
+              1.7450000047683716
+            ],
+            "webgl2": [
+              4.714999973773956,
+              5.030000030994415,
+              3.935000002384186
+            ]
+          },
+          "changedSamples": 129566
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.6200000047683716,
+              1.75,
+              2.024999976158142
+            ],
+            "webgl2": [
+              4.504999995231628,
+              4.534999966621399,
+              4.330000042915344
+            ]
+          },
+          "changedSamples": 129583
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              1.550000011920929,
+              1.5699999928474426,
+              1.4449999928474426
+            ],
+            "webgl2": [
+              3.9550000429153442,
+              4.509999990463257,
+              4.699999988079071
+            ]
+          },
+          "changedSamples": 129563
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        }
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "summary": {
+        "webgpu": {
+          "full": {
+            "n": 40,
+            "p50": 4.299999952316284,
+            "p95": 5.254999995231628
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 2.275000035762787,
+            "p95": 2.9100000262260437
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 2.349999964237213,
+            "p95": 3.0399999618530273
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 3.0850000381469727,
+            "p95": 3.699999988079071
+          }
+        },
+        "webgl2": {
+          "full": {
+            "n": 40,
+            "p50": 5.9049999713897705,
+            "p95": 7.884999990463257
+          },
+          "estimate": {
+            "n": 40,
+            "p50": 2.75,
+            "p95": 4.644999980926514
+          },
+          "synthesis": {
+            "n": 40,
+            "p50": 3.4299999475479126,
+            "p95": 3.915000021457672
+          },
+          "midpointPair": {
+            "n": 40,
+            "p50": 3.925000011920929,
+            "p95": 5.555000007152557
+          }
+        }
+      },
+      "timings": [
+        {
+          "full": [
+            4.300000011920929,
+            4.0200000405311584,
+            3.8600000143051147,
+            5.365000009536743,
+            5.060000002384186,
+            4.274999976158142,
+            4.285000026226044,
+            3.8799999952316284,
+            4.334999978542328,
+            4.564999997615814,
+            4.120000004768372,
+            3.9300000071525574,
+            4.959999978542328,
+            4.665000021457672,
+            4.060000002384186,
+            4.119999945163727,
+            4.735000014305115,
+            4.509999990463257,
+            5.165000021457672,
+            4.280000030994415,
+            4.215000033378601,
+            5.254999995231628,
+            5.105000019073486,
+            4.0950000286102295,
+            4.299999952316284,
+            4.260000050067902,
+            5.144999980926514,
+            5.400000035762787,
+            4.314999997615814,
+            4.114999949932098,
+            4.629999995231628,
+            4.889999985694885,
+            3.9449999928474426,
+            4.139999985694885,
+            4.285000026226044,
+            4.789999961853027,
+            4.939999997615814,
+            4.564999997615814,
+            4.175000011920929,
+            4.149999976158142
+          ],
+          "estimate": [
+            2.0350000262260437,
+            2.034999966621399,
+            2.0199999809265137,
+            2.5049999952316284,
+            2.685000002384186,
+            2.0300000309944153,
+            2.0149999856948853,
+            2.199999988079071,
+            2.5100000500679016,
+            2.9100000262260437,
+            2.115000009536743,
+            2.4050000309944153,
+            2.4600000381469727,
+            2.9049999713897705,
+            2.3350000381469727,
+            2.1050000190734863,
+            2.1049999594688416,
+            2.6449999809265137,
+            3.0699999928474426,
+            2.074999988079071,
+            2.2199999690055847,
+            2.509999990463257,
+            2.7549999952316284,
+            2.084999978542328,
+            2.2100000381469727,
+            2.8799999952316284,
+            2.5350000262260437,
+            2.75,
+            2.314999997615814,
+            2.0800000429153442,
+            2.4549999833106995,
+            2.9800000190734863,
+            2.275000035762787,
+            2.1299999952316284,
+            2.0949999690055847,
+            2.415000021457672,
+            2.75,
+            2.2549999952316284,
+            2.259999990463257,
+            2.040000021457672
+          ],
+          "synthesis": [
+            2.2199999690055847,
+            2.290000021457672,
+            2.0799999833106995,
+            2.574999988079071,
+            2.2850000262260437,
+            2.134999990463257,
+            2.1800000071525574,
+            2.125,
+            2.2949999570846558,
+            2.350000023841858,
+            2.7049999833106995,
+            2.5699999928474426,
+            2.4649999737739563,
+            2.310000002384186,
+            2.175000011920929,
+            2.225000023841858,
+            2.509999990463257,
+            2.449999988079071,
+            2.560000002384186,
+            2.5199999809265137,
+            3.0450000166893005,
+            2.525000035762787,
+            2.7199999690055847,
+            3.0950000286102295,
+            2.349999964237213,
+            2.240000009536743,
+            2.369999945163727,
+            2.5300000309944153,
+            2.560000002384186,
+            3.0399999618530273,
+            2.990000009536743,
+            2.3299999833106995,
+            2.2450000047683716,
+            2.1200000047683716,
+            2.465000033378601,
+            2.300000011920929,
+            2.149999976158142,
+            2.165000021457672,
+            2.600000023841858,
+            2.1799999475479126
+          ],
+          "midpointPair": [
+            2.649999976158142,
+            2.6399999856948853,
+            2.7850000262260437,
+            3.115000009536743,
+            4.074999988079071,
+            2.699999988079071,
+            2.6299999952316284,
+            3.090000033378601,
+            3.0899999737739563,
+            3.375,
+            2.740000009536743,
+            2.9800000190734863,
+            3.4149999618530273,
+            3.4300000071525574,
+            2.8300000429153442,
+            2.634999990463257,
+            2.7199999690055847,
+            3.275000035762787,
+            3.4149999618530273,
+            3.2600000500679016,
+            2.690000057220459,
+            3.3949999809265137,
+            3.8550000190734863,
+            2.75,
+            3.1049999594688416,
+            3.0850000381469727,
+            3.399999976158142,
+            3.699999988079071,
+            2.800000011920929,
+            2.715000033378601,
+            3.4800000190734863,
+            3.290000021457672,
+            3.024999976158142,
+            2.634999990463257,
+            2.634999990463257,
+            3.560000002384186,
+            3.314999997615814,
+            3.4450000524520874,
+            2.699999988079071,
+            2.6949999928474426
+          ]
+        },
+        {
+          "full": [
+            5.259999990463257,
+            5.659999966621399,
+            5.405000030994415,
+            8.469999969005585,
+            7.3299999833106995,
+            6.23499995470047,
+            5.3450000286102295,
+            5.935000002384186,
+            7.150000035762787,
+            6.944999992847443,
+            6.165000021457672,
+            5.76500004529953,
+            7.629999995231628,
+            7.504999995231628,
+            5.1549999713897705,
+            5.674999952316284,
+            5.495000004768372,
+            7.75,
+            7.884999990463257,
+            5.090000033378601,
+            5.9049999713897705,
+            7.574999988079071,
+            7.700000047683716,
+            5.814999997615814,
+            5.719999969005585,
+            5.185000002384186,
+            8.370000004768372,
+            7.185000002384186,
+            5.1549999713897705,
+            6.025000035762787,
+            7.464999973773956,
+            7.085000038146973,
+            5.6450000405311584,
+            5.125,
+            5.699999988079071,
+            7.805000007152557,
+            7.019999980926514,
+            5.619999945163727,
+            5.320000052452087,
+            5.685000002384186
+          ],
+          "estimate": [
+            2.215000033378601,
+            3.350000023841858,
+            2.7049999833106995,
+            4.689999997615814,
+            4.785000026226044,
+            2.8449999690055847,
+            2.6549999713897705,
+            2.6299999952316284,
+            4.644999980926514,
+            4.175000011920929,
+            3.8700000047683716,
+            2.5399999618530273,
+            4.5,
+            3.75,
+            2.5550000071525574,
+            2.5899999737739563,
+            3.2300000190734863,
+            4.475000023841858,
+            3.990000009536743,
+            2.5949999690055847,
+            2.5699999928474426,
+            4.524999976158142,
+            4.019999980926514,
+            2.560000002384186,
+            2.75,
+            2.6399999856948853,
+            4.620000004768372,
+            4.024999976158142,
+            2.665000021457672,
+            2.7450000047683716,
+            4.4700000286102295,
+            3.865000009536743,
+            2.5799999833106995,
+            2.5699999928474426,
+            2.650000035762787,
+            4.439999997615814,
+            3.834999978542328,
+            2.565000057220459,
+            2.6299999952316284,
+            2.5899999737739563
+          ],
+          "synthesis": [
+            3.4299999475479126,
+            3.324999988079071,
+            3.284999966621399,
+            3.875,
+            3.350000023841858,
+            4.064999997615814,
+            3.1100000143051147,
+            3.314999997615814,
+            4.004999995231628,
+            3.290000021457672,
+            3.1549999713897705,
+            3.25,
+            3.7800000309944153,
+            3.7350000143051147,
+            3.2050000429153442,
+            3.240000009536743,
+            3.7699999809265137,
+            3.875,
+            3.7699999809265137,
+            3.2649999856948853,
+            3.8299999833106995,
+            3.7450000047683716,
+            3.725000023841858,
+            3.199999988079071,
+            3.759999990463257,
+            3.175000011920929,
+            3.75,
+            3.915000021457672,
+            3.474999964237213,
+            3.7699999809265137,
+            3.7699999809265137,
+            3.184999942779541,
+            3.125,
+            3.865000009536743,
+            3.399999976158142,
+            3.2950000166893005,
+            3.8200000524520874,
+            3.184999942779541,
+            3.25,
+            3.4549999833106995
+          ],
+          "midpointPair": [
+            4.064999997615814,
+            3.8550000190734863,
+            4.1049999594688416,
+            5.485000014305115,
+            4.745000004768372,
+            3.4300000071525574,
+            3.3449999690055847,
+            3.409999966621399,
+            5.555000007152557,
+            5.269999980926514,
+            3.8450000286102295,
+            3.2049999833106995,
+            5.774999976158142,
+            5.060000002384186,
+            3.9850000143051147,
+            3.2549999952316284,
+            3.3050000071525574,
+            5.25,
+            4.540000021457672,
+            3.2199999690055847,
+            3.740000009536743,
+            5.035000026226044,
+            5.149999976158142,
+            3.925000011920929,
+            3.240000009536743,
+            3.935000002384186,
+            5.6049999594688416,
+            5.004999995231628,
+            3.89000004529953,
+            3.25,
+            5.280000030994415,
+            4.664999961853027,
+            3.26500004529953,
+            3.1549999713897705,
+            3.7950000166893005,
+            5.069999992847443,
+            5.314999997615814,
+            3.240000009536743,
+            3.3050000071525574,
+            3.334999978542328
+          ]
+        }
+      ],
+      "parity": [
+        {
+          "pair": 0,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 0,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 0,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564,
+          "endpointMax": 0
+        },
+        {
+          "pair": 0,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 0,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 0,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1013564
+        },
+        {
+          "pair": 1,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 1,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 1,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712,
+          "endpointMax": 0
+        },
+        {
+          "pair": 1,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 1,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 1,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1012712
+        },
+        {
+          "pair": 2,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 2,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 2,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981,
+          "endpointMax": 0
+        },
+        {
+          "pair": 2,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 2,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 2,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1011981
+        },
+        {
+          "pair": 3,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675,
+          "maeFromBlend": 5.095975819026492
+        },
+        {
+          "pair": 3,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675
+        },
+        {
+          "pair": 3,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675,
+          "endpointMax": 0
+        },
+        {
+          "pair": 3,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675
+        },
+        {
+          "pair": 3,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675,
+          "maeFromBlend": 5.095975819026492
+        },
+        {
+          "pair": 3,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 1855675
+        },
+        {
+          "pair": 4,
+          "phase": 0,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.3333333333333333,
+          "path": "single",
+          "mae": 0.000008077739197530864,
+          "rmse": 0.0028421363791223783,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "single",
+          "mae": 0.00000719360853909465,
+          "rmse": 0.00268209033015196,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387,
+          "maeFromBlend": 7.429364711934157
+        },
+        {
+          "pair": 4,
+          "phase": 0.6666666666666666,
+          "path": "single",
+          "mae": 0.000006751543209876544,
+          "rmse": 0.0025983731852596815,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387
+        },
+        {
+          "pair": 4,
+          "phase": 1,
+          "path": "single",
+          "mae": 0,
+          "rmse": 0,
+          "max": 0,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387,
+          "endpointMax": 0
+        },
+        {
+          "pair": 4,
+          "phase": 0.25,
+          "path": "4x",
+          "mae": 0.000005586098251028806,
+          "rmse": 0.0023634928074840436,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387
+        },
+        {
+          "pair": 4,
+          "phase": 0.5,
+          "path": "4x",
+          "mae": 0.00000719360853909465,
+          "rmse": 0.00268209033015196,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387,
+          "maeFromBlend": 7.429364711934157
+        },
+        {
+          "pair": 4,
+          "phase": 0.75,
+          "path": "4x",
+          "mae": 0.00000534497170781893,
+          "rmse": 0.0023119194855831223,
+          "max": 1,
+          "fractionOver2": 0,
+          "motionMae": 0,
+          "motionPixels": 3563387
+        }
+      ],
+      "batches": {
+        "webgpu": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 3.935000002384186,
+            "submitMsPerPair": 0.023125000298023224,
+            "idleFenceMs": 0.050000011920928955
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.009374998509884,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.07999998331069946
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.0893749967217445,
+            "submitMsPerPair": 0.026249997317790985,
+            "idleFenceMs": 0.09000003337860107
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.185000002384186,
+            "submitMsPerPair": 0.032499998807907104,
+            "idleFenceMs": 0.11500000953674316
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.1568749994039536,
+            "submitMsPerPair": 0.025624997913837433,
+            "idleFenceMs": 0.07499998807907104
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.2387500032782555,
+            "submitMsPerPair": 0.02812500298023224,
+            "idleFenceMs": 0.06999999284744263
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.4000000059604645,
+            "submitMsPerPair": 0.027500003576278687,
+            "idleFenceMs": 0.09999996423721313
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.483125001192093,
+            "submitMsPerPair": 0.029375001788139343,
+            "idleFenceMs": 0.0899999737739563
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.429375000298023,
+            "submitMsPerPair": 0.04125000536441803,
+            "idleFenceMs": 0.11499994993209839
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.252500005066395,
+            "submitMsPerPair": 0.03562500327825546,
+            "idleFenceMs": 0.10999995470046997
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.262500002980232,
+            "submitMsPerPair": 0.03187499940395355,
+            "idleFenceMs": 0.10499995946884155
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.168750002980232,
+            "submitMsPerPair": 0.029375001788139343,
+            "idleFenceMs": 0.09999996423721313
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.317500002682209,
+            "submitMsPerPair": 0.029375001788139343,
+            "idleFenceMs": 0.05500000715255737
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.222499996423721,
+            "submitMsPerPair": 0.030000001192092896,
+            "idleFenceMs": 0.13499999046325684
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.11812499910593,
+            "submitMsPerPair": 0.03312499821186066,
+            "idleFenceMs": 0.125
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 4.138750001788139,
+            "submitMsPerPair": 0.03500000387430191,
+            "idleFenceMs": 0.10500001907348633
+          }
+        ],
+        "webgl2": [
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.619999997317791,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.64000004529953
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.894999995827675,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6650000214576721
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.981875002384186,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.7599999904632568
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.965000003576279,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6549999713897705
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.896875001490116,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 6.05562499910593,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.6500000357627869
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 6.244374997913837,
+            "submitMsPerPair": 0.0037499964237213135,
+            "idleFenceMs": 0.6299999952316284
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.601874999701977,
+            "submitMsPerPair": 0.004999995231628418,
+            "idleFenceMs": 0.6500000357627869
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 6.134374998509884,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6549999713897705
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 6.035624995827675,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.64000004529953
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.755625002086163,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6850000023841858
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.50874999910593,
+            "submitMsPerPair": 0.0037500038743019104,
+            "idleFenceMs": 0.6349999904632568
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.9224999994039536,
+            "submitMsPerPair": 0.004374995827674866,
+            "idleFenceMs": 0.7050000429153442
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.619375005364418,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6599999666213989
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.581875003874302,
+            "submitMsPerPair": 0.004375003278255463,
+            "idleFenceMs": 0.6649999618530273
+          },
+          {
+            "pairs": 8,
+            "wallMsPerPair": 5.823124997317791,
+            "submitMsPerPair": 0.005000002682209015,
+            "idleFenceMs": 0.6549999713897705
+          }
+        ]
+      },
+      "motionSequence": [
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.165000021457672,
+              4.3450000286102295,
+              4.405000030994415
+            ],
+            "webgl2": [
+              7.244999945163727,
+              7.119999945163727,
+              6.574999988079071
+            ]
+          },
+          "changedSamples": 102072
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 1,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.439999997615814,
+              4.115000009536743,
+              4.73499995470047
+            ],
+            "webgl2": [
+              6.435000002384186,
+              7.129999995231628,
+              7.055000007152557
+            ]
+          },
+          "changedSamples": 102944
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 2,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.939999997615814,
+              4.625,
+              4.144999980926514
+            ],
+            "webgl2": [
+              7.165000021457672,
+              6.240000009536743,
+              7.344999969005585
+            ]
+          },
+          "changedSamples": 102623
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 3,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.8450000286102295,
+              4.360000014305115,
+              4.335000038146973
+            ],
+            "webgl2": [
+              6.974999964237213,
+              6.669999957084656,
+              6.419999957084656
+            ]
+          },
+          "changedSamples": 104251
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 4,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.8299999833106995,
+              4.76500004529953,
+              4.264999985694885
+            ],
+            "webgl2": [
+              7.460000038146973,
+              7.534999966621399,
+              7.139999985694885
+            ]
+          },
+          "changedSamples": 166953
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "animation",
+          "index": 5,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              6.0450000166893005,
+              5.014999985694885,
+              4.935000002384186
+            ],
+            "webgl2": [
+              8.209999978542328,
+              7.7200000286102295,
+              7.889999985694885
+            ]
+          },
+          "changedSamples": 304263
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 7,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.680000007152557,
+              4.990000009536743,
+              4.959999978542328
+            ],
+            "webgl2": [
+              7.744999945163727,
+              7.004999995231628,
+              7.51500004529953
+            ]
+          },
+          "changedSamples": 300356
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 8,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.639999985694885,
+              4.980000019073486,
+              4.995000004768372
+            ],
+            "webgl2": [
+              8.274999976158142,
+              7.149999976158142,
+              7.5799999833106995
+            ]
+          },
+          "changedSamples": 300288
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 9,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.820000052452087,
+              5.5,
+              4.959999978542328
+            ],
+            "webgl2": [
+              10.094999969005585,
+              8.564999997615814,
+              9.024999976158142
+            ]
+          },
+          "changedSamples": 487446
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "cut",
+          "index": 10,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              5.014999985694885,
+              5.294999957084656,
+              5.350000023841858
+            ],
+            "webgl2": [
+              7.555000007152557,
+              7.574999988079071,
+              8.264999985694885
+            ]
+          },
+          "changedSamples": 304906
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 11,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.25,
+          "changed": 212,
+          "maxError": 1,
+          "maxTemporalError": 1,
+          "rmse": 0.0029188704196570583,
+          "pairMs": {
+            "webgpu": [
+              4.7049999833106995,
+              4.985000014305115,
+              5.485000014305115
+            ],
+            "webgl2": [
+              8.195000052452087,
+              7.375,
+              7.574999988079071
+            ]
+          },
+          "changedSamples": 302269
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.5,
+          "changed": 209,
+          "maxError": 1,
+          "maxTemporalError": 1,
+          "rmse": 0.0028981444503585452
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 12,
+          "phase": 0.75,
+          "changed": 183,
+          "maxError": 1,
+          "maxTemporalError": 2,
+          "rmse": 0.0027118922485786993
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 1,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              5.634999990463257,
+              4.694999992847443,
+              5.030000030994415
+            ],
+            "webgl2": [
+              7.660000026226044,
+              7.519999980926514,
+              7.5299999713897705
+            ]
+          },
+          "changedSamples": 297754
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "pan-and-occlusion",
+          "index": 13,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              5.415000021457672,
+              5.560000002384186,
+              5.370000004768372
+            ],
+            "webgl2": [
+              9.289999961853027,
+              9.405000030994415,
+              9.175000011920929
+            ]
+          },
+          "changedSamples": 518341
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 15,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              4.995000004768372,
+              5.259999990463257,
+              5.199999988079071
+            ],
+            "webgl2": [
+              8.995000004768372,
+              9.209999978542328,
+              9.895000040531158
+            ]
+          },
+          "changedSamples": 518333
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 16,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.25,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0,
+          "pairMs": {
+            "webgpu": [
+              5.245000004768372,
+              5.269999980926514,
+              5.040000021457672
+            ],
+            "webgl2": [
+              9.080000042915344,
+              9.399999976158142,
+              8.790000021457672
+            ]
+          },
+          "changedSamples": 518281
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.5,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        },
+        {
+          "scene": "native-detail",
+          "index": 17,
+          "phase": 0.75,
+          "changed": 0,
+          "maxError": 0,
+          "maxTemporalError": 0,
+          "rmse": 0
+        }
+      ]
+    }
+  ]
+}
