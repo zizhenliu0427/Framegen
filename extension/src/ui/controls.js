@@ -2,6 +2,7 @@ import { uiLayer } from './layer.js';
 // The in-player controls: the stage clipped to the video box with the FG and settings buttons on its rail, and the quick
 // settings panel that morphs out of it. Settings changes go through the settings object; the host reacts to them.
 import { Profiles } from '../profiles.js';
+import { isNativeMethod, maxNativeFactor } from '../native-methods.js';
 import { PICTURE_MODES, PICTURE_SWATCH_FILTERS } from '../picture-modes.js';
 import { svgIcon, GITHUB_PATH, framegenMark } from './icons.js';
 import { getLanguage, t, translate } from '../i18n.js';
@@ -590,6 +591,9 @@ export class Controls {
           <option value="flow" data-i18n="flow_new">Flow (new)</option>
           <option value="flowWebGL" data-i18n="flow_webgl">Flow (WebGL 2)</option>
           <option value="metalFX" data-i18n="metalfx_native">MetalFX (Mac · 2×/4× preview)</option>
+          <option value="winDLSS">DLSS-G (Windows · 2×/4×)</option>
+          <option value="winVFG">NVIDIA VFG (Windows · 2×/4×)</option>
+          <option value="winFSR">FSR 3.1 (Windows · 2×)</option>
         </select>
       </div>
       <div class="fc-row"><span data-i18n="duplicate_frames">Duplicate frames</span>
@@ -597,6 +601,7 @@ export class Controls {
           <option value="auto" data-i18n="auto">Auto</option>
           <option value="off" data-i18n="off">Off</option>
         </select></div>
+      <label class="fc-row"><span data-i18n="webgl_motion_720">Limit motion estimation to 720p</span><input class="fc-sw" type="checkbox" id="fcMotion720"></label>
       <label class="fc-row"><span data-i18n="canvas4k">4K canvas</span><input class="fc-sw" type="checkbox" id="fc4K"></label>
       <div class="fc-row"><span data-i18n="sharpness">Sharpness</span>
         <div class="fc-seg" id="fcSharpness" role="radiogroup" aria-label="Sharpness" data-i18n-aria-label="sharpness"></div></div>
@@ -727,6 +732,7 @@ export class Controls {
     q('#fcNativeHdrGain').onchange = e => set({ nativeHdrGain: Number(e.currentTarget.value) });
     q('#fcRtxUnblock').onchange = e => set({ rtxUnblock: e.currentTarget.checked });
     q('#fcMacHdr').onchange = e => set({ macHdrFix: e.currentTarget.checked });
+    q('#fcMotion720').onchange = e => set({ webglMotion720: e.currentTarget.checked });
     q('#fc4K').onchange = e => set({ canvas4k: e.currentTarget.checked });
     q('#fcFgMethod').onchange = e => set({ fgMethod: e.currentTarget.value });
     q('#fcDuplicateFrames').onchange = e => set({ duplicateFrames: e.currentTarget.value });
@@ -752,7 +758,7 @@ export class Controls {
     const panel = this.panel;
     if (!panel) return;
     const cfg = this.settings.cfg;
-    const basicPicture = cfg.fg && ['flowWebGL', 'metalFX'].includes(cfg.fgMethod);
+    const basicPicture = cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod));
     for (const look of panel.querySelectorAll('.fc-look')) {
       look.disabled = basicPicture;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
@@ -763,9 +769,10 @@ export class Controls {
     }
     const factor = panel.querySelector('#fcFactor');
     const resolution = panel.querySelector('#fcRes');
-    const nativeMetal = cfg.fg && cfg.fgMethod === 'metalFX';
-    for (const option of factor.options) option.disabled = nativeMetal && !['auto', '2', '4'].includes(option.value);
-    factor.value = nativeMetal && !['auto', 2, 4].includes(cfg.factor) ? '2' : String(cfg.factor);
+    const nativeMetal = cfg.fg && isNativeMethod(cfg.fgMethod);
+    const factors = ['auto', '2', String(maxNativeFactor(cfg.fgMethod))];
+    for (const option of factor.options) option.disabled = nativeMetal && !factors.includes(option.value);
+    factor.value = nativeMetal && !factors.includes(String(cfg.factor)) ? '2' : String(cfg.factor);
     this.syncCustomSelect(factor);
     this.syncRateSlider();
     resolution.querySelector('option[value="1080"]').disabled = nativeMetal;
@@ -801,6 +808,8 @@ export class Controls {
     }
     q('#fcRtxUnblock').checked = cfg.rtxUnblock;
     q('#fcMacHdr').checked = cfg.macHdrFix;
+    q('#fcMotion720').closest('label').style.display = cfg.fgMethod === 'flowWebGL' ? '' : 'none';
+    q('#fcMotion720').checked = cfg.webglMotion720;
     q('#fc4K').checked = cfg.canvas4k;
     const method = q('#fcFgMethod');
     method.value = cfg.fgMethod;
@@ -858,7 +867,7 @@ export class Controls {
     if (!input) return;
     const cfg = this.settings.cfg;
     const control = input.closest('.fc-target-control');
-    const visible = cfg.factor === 'auto' || (cfg.factor === 'target' && !(cfg.fg && cfg.fgMethod === 'metalFX'));
+    const visible = cfg.factor === 'auto' || (cfg.factor === 'target' && !(cfg.fg && isNativeMethod(cfg.fgMethod)));
     control.hidden = !visible;
     if (!visible) return;
     const title = this.panel.querySelector('#fcRateSliderTitle');

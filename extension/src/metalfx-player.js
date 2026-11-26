@@ -1,8 +1,10 @@
 import init, { FhPacer } from '../engine/flyhigh_web.js';
 import { CostSampler, pacerDefaults } from '../engine/adapters.js';
+import { isWindowsFG, WINDOWS_FG, maxNativeFactor } from './native-methods.js';
+import { nativeStaticDetail } from './native-static-detail.js';
 
-export function bridgeSize(w, h, quality = 480) {
-  const short = Math.min(720, quality), long = Math.round(short * 16 / 9);
+export function bridgeSize(w, h, quality = 480, maxQuality = 720) {
+  const short = Math.min(maxQuality, quality), long = Math.round(short * 16 / 9);
   const scale = Math.min(1, long / Math.max(w, h), short / Math.min(w, h));
   return [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
 }
@@ -17,9 +19,9 @@ export function nativeDisplayLimit(displayHz, sourceHz, previous = 2) {
 }
 
 export class NativeAutoRate {
-  constructor() {
+  constructor(maxQuality = 720) {
     this.loadLimit = 4;
-    this.qualityLimit = 720;
+    this.qualityLimit = maxQuality;
     this.recoveryWindows = 0;
     this.requiredWindows = 3;
     this.baseline = null;
@@ -48,7 +50,8 @@ export class NativeAutoRate {
     const misses = Math.max((current.late - last.late) / Math.max(requests, 1), (current.busy - last.busy) / sources);
     const quality = Math.min(maxQuality, this.qualityLimit);
     if (factor > 1 && misses > 0.18) {
-      if (quality > 480) this.qualityLimit = 480;
+      if (quality > 720) this.qualityLimit = 720;
+      else if (quality > 480) this.qualityLimit = 480;
       else if (quality > 360) this.qualityLimit = 360;
       else this.loadLimit = factor / 2;
       this.recoveryWindows = 0;
@@ -57,7 +60,7 @@ export class NativeAutoRate {
     } else if ((factor < ceiling || quality < maxQuality) && misses < 0.05) {
       if (++this.recoveryWindows >= this.requiredWindows) {
         if (factor < ceiling) this.loadLimit = factor * 2;
-        else this.qualityLimit = this.qualityLimit < 480 ? 480 : 720;
+        else this.qualityLimit = this.qualityLimit < 480 ? 480 : this.qualityLimit < 720 ? 720 : maxQuality;
         this.recoveryWindows = 0;
         this.baseline = null;
       }
@@ -69,16 +72,31 @@ export class NativeAutoRate {
 }
 
 class Connection {
-  constructor() {
+  constructor(windows) {
     this.queue = Promise.resolve();
-    this.port = chrome.runtime.connect({ name: 'framegen-metal' });
+    this.port = chrome.runtime.connect({ name: windows ? 'framegen-windows' : 'framegen-metal' });
     this.port.onMessage.addListener(reply => {
+      if (this.pending?.chunks) {
+        const chunks = this.pending.chunks;
+        if (typeof reply.chunk === 'string') {
+          const phase = chunks[reply.phase];
+          if (!Array.isArray(phase) || phase.length >= 12 || reply.chunk.length > 960000) {
+            this.close(new Error('Invalid native JPEG chunk'));
+          } else phase.push(reply.chunk);
+          return;
+        }
+        if (!reply.error) {
+          if (reply.parts !== chunks.length) { this.close(new Error('Incomplete native JPEG reply')); return; }
+          const images = chunks.map(parts => parts.length ? parts.join('') : null);
+          reply = images.length === 1 ? {jpeg:images[0]} : {phases:images};
+        }
+      }
       if (reply.error) this.finish(new Error(reply.error));
       else this.finish(null, reply);
     });
     this.port.onDisconnect.addListener(() => {
       this.closed = true;
-      this.finish(new Error(chrome.runtime.lastError?.message || 'Framegen MetalFX host disconnected. Check the native host installation.'));
+      this.finish(new Error(chrome.runtime.lastError?.message || 'Framegen host disconnected. Check the native host installation.'));
     });
   }
   finish(error, reply) {
@@ -89,14 +107,15 @@ class Connection {
     if (error) reject(error); else resolve(reply);
   }
   send(message) {
-    if (this.closed || this.pending) return Promise.reject(new Error('MetalFX host unavailable or busy'));
+    if (this.closed || this.pending) return Promise.reject(new Error('Native host unavailable or busy'));
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => this.close(new Error('MetalFX host timed out')), 5000);
-      this.pending = { resolve, reject, timer };
+      const timer = setTimeout(() => this.close(new Error('Native host timed out')), this.cold ? 30000 : 5000);
+      const chunks = message.jpegParts ? Array.from({length:message.factor-1}, () => []) : null;
+      this.pending = { resolve, reject, timer, chunks };
       try { this.port.postMessage(message); } catch (e) { this.close(e); }
     });
   }
-  close(reason = new Error('MetalFX session closed')) {
+  close(reason = new Error('Native session closed')) {
     this.closed = true;
     this.finish(reason);
     this.port.disconnect();
@@ -106,9 +125,11 @@ class Connection {
 export class NativeStream {
   constructor(connection, {width, height}) {
     this.connection = connection;
-    this.raw = width * height <= 640 * 360 && Math.max(width, height) <= 640;
+    this.raw = !connection.jpegParts && width * height <= 640 * 360 && Math.max(width, height) <= 640;
     this.width = width;
     this.height = height;
+    this.detail = connection.jpegParts && Math.max(width,height) > 1280 ? nativeStaticDetail(width,height) : null;
+    this.openedAt = performance.now();
     this.thumb = new OffscreenCanvas(16, 9).getContext('2d', {willReadFrequently:true});
     this.inputs = [];
     this.outputs = [];
@@ -117,6 +138,7 @@ export class NativeStream {
     this.session = crypto.randomUUID();
     this.serial = 0;
     this.returned = this.busyPairs = 0;
+    this.heldPhases = 0;
     this.totalMs = 0;
     this.inFlight = 0;
     this.reset();
@@ -137,15 +159,19 @@ export class NativeStream {
   inputTexture(i) { return this.inputs[i].frame ?? this.inputs[i].canvas; }
   outputTexture(i) { return this.outputs[i]; }
   write(i, video) {
-    if (video.mediaKeys) throw new Error('MetalFX requires readable, unprotected video');
+    if (video.mediaKeys) throw new Error('Native interpolation requires readable, unprotected video');
     const input = this.inputs[i];
     input.frame?.close();
     input.frame = new VideoFrame(video);
     if (['pq', 'hlg'].includes(input.frame.colorSpace?.transfer)) {
       input.frame.close(); input.frame = null;
-      throw new Error('MetalFX preview currently supports SDR video');
+      throw new Error('Native interpolation currently supports SDR video');
     }
     input.ctx.drawImage(input.frame, 0, 0, this.width, this.height);
+    if (input.frame.displayWidth === this.width && input.frame.displayHeight === this.height) {
+      input.frame.close();
+      input.frame = null;
+    }
     this.thumb.drawImage(input.canvas, 0, 0, 16, 9);
     input.sample = this.thumb.getImageData(0, 0, 16, 9).data;
     input.encoded = null;
@@ -165,7 +191,7 @@ export class NativeStream {
   push(i) { this.latest = i; return {}; }
   pushTimed(i) { return this.push(i); }
   releasePair(input) {
-    for (const image of input.mid?.images || []) image.close?.();
+    for (const image of input.mid?.images || []) image?.close?.();
     input.mid = null;
   }
   encode(input, raw) {
@@ -175,14 +201,16 @@ export class NativeStream {
       const pixels = input.ctx.getImageData(0, 0, this.width, this.height).data;
       data = Promise.resolve(new Uint8Array(pixels.buffer).toBase64());
     } else {
-      data = input.canvas.convertToBlob({type:'image/jpeg', quality:0.90})
+      const quality = this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 0.95 : 0.90;
+      data = input.canvas.convertToBlob({type:'image/jpeg', quality})
         .then(blob => blob.arrayBuffer()).then(buffer => new Uint8Array(buffer).toBase64());
     }
     input.encoded = {raw, data};
     return data;
   }
   preparePair(first, last, seconds, factor = 2) {
-    if (this.inFlight >= 2) {
+    const limit = factor === 4 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
     }
@@ -198,44 +226,52 @@ export class NativeStream {
       if (generation !== this.generation || to.mid !== pair) return null;
       const message = {op:'mid', encoding:raw ? 'rgba' : 'jpeg', width:this.width, height:this.height,
         from:fromId, to:toId, current, seconds, factor};
-      if (this.acknowledged !== fromId) message.previous = previous;
+      if (this.connection.jpegParts && Math.max(this.width, this.height) > 1280) message.jpegParts = true;
+      if (this.acknowledged !== fromId || this.acknowledgedFactor !== factor) message.previous = previous;
       const reply = await this.connection.send(message);
       if (generation !== this.generation) return null;
       this.acknowledged = toId;
+      this.acknowledgedFactor = factor;
       return reply;
     });
     // The host owns one temporal history. Decode the reply while the next pair uses that history.
-    this.connection.queue = transfer.then(() => {}, () => {});
+    this.connection.queue = transfer.then(() => {}, () => { this.acknowledged = null; });
     pair.ready = transfer.then(async reply => {
       if (!reply || to.mid !== pair) return false;
+      if (raw && reply.rgb === null) { this.heldPhases++; return false; }
       if (raw) {
         const rgb = Uint8Array.fromBase64(reply.rgb), image = new ImageData(this.width, this.height);
-        if (rgb.length !== this.width * this.height * 3) throw new Error('Invalid MetalFX reply');
+        if (rgb.length !== this.width * this.height * 3) throw new Error('Invalid native host reply');
         for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
           image.data[j] = rgb[i]; image.data[j+1] = rgb[i+1]; image.data[j+2] = rgb[i+2]; image.data[j+3] = 255;
         }
         pair.images = [image];
       } else {
         const phases = factor === 2 ? [reply.jpeg] : reply.phases;
-        if (phases?.length !== factor - 1) throw new Error('Invalid MetalFX phase count');
+        if (phases?.length !== factor - 1) throw new Error('Invalid native phase count');
         const decoded = await Promise.allSettled(phases.map(async data => {
+          if (data === null) return null;
           const blob = new Blob([Uint8Array.fromBase64(data)], {type:'image/jpeg'});
           return createImageBitmap(blob);
         }));
         const failed = decoded.find(r => r.status === 'rejected');
         const images = decoded.filter(r => r.status === 'fulfilled').map(r => r.value);
         if (failed || generation !== this.generation || to.mid !== pair) {
-          for (const image of images) image.close();
+          for (const image of images) image?.close();
           if (failed) throw failed.reason;
           return false;
         }
         pair.images = images;
+        this.heldPhases += images.filter(image => !image).length;
+        if (!images.some(Boolean)) return false;
       }
+      this.connection.cold = false;
+      if (!this.returned) this.firstReplyAt = performance.now();
       this.returned++;
       this.totalMs += performance.now() - start;
       return true;
     }).finally(() => { this.inFlight--; });
-    pair.ready.catch(() => {});
+    pair.ready.catch(error => { if (generation === this.generation) this.lastError = String(error.message || error); });
   }
   async midpoint(request, out) {
     const input = this.inputs[request.current], pair = input?.mid;
@@ -244,8 +280,10 @@ export class NativeStream {
     if (!Number.isInteger(phase) || phase <= 0 || phase >= pair.factor) return false;
     if (!await pair.ready || input.mid !== pair) return false;
     const image = pair.images[phase - 1], ctx = this.outputs[out].getContext('2d');
+    if (!image) return false;
+    const first = this.inputs[request.previous];
     if (image instanceof ImageData) ctx.putImageData(image, 0, 0);
-    else ctx.drawImage(image, 0, 0);
+    else if (first?.id !== pair.from || !this.detail?.draw(ctx, first, input, image, request.t)) ctx.drawImage(image, 0, 0);
     this.phases[out] = request.t;
     return true;
   }
@@ -253,22 +291,28 @@ export class NativeStream {
   report() {
     return {
       inputs:this.inputs.length, outputs:this.outputs.length, returned:this.returned, skippedBusy:this.busyPairs,
+      heldPhases:this.heldPhases, lastError:this.lastError,
+      staticDetail:!!this.detail,
       presentedPhases:[...this.presented], meanRoundTripMs:this.returned ? this.totalMs / this.returned : null,
     };
   }
-  free() { this.reset(); }
+  free() { this.reset(); this.detail?.free(); }
 }
 
-export async function openMetalFXPlayer() {
-  const connection = new Connection();
+export async function openNativePlayer(kind) {
+  const windows = isWindowsFG(kind);
+  const connection = new Connection(windows);
+  connection.cold = windows;
   try {
-    const [reply] = await Promise.all([connection.send({op:'probe'}), init()]);
-    if (reply.version !== 2 || !reply.factors?.includes(4) || !reply.device) throw new Error('Rebuild the Framegen MetalFX native host to enable this version');
+    const [reply] = await Promise.all([connection.send(windows ? {op:'probe', provider:kind} : {op:'probe'}), init()]);
+    if (reply.version !== 2 || !reply.factors?.includes(maxNativeFactor(kind)) || !reply.device) throw new Error('Incompatible Framegen native host');
+    connection.jpegParts = windows && reply.jpegParts === true;
     return {
-      kind:'metalfx', class:'MetalFX', name:reply.device, f16:false, timestamps:false,
+      kind, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
+      class:windows ? WINDOWS_FG[kind] : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),
-      openStream:spec => new NativeStream(connection, spec), report:() => ({backend:'metalfx'}),
+      openStream:spec => new NativeStream(connection, spec), report:() => ({backend:kind}),
       free:() => connection.close(),
     };
   } catch (e) { connection.close(); throw e; }

@@ -746,6 +746,9 @@
   "macHdrFix": {
     "message": "HDR 全画面の修正（Mac）"
   },
+  "webgl_motion_720": {
+    "message": "動き推定を720pまでに制限"
+  },
   "canvas4k": {
     "message": "4K キャンバス"
   },

@@ -1,8 +1,9 @@
 local mp = require 'mp'
 local msg = require 'mp.msg'
-local label = 'framegen_metalfx_auto'
-local script = assert(os.getenv('FRAMEGEN_METALFX_SCRIPT'))
-local height_limit = tonumber(os.getenv('FRAMEGEN_METALFX_WORK_HEIGHT'))
+local label = 'framegen_auto'
+local script = assert(os.getenv('FRAMEGEN_MPV_SCRIPT'))
+local height_limit = tonumber(os.getenv('FRAMEGEN_MPV_WORK_HEIGHT'))
+local max_factor = tonumber(os.getenv('FRAMEGEN_MPV_MAX_FACTOR')) or 4
 local active, applied, baseline, ceiling, penalty, bad, calm, retry
 
 local function reset()
@@ -31,17 +32,17 @@ local function apply(factor, height)
     end
     local ok, err = mp.set_property_native('vf', filters)
     if not ok then
-        msg.error('Could not change MetalFX filter: ' .. tostring(err))
+        msg.error('Could not change Framegen filter: ' .. tostring(err))
         active = false
         return
     end
     baseline, applied = nil, key
-    msg.info(factor == 1 and 'MetalFX Auto 1×, original frames' or
-        string.format('MetalFX Auto %d×, interpolation short side %d', factor, height))
+    msg.info(factor == 1 and 'Framegen Auto 1x, original frames' or
+        string.format('Framegen Auto %dx, interpolation short side %d', factor, height))
 end
 
 local function selections(source, display, short)
-    local top = display >= 3.92*source and 4 or (display >= 1.96*source and 2 or 1)
+    local top = math.min(max_factor, display >= 3.92*source and 4 or (display >= 1.96*source and 2 or 1))
     local max_height = math.min(short, height_limit == 0 and short or (height_limit or 1080))
     local list = {}
     if top > 1 then

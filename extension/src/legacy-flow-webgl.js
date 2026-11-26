@@ -30,14 +30,16 @@ function makePass(gl, vertex, source, inputs) {
 
 // Owns its GL state. Input textures use RGBA8, linear sampling and CLAMP_TO_EDGE.
 export class LegacyFlowWebGL {
-  constructor(gl, width, height, { legacyBlend = false } = {}) {
+  constructor(gl, width, height, { legacyBlend = false, limitMotion720 = false } = {}) {
     this.gl = gl;
     this.size = [width, height];
     this.targets = [];
     this.passes = [];
     const vertex = compile(gl, gl.VERTEX_SHADER, shaders.vertex);
+    const motionStep = limitMotion720 ? Math.max(2, Math.max(width, height) / 1280, Math.min(width, height) / 720) : 2;
     const pass = (source, inputs) => {
       const p = makePass(gl, vertex, source, inputs);
+      gl.uniform1f(gl.getUniformLocation(p.program, 'motionStep'), motionStep);
       this.passes.push(p);
       return p;
     };
@@ -51,7 +53,7 @@ export class LegacyFlowWebGL {
       this.filter = pass(shaders.filter(legacyBlend), ['packedLuma', 'rawField']);
       const divide = (size, scale) => size.map(n => Math.ceil(n / scale));
       const halfFloat = !legacyBlend && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-      if (halfFloat) this.guided = this.target(divide(this.size, 4), gl.RGBA16F, true);
+      if (halfFloat) this.guided = this.target(divide(this.size, 2 * motionStep), gl.RGBA16F, true);
       if (this.guided) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -63,7 +65,7 @@ export class LegacyFlowWebGL {
       this.interpolate4x = pass(shaders.interpolate4x(legacyBlend, !!this.guided), ['first', 'last', 'cleanField']);
       this.dissolve = pass(shaders.dissolve, ['first', 'last']);
       this.dissolve4x = pass(shaders.dissolve4x, ['first', 'last']);
-      const half = divide(this.size, 2);
+      const half = divide(this.size, motionStep);
       this.levels = [];
       let size = half;
       for (let i = 0; i < 7; i++) {
@@ -165,7 +167,7 @@ export class LegacyFlowWebGL {
     this.frames = [first, last];
     const bank = continuous ? (this.reversed ? 0 : 1) : undefined;
     const [fine] = this.levels;
-    this.draw(this.prepare, fine.luma, this.reversed ? [last, first] : this.frames, {bank});
+    this.draw(this.prepare, fine.luma, this.reversed ? [last, first] : this.frames, {bank, levelSize:fine.size});
     for (let i = 1; i < this.levels.length; i++) {
       const finer = this.levels[i-1];
       this.draw(this.down, this.levels[i].luma, [finer.luma.texture], {levelSize:finer.size, bank});

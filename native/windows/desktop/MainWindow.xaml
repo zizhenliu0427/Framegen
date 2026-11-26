@@ -1,0 +1,46 @@
+<Window x:Class="Framegen.MainWindow" Title="Framegen"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Window.SystemBackdrop><MicaBackdrop/></Window.SystemBackdrop>
+    <Grid RowDefinitions="48,*">
+        <Grid x:Name="TitleArea" Background="Transparent">
+            <TextBlock Text="Framegen" Margin="20,0" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+        </Grid>
+        <NavigationView x:Name="Nav" Grid.Row="1" PaneDisplayMode="Left" OpenPaneLength="172"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="False" SelectionChanged="Navigate">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="本地视频" Icon="Video" Tag="play" IsSelected="True"/>
+                <NavigationViewItem Content="浏览器扩展" Icon="Globe" Tag="edge"/>
+            </NavigationView.MenuItems>
+            <ScrollViewer>
+                <Grid Margin="32,24" MaxWidth="780" HorizontalAlignment="Stretch">
+                    <StackPanel x:Name="Playback" Spacing="18">
+                        <TextBlock Text="本地视频" Style="{StaticResource TitleTextBlockStyle}"/>
+                        <Border Padding="20" CornerRadius="8" BorderThickness="1"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                            <StackPanel Spacing="16">
+                                <ComboBox x:Name="Provider" Header="补帧方式" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="ProviderChanged">
+                                    <ComboBoxItem Content="NVIDIA VFG" Tag="winVFG"/>
+                                    <ComboBoxItem Content="DLSS-G" Tag="winDLSS"/>
+                                    <ComboBoxItem Content="AMD FSR 3.1" Tag="winFSR"/>
+                                </ComboBox>
+                                <ComboBox x:Name="Factor" Header="输出倍率" SelectedIndex="0" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="自动" Tag="auto"/>
+                                    <ComboBoxItem Content="2×" Tag="2"/>
+                                    <ComboBoxItem x:Name="Four" Content="4×" Tag="4"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                        <Button x:Name="PlayButton" Content="选择视频，用 mpv 播放" Style="{StaticResource AccentButtonStyle}" Click="Play"/>
+                        <TextBlock x:Name="StatusMessage" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                    </StackPanel>
+                    <StackPanel x:Name="Browser" Spacing="16" Visibility="Collapsed">
+                        <TextBlock Text="浏览器扩展" Style="{StaticResource TitleTextBlockStyle}"/>
+                        <InfoBar x:Name="HostStatus" IsOpen="True" IsClosable="False"/>
+                        <TextBlock Text="在 Edge 加载 Framegen 扩展后，刷新视频页，在 Picture 的补帧方式中选择 NVIDIA VFG、DLSS-G 或 FSR 3.1。" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </NavigationView>
+    </Grid>
+</Window>

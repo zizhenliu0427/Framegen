@@ -123,7 +123,8 @@ struct Image {
 
 int wmain(int argc, wchar_t** argv) {
     try {
-        if (argc != 5) throw std::runtime_error("reference-dx12 SDK_DLL WIDTH HEIGHT SOURCE_FPS");
+        const bool tagged = argc == 6 && std::wstring(argv[5]) == L"--per-frame-reset";
+        if (argc != 5 && !tagged) throw std::runtime_error("reference-dx12 SDK_DLL WIDTH HEIGHT SOURCE_FPS [--per-frame-reset]");
         const int width = std::stoi(argv[2]), height = std::stoi(argv[3]);
         const float fps = std::stof(argv[4]);
         if (width <= 0 || height <= 0 || width > 8192 || height > 8192 || !(fps > 0 && fps <= 1000)) throw std::runtime_error("invalid video format");
@@ -150,7 +151,14 @@ int wmain(int argc, wchar_t** argv) {
         Image motion(gpu, width, height, DXGI_FORMAT_R32G32_FLOAT, false);
         Image depth(gpu, width, height, DXGI_FORMAT_R32_FLOAT, false);
         Image generated(gpu, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, true);
-        for (uint64_t frame = 1; color.streamRows(false); ++frame) {
+        for (uint64_t frame = 1; ; ++frame) {
+            const int tag = tagged ? fgetc(stdin) : 0;
+            if (tag == EOF) break;
+            if (tag != 0 && tag != 1) throw std::runtime_error("invalid reset tag");
+            if (!color.streamRows(false)) {
+                if (tagged) throw std::runtime_error("missing color");
+                break;
+            }
             if (!motion.streamRows(false) || !depth.streamRows(false)) throw std::runtime_error("missing guidance");
             for (auto input : {&color, &motion, &depth}) {
                 gpu.transition(input->texture.Get(), D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST);
@@ -180,7 +188,7 @@ int wmain(int argc, wchar_t** argv) {
             ffxDispatchDescFrameGeneration generate{{FFX_API_DISPATCH_DESC_TYPE_FRAMEGENERATION}};
             generate.commandList = gpu.list.Get();
             generate.frameID = frame;
-            generate.reset = frame == 1;
+            generate.reset = frame == 1 || tag == 1;
             generate.presentColor = ffxApiGetResourceDX12(color.texture.Get());
             generate.outputs[0] = ffxApiGetResourceDX12(generated.texture.Get(), FFX_API_RESOURCE_STATE_UNORDERED_ACCESS);
             generate.numGeneratedFrames = 1;

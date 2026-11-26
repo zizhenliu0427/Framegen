@@ -2,13 +2,14 @@
 // the options page and the tests; the one place that says which keys exist and what their valid values are.
 
 import { PICTURE_MODES } from './picture-modes.js';
+import { isNativeMethod } from './native-methods.js';
 
 const SCHEMA_VERSION = 5;
 const STORE_KEY = 'fcProfileStore';
 const SETTINGS_KEYS = Object.freeze([
   'factor', 'targetFps', 'fpsLimit', 'anime', 'debug', 'res', 'hoverReveal', 'compare',
   'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay',
-  'rtxVideo', 'rtxUnblock', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'canvas4k', 'autoSmall', 'autoAds',
+  'rtxVideo', 'rtxUnblock', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'canvas4k', 'webglMotion720', 'autoSmall', 'autoAds',
   'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'fgMethod', 'duplicateFrames',
 ]);
 const OUTPUT_RATES = Object.freeze(['auto', 'hz', 'target', 2, 3, 4, 5, 6]);
@@ -46,6 +47,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   nativeHdrGain: 1,
   macHdrFix: true,
   canvas4k: false,
+  webglMotion720: false,
   autoSmall: false,
   autoAds: false,
   limitToDisplay: true,
@@ -158,6 +160,7 @@ function sanitizeSettings(value = {}) {
     nativeHdrGain: [0.7, 0.85, 1, 1.2, 1.4].includes(Number(source.nativeHdrGain)) ? Number(source.nativeHdrGain) : 1,
     macHdrFix: booleanValue(source.macHdrFix, DEFAULT_SETTINGS.macHdrFix),
     canvas4k: booleanValue(source.canvas4k, DEFAULT_SETTINGS.canvas4k),
+    webglMotion720: booleanValue(source.webglMotion720, DEFAULT_SETTINGS.webglMotion720),
     autoSmall: booleanValue(source.autoSmall, DEFAULT_SETTINGS.autoSmall),
     autoAds: booleanValue(source.autoAds, DEFAULT_SETTINGS.autoAds),
     limitToDisplay: booleanValue(source.limitToDisplay, DEFAULT_SETTINGS.limitToDisplay),
@@ -165,7 +168,7 @@ function sanitizeSettings(value = {}) {
     periodicRepair: booleanValue(source.periodicRepair, DEFAULT_SETTINGS.periodicRepair),
     cadenceSmoothing: booleanValue(source.cadenceSmoothing, DEFAULT_SETTINGS.cadenceSmoothing),
     renderCubic: booleanValue(source.renderCubic, DEFAULT_SETTINGS.renderCubic),
-    fgMethod: ['flow', 'flowLegacy', 'flowWebGL', 'metalFX'].includes(source.fgMethod) ? source.fgMethod : 'flyhigh',
+    fgMethod: ['flow', 'flowLegacy', 'flowWebGL'].includes(source.fgMethod) || isNativeMethod(source.fgMethod) ? source.fgMethod : 'flyhigh',
     duplicateFrames: source.duplicateFrames === 'off' ? 'off' : 'auto',
   };
 }

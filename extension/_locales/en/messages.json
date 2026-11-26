@@ -746,6 +746,9 @@
   "macHdrFix": {
     "message": "HDR full-screen fix (Mac)"
   },
+  "webgl_motion_720": {
+    "message": "Limit motion estimation to 720p"
+  },
   "canvas4k": {
     "message": "4K canvas"
   },

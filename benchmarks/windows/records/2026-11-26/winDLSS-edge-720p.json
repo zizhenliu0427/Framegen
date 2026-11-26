@@ -1,0 +1,72 @@
+{
+  "device": {
+    "engine": "DLSS-G",
+    "gpu": "DLSS-G",
+    "timestamps": false
+  },
+  "res": 720,
+  "canvas4k": false,
+  "seconds": 45.001099999999624,
+  "completed": 1130,
+  "completed_pairs_per_second": 25.110497298955124,
+  "presented_sources": 1191,
+  "presented_intermediates": 2807,
+  "presented_by_phase": [
+    943,
+    928,
+    936
+  ],
+  "callback_hz": 105.76654565763769,
+  "first": {
+    "inputs": 7,
+    "outputs": 9,
+    "returned": 0,
+    "skippedBusy": 129,
+    "heldPhases": 0,
+    "presentedPhases": [
+      0,
+      0,
+      0
+    ],
+    "meanRoundTripMs": null
+  },
+  "last": {
+    "inputs": 8,
+    "outputs": 12,
+    "returned": 1130,
+    "skippedBusy": 162,
+    "heldPhases": 0,
+    "presentedPhases": [
+      943,
+      928,
+      936
+    ],
+    "meanRoundTripMs": 48.56203539821987
+  },
+  "counters": {
+    "ticks": 5314,
+    "sources": 1370,
+    "presents": 4447,
+    "presented_mids": 2807,
+    "presented_sources": 1640,
+    "requests": 3691,
+    "drops": 0,
+    "drops_stall_exempt": 0,
+    "drops_settle_exempt": 0,
+    "stale": 0,
+    "superseded": 602,
+    "evicted": 0,
+    "late_fallbacks": 32,
+    "held_by_host_limit": 0,
+    "cuts": 0,
+    "holds": 0,
+    "stalls": 1,
+    "host_stalls": 0,
+    "probes": 0,
+    "rate_transitions": 0,
+    "rate_plan_resets": 0,
+    "history_breaks": 71,
+    "pairs_skipped_gpu": 0,
+    "resets": 2
+  }
+}

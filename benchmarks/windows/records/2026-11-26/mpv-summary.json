@@ -1,0 +1,29 @@
+{
+  "winVFG": {
+    "rate": 120,
+    "count": 32,
+    "originals": 8,
+    "originalsMatch": 8,
+    "mids": 24,
+    "midsDifferentFromBothEndpoints": 24,
+    "maxTimestampErrorMs": 0.33333333333335213
+  },
+  "winDLSS": {
+    "rate": 120,
+    "count": 32,
+    "originals": 8,
+    "originalsMatch": 8,
+    "mids": 24,
+    "midsDifferentFromBothEndpoints": 24,
+    "maxTimestampErrorMs": 0.33333333333335213
+  },
+  "winFSR": {
+    "rate": 60,
+    "count": 32,
+    "originals": 16,
+    "originalsMatch": 16,
+    "mids": 16,
+    "midsDifferentFromBothEndpoints": 16,
+    "maxTimestampErrorMs": 0.33333333333335213
+  }
+}

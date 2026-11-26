@@ -13,9 +13,11 @@ test('both menus select the same persisted WebGL mode and use the WebGL pipeline
   for (const file of ['../extension/options.html', '../extension/src/ui/controls.js']) {
     assert.match(read(file), /value="flowWebGL" data-i18n="flow_webgl"/);
   }
-  const cfg = Profiles.sanitizeSettings({fgMethod:'flowWebGL'});
+  const cfg = Profiles.sanitizeSettings({fgMethod:'flowWebGL', webglMotion720:true});
   const player = new Player({settings:{cfg}, hooks:{}});
   assert.equal(player.wantsWebGL, true);
+  assert.equal(player.buildSpec(3840, 2160).webglMotion720, true);
+  assert.equal(Profiles.sanitizeSettings({}).webglMotion720, false);
   assert.equal(player.buildSpec(1280, 720).fgMethod, 'flowWebGL');
   const calls = [];
   const stream = {write() {}, free() {}};

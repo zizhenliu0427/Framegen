@@ -1,0 +1,68 @@
+{
+  "winVFG": [
+    {
+      "speed": 1,
+      "selection": "4x1080",
+      "position": 0.0
+    },
+    {
+      "speed": 2,
+      "selection": "2x1080",
+      "position": 0.041667
+    },
+    {
+      "speed": 4,
+      "selection": "1x0",
+      "position": 1.599995
+    },
+    {
+      "speed": 1,
+      "selection": "4x1080",
+      "position": 3.0
+    }
+  ],
+  "winDLSS": [
+    {
+      "speed": 1,
+      "selection": "4x1080",
+      "position": 0.033333
+    },
+    {
+      "speed": 2,
+      "selection": "2x1080",
+      "position": 0.35833
+    },
+    {
+      "speed": 4,
+      "selection": "1x0",
+      "position": 1.183333
+    },
+    {
+      "speed": 1,
+      "selection": "4x1080",
+      "position": 3.0
+    }
+  ],
+  "winFSR": [
+    {
+      "speed": 1,
+      "selection": "2x1080",
+      "position": 0.033333
+    },
+    {
+      "speed": 2,
+      "selection": "2x1080",
+      "position": 0.38333
+    },
+    {
+      "speed": 4,
+      "selection": "1x0",
+      "position": 0.76666
+    },
+    {
+      "speed": 1,
+      "selection": "2x1080",
+      "position": 3.0
+    }
+  ]
+}

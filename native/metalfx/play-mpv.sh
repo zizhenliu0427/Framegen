@@ -19,7 +19,9 @@ if [[ -z ${VSSCRIPT_PATH:-} ]] && command -v vapoursynth >/dev/null; then
     export VSSCRIPT_PATH=$(vapoursynth get-vsscript)
 fi
 if [[ ${FRAMEGEN_METALFX_FACTOR:-auto} == auto ]]; then
-    export FRAMEGEN_METALFX_SCRIPT="$root/native/metalfx/mpv.vpy"
-    exec mpv --script="$root/native/metalfx/auto.lua" "$@"
+    export FRAMEGEN_MPV_SCRIPT="$root/native/metalfx/mpv.vpy"
+    export FRAMEGEN_MPV_WORK_HEIGHT="${FRAMEGEN_METALFX_WORK_HEIGHT:-1080}"
+    export FRAMEGEN_MPV_MAX_FACTOR=4
+    exec mpv --script="$root/native/mpv-auto.lua" "$@"
 fi
 exec mpv --vf-add="vapoursynth=[$root/native/metalfx/mpv.vpy]:8:4" "$@"

@@ -1,0 +1,521 @@
+{
+  "device": {
+    "engine": "NVIDIA VFG",
+    "gpu": "NVIDIA VFG",
+    "timestamps": false
+  },
+  "res": 1080,
+  "canvas4k": false,
+  "seconds": 40.00089999999991,
+  "factor": "auto",
+  "samples": [
+    {
+      "ms": 1000.5,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 59,
+      "returned": 35
+    },
+    {
+      "ms": 2002.1000000000931,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 81,
+      "returned": 60
+    },
+    {
+      "ms": 3002.2999999998137,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 107,
+      "returned": 86
+    },
+    {
+      "ms": 4001.2999999998137,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 131,
+      "returned": 111
+    },
+    {
+      "ms": 5001.799999999814,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 155,
+      "returned": 138
+    },
+    {
+      "ms": 6000.5,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 181,
+      "returned": 165
+    },
+    {
+      "ms": 7001,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 207,
+      "returned": 191
+    },
+    {
+      "ms": 8000.799999999814,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 220,
+      "returned": 0
+    },
+    {
+      "ms": 9001.5,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 224,
+      "returned": 6
+    },
+    {
+      "ms": 10000.5,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 236,
+      "returned": 23
+    },
+    {
+      "ms": 11009.399999999907,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 253,
+      "returned": 40
+    },
+    {
+      "ms": 12002,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 261,
+      "returned": 0
+    },
+    {
+      "ms": 13000.600000000093,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 273,
+      "returned": 14
+    },
+    {
+      "ms": 14000.600000000093,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 296,
+      "returned": 39
+    },
+    {
+      "ms": 15001,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 322,
+      "returned": 65
+    },
+    {
+      "ms": 16001.100000000093,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 347,
+      "returned": 91
+    },
+    {
+      "ms": 17000.299999999814,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 370,
+      "returned": 116
+    },
+    {
+      "ms": 18000.399999999907,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 393,
+      "returned": 140
+    },
+    {
+      "ms": 19003.69999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 415,
+      "returned": 165
+    },
+    {
+      "ms": 20002.299999999814,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 440,
+      "returned": 191
+    },
+    {
+      "ms": 21000.799999999814,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 466,
+      "returned": 218
+    },
+    {
+      "ms": 22000.399999999907,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 479,
+      "returned": 0
+    },
+    {
+      "ms": 23005.5,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 483,
+      "returned": 4
+    },
+    {
+      "ms": 24005,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 493,
+      "returned": 20
+    },
+    {
+      "ms": 25000.600000000093,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 509,
+      "returned": 37
+    },
+    {
+      "ms": 26001,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 513,
+      "returned": 0
+    },
+    {
+      "ms": 27000.399999999907,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 528,
+      "returned": 18
+    },
+    {
+      "ms": 28000.69999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 554,
+      "returned": 45
+    },
+    {
+      "ms": 29001.100000000093,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 580,
+      "returned": 71
+    },
+    {
+      "ms": 30001.19999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 605,
+      "returned": 98
+    },
+    {
+      "ms": 31000.69999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 629,
+      "returned": 122
+    },
+    {
+      "ms": 32001.100000000093,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 651,
+      "returned": 146
+    },
+    {
+      "ms": 33000.39999999991,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 677,
+      "returned": 173
+    },
+    {
+      "ms": 34002.799999999814,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 699,
+      "returned": 198
+    },
+    {
+      "ms": 35000.69999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 724,
+      "returned": 223
+    },
+    {
+      "ms": 36000.69999999972,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 747,
+      "returned": 248
+    },
+    {
+      "ms": 37001,
+      "pool": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 773,
+      "returned": 275
+    },
+    {
+      "ms": 38000.5,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 774,
+      "returned": 0
+    },
+    {
+      "ms": 39001.69999999972,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 784,
+      "returned": 13
+    },
+    {
+      "ms": 40000.89999999991,
+      "pool": {
+        "width": 1920,
+        "height": 1080,
+        "video": false
+      },
+      "factor": 2,
+      "rate": "Auto · 2× NVIDIA VFG",
+      "mids": 801,
+      "returned": 31
+    }
+  ],
+  "first": {
+    "inputs": 7,
+    "outputs": 3,
+    "returned": 9,
+    "skippedBusy": 16,
+    "heldPhases": 0,
+    "staticDetail": false,
+    "presentedPhases": [
+      0,
+      7,
+      0
+    ],
+    "meanRoundTripMs": 28.86666666664597
+  },
+  "last": {
+    "inputs": 8,
+    "outputs": 3,
+    "returned": 31,
+    "skippedBusy": 33,
+    "heldPhases": 0,
+    "staticDetail": true,
+    "presentedPhases": [
+      0,
+      27,
+      0
+    ],
+    "meanRoundTripMs": 100.18064516130835
+  }
+}

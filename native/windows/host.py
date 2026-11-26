@@ -1,0 +1,187 @@
+import base64
+import ctypes
+import io
+import json
+import math
+import os
+import struct
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+
+SOURCE = Path(__file__).resolve().parent
+CONFIG_DIR = Path(sys.argv[1]).resolve() if __name__ == "__main__" else SOURCE.parents[1] / "output/windows"
+sys.path.insert(0, str(SOURCE))
+sys.path.insert(0, str(CONFIG_DIR / "packages"))
+from PIL import Image
+import vapoursynth as vs
+from providers import PROVIDERS, interpolate, load_provider
+
+
+def input_image(encoded, encoding, size):
+    data = base64.b64decode(encoded, validate=True)
+    if encoding == "rgba":
+        if len(data) != size[0] * size[1] * 4:
+            raise ValueError("Incorrect RGBA size")
+        return Image.frombytes("RGBA", size, data).convert("RGB")
+    with Image.open(io.BytesIO(data), formats=["JPEG"]) as image:
+        if image.size != size:
+            raise ValueError("Incorrect JPEG dimensions")
+        return image.convert("RGB")
+
+
+def put_plane(frame, plane, data):
+    width, height = frame.width, frame.height
+    address = frame.get_write_ptr(plane).value
+    stride = frame.get_stride(plane)
+    if stride == width:
+        ctypes.memmove(address, data, len(data))
+    else:
+        for row in range(height):
+            ctypes.memmove(address + row * stride, data[row*width:(row+1)*width], width)
+
+
+class Graph:
+    def __init__(self, size, factor, seconds, method, folder):
+        self.size, self.factor = size, factor
+        self.index = 0
+        self.last_id = None
+        self.frames = {}
+        rate = Fraction(1 / seconds).limit_denominator(1001)
+        core = vs.core
+        blank = core.std.BlankClip(width=size[0], height=size[1], length=1 << 24,
+                                   fpsnum=rate.numerator, fpsden=rate.denominator, format=vs.RGB24)
+        frames = self.frames
+
+        def supply(n, f):
+            result = f.copy()
+            for plane, data in enumerate(frames[n]):
+                put_plane(result, plane, data)
+            return result
+
+        source = core.std.ModifyFrame(blank, clips=blank, selector=supply)
+        yuv = core.resize.Point(source, format=vs.YUV444P8, matrix_s="709", range_s="limited")
+        self.output = core.resize.Point(interpolate(yuv, method, factor, folder),
+                                        format=vs.RGB24, matrix_in_s="709", range_in_s="limited")
+
+    def generate(self, previous, current, current_id):
+        if previous is not None and self.last_id is not None:
+            self.index += 2
+            self.frames.clear()
+        index = self.index
+        if previous is not None:
+            self.frames[index] = [plane.tobytes() for plane in previous.split()]
+        self.frames[index + 1] = [plane.tobytes() for plane in current.split()]
+        images = []
+        for offset in range(1, self.factor):
+            with self.output.get_frame(index * self.factor + offset) as frame:
+                if frame.props.get("_DLSSGFallback", 0) or frame.props.get("_DLSSGSceneCut", 0):
+                    images.append(None)
+                    continue
+                planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
+                images.append(Image.merge("RGB", planes))
+        self.frames.pop(index - 1, None)
+        self.index += 1
+        self.last_id = current_id
+        return images
+
+
+def jpeg_reply(images):
+    for quality in (92, 82, 72, 60, 48, 32, 20, 10, 4):
+        encoded = []
+        for image in images:
+            if image is None:
+                encoded.append(None)
+                continue
+            blob = io.BytesIO()
+            image.save(blob, "JPEG", quality=quality)
+            encoded.append(base64.b64encode(blob.getvalue()).decode("ascii"))
+        if sum(len(data) for data in encoded if data) < 1048500:
+            return {"jpeg": encoded[0]} if len(images) == 1 else {"phases": encoded}
+    raise ValueError("Native reply exceeds 1 MiB")
+
+
+def write_message(pipe, message):
+    payload = json.dumps(message, separators=(",", ":")).encode()
+    pipe.write(struct.pack("<I", len(payload)) + payload)
+    pipe.flush()
+
+
+def write_jpeg_parts(pipe, images):
+    for phase, image in enumerate(images):
+        if image is None:
+            continue
+        buf = io.BytesIO()
+        image.save(buf, "JPEG", quality=94, subsampling=1)
+        data = base64.b64encode(buf.getbuffer()).decode("ascii")
+        for i in range(0, len(data), 960000):
+            write_message(pipe, {"phase":phase, "chunk":data[i:i+960000]})
+    return {"parts":len(images)}
+
+
+class FsrPair:
+    def __init__(self, size, seconds):
+        from fsr31 import Session
+        self.session = Session(*size, 1/seconds)
+        self.size, self.factor, self.last_id = size, 2, None
+
+    def generate(self, previous, current, current_id):
+        import numpy as np
+        first = np.asarray(previous.convert("RGBA")) if previous is not None else None
+        frame = self.session.render(first, np.asarray(current.convert("RGBA")))
+        self.last_id = current_id
+        return [Image.fromarray(frame).convert("RGB")]
+
+
+def serve():
+    config = json.loads((CONFIG_DIR / "host-config.json").read_text(encoding="utf-8-sig"))
+    graph = method = None
+    native_out = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    while header := sys.stdin.buffer.read(4):
+        if len(header) != 4:
+            break
+        length, = struct.unpack("<I", header)
+        if not 0 < length <= 12 * 1024 * 1024:
+            break
+        try:
+            request = json.loads(sys.stdin.buffer.read(length))
+            if request.get("op") == "probe":
+                method = request["provider"]
+                load_provider(method, config["plugins"])
+                graph = None
+                _, label, factors = PROVIDERS[method]
+                reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
+            elif request.get("op") == "mid" and method:
+                width, height, factor = (request[k] for k in ("width", "height", "factor"))
+                encoding, seconds = request["encoding"], request["seconds"]
+                if (any(type(n) is not int for n in (width, height, factor)) or min(width, height) < 1
+                    or max(width, height) > 1920 or width*height > 1920*1080 or factor not in PROVIDERS[method][2]
+                    or encoding not in ("jpeg", "rgba") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
+                    or (encoding == "rgba" and (width*height > 640*360 or factor != 2))):
+                    raise ValueError("Unsupported frame specification")
+                size = (width, height)
+                previous = None
+                rebuild = not graph or graph.size != size or graph.factor != factor
+                if rebuild or graph.last_id != request["from"]:
+                    previous = input_image(request["previous"], encoding, size)
+                    if rebuild:
+                        graph = None
+                        graph = FsrPair(size, seconds) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"])
+                current = input_image(request["current"], encoding, size)
+                images = graph.generate(previous, current, request["to"])
+                if encoding == "jpeg":
+                    reply = write_jpeg_parts(native_out, images) if request.get("jpegParts") is True else jpeg_reply(images)
+                else:
+                    reply = {"rgb": base64.b64encode(images[0].tobytes()).decode("ascii") if images[0] else None}
+            else:
+                raise ValueError("Unknown operation or missing probe")
+        except Exception as error:
+            graph = None
+            reply = {"error": str(error)[:2000]}
+        write_message(native_out, reply)
+
+
+if __name__ == "__main__":
+    serve()

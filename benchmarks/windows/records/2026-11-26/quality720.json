@@ -1,0 +1,224 @@
+{
+  "winVFG": [
+    {
+      "scene": "Beauty",
+      "pair": 0,
+      "psnr": 32.32964324951172,
+      "motionPsnr": 26.037734985351562
+    },
+    {
+      "scene": "Beauty",
+      "pair": 1,
+      "psnr": 32.98717498779297,
+      "motionPsnr": 25.461904525756836
+    },
+    {
+      "scene": "Beauty",
+      "pair": 2,
+      "psnr": 32.320316314697266,
+      "motionPsnr": 23.331201553344727
+    },
+    {
+      "scene": "Beauty",
+      "pair": 3,
+      "psnr": 32.14701461791992,
+      "motionPsnr": 25.48021697998047
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 0,
+      "psnr": 38.47818374633789,
+      "motionPsnr": 33.618896484375
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 1,
+      "psnr": 38.220008850097656,
+      "motionPsnr": 32.140411376953125
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 2,
+      "psnr": 38.571937561035156,
+      "motionPsnr": 32.989990234375
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 3,
+      "psnr": 38.46772384643555,
+      "motionPsnr": 31.85499382019043
+    },
+    {
+      "scene": "Jockey",
+      "pair": 0,
+      "psnr": 33.31229782104492,
+      "motionPsnr": 30.220989227294922
+    },
+    {
+      "scene": "Jockey",
+      "pair": 1,
+      "psnr": 29.31623649597168,
+      "motionPsnr": 28.222272872924805
+    },
+    {
+      "scene": "Jockey",
+      "pair": 2,
+      "psnr": 23.92072296142578,
+      "motionPsnr": 22.27083396911621
+    },
+    {
+      "scene": "Jockey",
+      "pair": 3,
+      "psnr": 23.725662231445312,
+      "motionPsnr": 19.617385864257812
+    }
+  ],
+  "winDLSS": [
+    {
+      "scene": "Beauty",
+      "pair": 0,
+      "psnr": 31.65815544128418,
+      "motionPsnr": 25.24362564086914
+    },
+    {
+      "scene": "Beauty",
+      "pair": 1,
+      "psnr": 33.090328216552734,
+      "motionPsnr": 25.31911849975586
+    },
+    {
+      "scene": "Beauty",
+      "pair": 2,
+      "psnr": 32.446475982666016,
+      "motionPsnr": 23.561342239379883
+    },
+    {
+      "scene": "Beauty",
+      "pair": 3,
+      "psnr": 32.45963668823242,
+      "motionPsnr": 25.774063110351562
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 0,
+      "psnr": 38.38231658935547,
+      "motionPsnr": 33.40884780883789
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 1,
+      "psnr": 38.342403411865234,
+      "motionPsnr": 32.47038269042969
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 2,
+      "psnr": 38.28612518310547,
+      "motionPsnr": 32.68873596191406
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 3,
+      "psnr": 38.571136474609375,
+      "motionPsnr": 32.097900390625
+    },
+    {
+      "scene": "Jockey",
+      "pair": 0,
+      "psnr": 27.07761573791504,
+      "motionPsnr": 24.99757957458496
+    },
+    {
+      "scene": "Jockey",
+      "pair": 1,
+      "psnr": 23.269893646240234,
+      "motionPsnr": 22.191211700439453
+    },
+    {
+      "scene": "Jockey",
+      "pair": 2,
+      "psnr": 19.659677505493164,
+      "motionPsnr": 17.667539596557617
+    },
+    {
+      "scene": "Jockey",
+      "pair": 3,
+      "psnr": 26.734161376953125,
+      "motionPsnr": 22.382568359375
+    }
+  ],
+  "winFSR": [
+    {
+      "scene": "Beauty",
+      "pair": 0,
+      "psnr": 33.4498291015625,
+      "motionPsnr": 27.055973052978516
+    },
+    {
+      "scene": "Beauty",
+      "pair": 1,
+      "psnr": 33.74823760986328,
+      "motionPsnr": 26.44219970703125
+    },
+    {
+      "scene": "Beauty",
+      "pair": 2,
+      "psnr": 32.15178298950195,
+      "motionPsnr": 23.07440185546875
+    },
+    {
+      "scene": "Beauty",
+      "pair": 3,
+      "psnr": 32.30991744995117,
+      "motionPsnr": 25.594684600830078
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 0,
+      "psnr": 38.258487701416016,
+      "motionPsnr": 33.206024169921875
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 1,
+      "psnr": 38.19242858886719,
+      "motionPsnr": 32.12413787841797
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 2,
+      "psnr": 38.490081787109375,
+      "motionPsnr": 32.79850769042969
+    },
+    {
+      "scene": "Bosphorus",
+      "pair": 3,
+      "psnr": 38.48713302612305,
+      "motionPsnr": 31.875295639038086
+    },
+    {
+      "scene": "Jockey",
+      "pair": 0,
+      "psnr": 31.926971435546875,
+      "motionPsnr": 29.131492614746094
+    },
+    {
+      "scene": "Jockey",
+      "pair": 1,
+      "psnr": 27.670555114746094,
+      "motionPsnr": 26.29686737060547
+    },
+    {
+      "scene": "Jockey",
+      "pair": 2,
+      "psnr": 18.386825561523438,
+      "motionPsnr": 16.17578887939453
+    },
+    {
+      "scene": "Jockey",
+      "pair": 3,
+      "psnr": 25.689428329467773,
+      "motionPsnr": 20.993330001831055
+    }
+  ]
+}

@@ -6,7 +6,8 @@ import { log } from './log.js';
 import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
 import { OpticalFlowStream } from './optical-flow.js';
 import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
-import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openMetalFXPlayer } from './metalfx-player.js';
+import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
+import { isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor } from './native-methods.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -44,7 +45,7 @@ function planWarning(plan, message = t) {
   return plan.warning;
 }
 
-export const STREAM_KEYS = ['res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'fgMethod', 'duplicateFrames'];
+export const STREAM_KEYS = ['webglMotion720', 'res', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'fgMethod', 'duplicateFrames'];
 export const PACER_KEYS = ['factor', 'targetFps', 'fpsLimit', 'limitToDisplay', 'fillDisplay', 'motionAdaptive', 'anime', 'cadenceSmoothing', 'periodicRepair'];
 export const PRESENT_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'hdr', 'sharpness', 'pictureMode'];
 export const MODE_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'canvas4k', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'compare'];
@@ -123,7 +124,7 @@ export class Player {
   get wantsWebGL() { return !!this.cfg.fg && this.cfg.fgMethod === 'flowWebGL'; }
   get requestedBackend() {
     if (this.wantsWebGL) return 'webgl2';
-    if (this.cfg.fg && this.cfg.fgMethod === 'metalFX') return 'metalfx';
+    if (this.cfg.fg && isNativeMethod(this.cfg.fgMethod)) return this.cfg.fgMethod === 'metalFX' ? 'metalfx' : this.cfg.fgMethod;
     return 'engine';
   }
   isRunning() { return this.running; }
@@ -155,8 +156,8 @@ export class Player {
     if (!this.backendLoading) {
       this.loadingKind = kind;
       this.backendLoading = (async () => {
-        if (kind === 'metalfx') {
-          const backend = await openMetalFXPlayer();
+        if (isNativeBackend(kind)) {
+          const backend = await openNativePlayer(kind);
           this.sys.gpu = backend.name;
           this.sys.integrated = this.sys.f16 = this.sys.rtxOk = false;
           this.interpolationReady = true;
@@ -209,7 +210,7 @@ export class Player {
 
   // Adapter info for the popup before any device exists: no device, no weights.
   async probeAdapter() {
-    if (this.requestedBackend === 'metalfx') return this.backend?.kind === 'metalfx';
+    if (isNativeBackend(this.requestedBackend)) return this.backend?.kind === this.requestedBackend;
     if (this.wantsWebGL) {
       if (this.backend?.kind === 'webgl2') return true;
       if (this.webglAvailable === undefined) {
@@ -235,7 +236,7 @@ export class Player {
   }
 
   prepareInterpolation(backend) {
-    if (backend.kind === 'webgl2' || backend.kind === 'metalfx') return Promise.resolve();
+    if (backend.kind === 'webgl2' || isNativeBackend(backend.kind)) return Promise.resolve();
     if (!this.kernelsReady) {
       this.kernelsReady = Promise.all([backend.loadModel(), tuneStore.loaded ? null : tuneStore.load()])
         .then(() => backend.precompile().catch(e => log('precompile', e)))
@@ -273,13 +274,15 @@ export class Player {
     const c = this.cfg;
     const spec = { width, height, fgMethod: c.fgMethod || 'flyhigh', res: c.res, repair: this.repairLevel(), render: c.renderCubic ? 'bicubic' : 'bilinear',
       guard: !!c.guard, video: this.videoMode(), anime: !!c.anime, filterDuplicates: c.duplicateFrames !== 'off', tune: null };
+    if (spec.fgMethod === 'flowWebGL') spec.webglMotion720 = !!c.webglMotion720;
     if (!isFlowMethod(spec.fgMethod)) spec.tune = tuneStore.get(this.backend.tuneKey(spec));
     return spec;
   }
 
   nativeFactor() {
-    if (this.cfg.factor === 'auto') return this.metalAutoFactor ?? 2;
-    const requested = this.cfg.factor === 4 ? 4 : 2;
+    const max = maxNativeFactor(this.cfg.fgMethod);
+    if (this.cfg.factor === 'auto') return Math.min(max, this.metalAutoFactor ?? 2);
+    const requested = this.cfg.factor === 4 ? max : 2;
     return this.cfg.limitToDisplay === false ? requested : Math.min(requested, this.metalDisplayLimit ?? 2);
   }
 
@@ -294,15 +297,19 @@ export class Player {
     }
     if (automatic) {
       const cap = this.cfg.fpsLimit;
-      let ceiling = this.cfg.limitToDisplay === false ? 4 : (this.metalDisplayLimit ?? 2);
+      let ceiling = Math.min(maxNativeFactor(this.cfg.fgMethod), this.cfg.limitToDisplay === false ? 4 : (this.metalDisplayLimit ?? 2));
       if (cap > 0) {
         for (const factor of [4, 2]) {
           if (ceiling === factor && report.source_hz * factor > cap + 0.01) ceiling /= 2;
         }
       }
-      this.metalAutoRate ??= new NativeAutoRate();
-      const maxQuality = Math.min(720, this.cfg.res, ...this.wantedPoolDims());
-      this.metalAutoFactor = this.metalAutoRate.update(now, ceiling, report.counters, this.stream.busyPairs, maxQuality);
+      const hostLimit = this.backend?.maxQuality ?? 720;
+      this.metalAutoRate ??= new NativeAutoRate(hostLimit);
+      const maxQuality = Math.min(hostLimit, this.cfg.res, ...this.wantedPoolDims());
+      const warming = isWindowsFG(this.backend?.kind) && now-this.stream.openedAt < 4000 &&
+        (this.stream.firstReplyAt == null || now-this.stream.firstReplyAt < 800);
+      this.metalAutoFactor = warming ? Math.min(ceiling, this.metalAutoRate.loadLimit) :
+        this.metalAutoRate.update(now, ceiling, report.counters, this.stream.busyPairs, maxQuality);
     }
     if (this.nativeFactor() !== before) this.ensurePacer(now);
   }
@@ -312,9 +319,15 @@ export class Player {
     const mode = c.factor === 'auto' ? 'auto' : c.factor === 'hz' ? 'display_hz'
       : c.factor === 'target' ? { target: c.targetFps } : { factor: Number(c.factor) };
     const w = this.spec?.width || 848, h = this.spec?.height || 480;
+    const native = isNativeBackend(this.backend?.kind);
+    const nativeFactor = native ? this.nativeFactor() : 1;
+    let delayFloorMs = nativeFactor === 4 ? 100 : 0;
+    if (nativeFactor > 1 && isWindowsFG(this.backend?.kind)) {
+      delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor === 4 ? 160 : 125) : (nativeFactor === 4 ? 100 : 75);
+    }
     return {
-      mode: this.backend?.kind === 'metalfx' ? { factor: this.nativeFactor() } : mode,
-      ...(this.backend?.kind === 'metalfx' && this.nativeFactor() === 4 ? {delayFloorMs:100} : {}),
+      mode: native ? {factor:nativeFactor} : mode,
+      ...(delayFloorMs ? {delayFloorMs} : {}),
       fpsLimit: c.factor === 'auto' ? c.fpsLimit : null,
       limitToDisplay: c.limitToDisplay !== false,
       fillDisplay: c.fillDisplay === true,
@@ -325,7 +338,7 @@ export class Player {
       // until the first measurement: with the fast render and linear t a generated frame is only the render (about
       // 0.2 to 1 ms), the exact render about 1 ms at the 480 rung on a mid-range GPU. A seed far above the real cost
       // kept fixed factors from generating at all, and held Auto at x2 wherever the measurement did not land
-      midCostSeedMs: ['webgl2', 'metalfx'].includes(this.backend?.kind) || this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
+      midCostSeedMs: this.backend?.kind === 'webgl2' || isNativeBackend(this.backend?.kind) || this.backend?.sessionOptions(this.spec || { width: w, height: h, res: this.cfg.res }).linearT ? 1 : 3,
     };
   }
 
@@ -374,12 +387,12 @@ export class Player {
     } else {
       this.stream = inputStream;
     }
-    this.source = ['metalfx', 'webgl2'].includes(this.backend.kind) ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
+    this.source = isNativeBackend(this.backend.kind) || this.backend.kind === 'webgl2' ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
     this.spec = spec;
     this.streamKey = key;
     this.warmedUp = false;
     this.presenter?.invalidate();
-    this.resetSlots(replacing && this.backend.kind === 'metalfx' && this.cfg.factor === 'auto');
+    this.resetSlots(replacing && isNativeBackend(this.backend.kind) && this.cfg.factor === 'auto');
     if (this.pacer) {
       this.ensurePacer(now);
       this.pacer.reset(now);
@@ -504,9 +517,10 @@ export class Player {
   // or a scrollbar nudge it by a few pixels every tick, and a rebuilt stream is a visible freeze.
   poolDimsNow() {
     const dims = this.wantedPoolDims();
-    if (this.backend?.kind === 'metalfx') {
-      const limit = this.cfg.factor === 'auto' ? this.metalAutoRate?.qualityLimit ?? 720 : 720;
-      return bridgeSize(...dims, Math.min(this.cfg.res, limit));
+    if (isNativeBackend(this.backend?.kind)) {
+      const hostLimit = this.backend.maxQuality ?? 720;
+      const limit = this.cfg.factor === 'auto' ? this.metalAutoRate?.qualityLimit ?? hostLimit : hostLimit;
+      return bridgeSize(...dims, Math.min(this.cfg.res, limit), hostLimit);
     }
     if (this.backend?.kind === 'webgl2') return dims;
     const stable = this.poolDims;
@@ -543,7 +557,7 @@ export class Player {
 
   ensurePresenter() {
     if (this.presenter) return;
-    if (this.backend.kind === 'metalfx') {
+    if (isNativeBackend(this.backend.kind)) {
       this.presenter = new NativePresenter(this.overlay.ensure());
       return;
     }
@@ -637,7 +651,7 @@ export class Player {
   updateNativeHdr() {
     if (!this.sys.hdrOk || !this.video) return;
     if (this.nativeSource === undefined) this.nativeSource = sourceTransfer(this.video);
-    if (['webgl2', 'metalfx'].includes(this.backend?.kind)) { this.nativeCalibrationFailed = !!this.nativeSource; return; }
+    if (this.backend?.kind === 'webgl2' || isNativeBackend(this.backend?.kind)) { this.nativeCalibrationFailed = !!this.nativeSource; return; }
     if (!['fix', 'real'].includes(this.nativeMode) || this.hdrRequest === this.nativeSource) return;
     const transfer = this.nativeSource, video = this.video, epoch = this.epoch;
     this.hdrRequest = transfer;
@@ -661,7 +675,7 @@ export class Player {
     this.watch(video);
     await this.ensureBackend();
     if (epoch !== this.epoch || this.video !== video) {
-      if (this.backend?.kind === 'metalfx' && !this.running && !this.isPreparing) this.releaseBackend();
+      if (isNativeBackend(this.backend?.kind) && !this.running && !this.isPreparing) this.releaseBackend();
       return;
     }
     const backend = this.backend;
@@ -760,7 +774,7 @@ export class Player {
     this.busyEpoch = null;
     this.releaseInterpolation();
     this.freePictureInput();
-    if (this.backend?.kind === 'metalfx') this.releaseBackend();
+    if (isNativeBackend(this.backend?.kind)) this.releaseBackend();
     this.overlay.fadeOut(() => !this.running);
     this.notices.hideAll();
     this.subtitles.sync({ active: false, video: this.video, canvas: this.overlay.canvas, canvasVisible: false });
@@ -931,7 +945,7 @@ export class Player {
 
   generate(now, requests) {
     if (!requests || !requests.length) return;
-    if (this.backend?.kind === 'metalfx') {
+    if (isNativeBackend(this.backend?.kind)) {
       for (const request of requests) this.generateNative(now, request);
       return;
     }
@@ -1024,7 +1038,7 @@ export class Player {
         this.present(this.stream.inputTexture(f.source), now, { source: f.source });
       }
       // The Pacer consumes entries in deadline order. Older mids cannot be presented after this tick.
-      if (this.backend?.kind === 'webgl2' || this.backend?.kind === 'metalfx') {
+      if (this.backend?.kind === 'webgl2' || isNativeBackend(this.backend?.kind)) {
         this.lastPresentDue = tick.present.due_ms;
         for (const slot of this.outputSlots) {
           if (slot.token !== null && slot.due < tick.present.due_ms) {
@@ -1043,7 +1057,7 @@ export class Player {
     this.generate(now, tick.generate);
     if (now - this.hudAt > HUD_INTERVAL_MS) {
       this.hudAt = now;
-      if (this.backend?.kind === 'metalfx') this.updateNativeRate(now);
+      if (isNativeBackend(this.backend?.kind)) this.updateNativeRate(now);
       this.notices.setHud(this.hudText(), this.cfg.debug || this.cfg.showFps);
       this.hooks.onStatus();
     }
@@ -1198,7 +1212,7 @@ export class Player {
 
   rateLabel(message = t) {
     const c = this.cfg;
-    if (this.backend?.kind === 'metalfx') return `${c.factor === 'auto' ? message('auto') + ' · ' : ''}${this.nativeFactor()}× MetalFX`;
+    if (isNativeBackend(this.backend?.kind)) return `${c.factor === 'auto' ? message('auto') + ' · ' : ''}${this.nativeFactor()}× ${this.backend.class}`;
     if (c.factor === 'auto') return c.fpsLimit !== null ? message('auto_limit', { rate: rateNumber(c.fpsLimit) }) : message('auto');
     if (c.factor === 'hz') return message('match_display');
     if (c.factor === 'target') return message('custom_rate', { rate: rateNumber(c.targetFps) });
@@ -1230,7 +1244,7 @@ export class Player {
     if (c.factor === 'auto' && plan?.state === 'no_two_x_gpu') return t('warning_auto_gpu');
     if (plan?.warning && !['measuring', 'factor'].includes(plan.state)
         && !['display', 'minimum', 'runtime'].includes(plan.clamp)) return planWarning(plan);
-    if (fixed && this.stats.factor > 1 && this.stats.factor < (this.backend?.kind === 'metalfx' ? this.nativeFactor() : c.factor)) {
+    if (fixed && this.stats.factor > 1 && this.stats.factor < (isNativeBackend(this.backend?.kind) ? this.nativeFactor() : c.factor)) {
       return t('warning_fixed_gpu', { actual: this.stats.factor, requested: c.factor });
     }
     return null;
@@ -1241,14 +1255,14 @@ export class Player {
     const fps = this.stats.fpsWin.length;
     const v = this.video;
     const mid = r ? r.mid_cost_ms : 0;
-    const native = this.backend?.kind === 'metalfx' ? this.stream?.report() : null;
+    const native = isNativeBackend(this.backend?.kind) ? this.stream?.report() : null;
     if (native && !this.cfg.debug) return `FG ${fps}fps · ${this.rateLabel()}`;
     if (!this.cfg.debug) return t('hud_fps_rate', { fps, rate: this.rateLabel(), mid: mid.toFixed(0) });
     if (!r) return `FG ${fps}fps`;
     const srcHz = r.source_hz ? r.source_hz.toFixed(0) : '?';
     return [
       `${v.videoWidth}x${v.videoHeight}@${srcHz} → ${fps}fps ×${this.stats.factor} (${this.rateLabel(tEnglish)})`,
-      native ? `MetalFX round trip ${native.meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair ${r.pair_cost_ms.toFixed(1)} + mid ${mid.toFixed(1)}ms@${this.cfg.res}p · present ${r.present_cost_ms.toFixed(1)}`,
+      native ? `${this.backend.class} round trip ${native.meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair ${r.pair_cost_ms.toFixed(1)} + mid ${mid.toFixed(1)}ms@${this.cfg.res}p · present ${r.present_cost_ms.toFixed(1)}`,
       `buf ${r.delay_ms.toFixed(0)} · rAF ${r.display.display_hz}Hz · late ${r.late_avg_ms.toFixed(1)}`,
       `drop ${this.stats.drops} (${r.pressure.toFixed(1)}) · penalty ${r.penalty}+${r.strain_penalty}`,
       `cut ${r.counters.cuts} hold ${r.counters.holds} · motion ${r.motion_avg.toFixed(0)} · queue ${r.queued}`,
@@ -1288,7 +1302,7 @@ export class Player {
       lines.push(
         `out: ${this.stats.fpsWin.length}fps · factor ×${this.stats.factor}`,
         `browser callbacks: ${r.display.measured ? r.display.display_hz + 'Hz' : 'measuring'} · source: ${r.source_hz ? r.source_hz.toFixed(2) : '?'}fps`,
-        this.backend?.kind === 'metalfx' ? `MetalFX round trip ${this.stream?.report().meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair: ${r.pair_cost_ms.toFixed(1)}ms · mid: ${r.mid_cost_ms.toFixed(1)}ms @ ${c.res}p · present: ${r.present_cost_ms.toFixed(1)}ms`,
+        isNativeBackend(this.backend?.kind) ? `${this.backend.class} round trip ${this.stream?.report().meanRoundTripMs?.toFixed(1) ?? '…'}ms` : `pair: ${r.pair_cost_ms.toFixed(1)}ms · mid: ${r.mid_cost_ms.toFixed(1)}ms @ ${c.res}p · present: ${r.present_cost_ms.toFixed(1)}ms`,
         `delay: ${r.delay_ms.toFixed(0)}ms · drops: ${this.stats.drops} · queue: ${r.queued}`,
         `VRAM pool: ~${pool.toFixed(0)}MB${this.spec?.video ? ' · video mode (lookahead)' : ''}`);
     }

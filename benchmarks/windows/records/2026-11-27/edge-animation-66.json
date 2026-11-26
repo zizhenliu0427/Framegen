@@ -1,0 +1,658 @@
+{
+  "gpu": "nvidia blackwell",
+  "precision": "portable-f16",
+  "spec": {
+    "width": 1920,
+    "height": 1080,
+    "res": 1080,
+    "repair": 2,
+    "render": "bicubic",
+    "guard": true,
+    "video": false,
+    "anime": true,
+    "filterDuplicates": true
+  },
+  "internal": [
+    1920,
+    1080
+  ],
+  "clients": [
+    {
+      "method": "winVFG",
+      "factor": 4,
+      "staticDetail": true
+    },
+    {
+      "method": "winDLSS",
+      "factor": 4,
+      "staticDetail": true
+    },
+    {
+      "method": "winFSR",
+      "factor": 2,
+      "staticDetail": true
+    }
+  ],
+  "rows": [
+    {
+      "scene": "Bunny-66",
+      "center": 3971,
+      "t": 0.5,
+      "psnr": 51.015509826703536,
+      "motionPsnr": 31.663508791566212,
+      "winVFG": {
+        "held": false,
+        "psnr": 48.44298444138595,
+        "motionPsnr": 30.12803856231376
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 48.839791607268026,
+        "motionPsnr": 30.958825700560276
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 49.18074211698378,
+        "motionPsnr": 31.462254547153407
+      }
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3973,
+      "t": 0.5,
+      "psnr": 48.56553219755754,
+      "motionPsnr": 32.5598843426348,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.940427619200435,
+        "motionPsnr": 32.39873743346953,
+        "temporalMae": 4.876779487179487
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.812786531102724,
+        "motionPsnr": 32.0031345255622,
+        "temporalMae": 4.893784615384615
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.3751621049417,
+        "motionPsnr": 32.801982497014656,
+        "temporalMae": 4.4063384615384615
+      },
+      "temporalMae": 4.281128205128205
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3975,
+      "t": 0.5,
+      "psnr": 48.31875087530746,
+      "motionPsnr": 34.640543329986045,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.72210247977084,
+        "motionPsnr": 34.4518346051457,
+        "temporalMae": 4.247857274232113
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.380764774065554,
+        "motionPsnr": 33.618004884274,
+        "temporalMae": 4.52418613205812
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.960295392922234,
+        "motionPsnr": 34.53669122919342,
+        "temporalMae": 4.138912390411379
+      },
+      "temporalMae": 3.887070075409233
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3977,
+      "t": 0.5,
+      "psnr": 48.513079009946416,
+      "motionPsnr": 34.633139935348105,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.68951034114972,
+        "motionPsnr": 33.88023104658596,
+        "temporalMae": 4.223764208300291
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.45297758551023,
+        "motionPsnr": 33.64374523790954,
+        "temporalMae": 4.454533439069522
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.12380322335704,
+        "motionPsnr": 34.41687534027968,
+        "temporalMae": 4.021087160262418
+      },
+      "temporalMae": 3.6440054790570255
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3979,
+      "t": 0.5,
+      "psnr": 47.440949485856656,
+      "motionPsnr": 31.85143364914065,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.05926312970212,
+        "motionPsnr": 31.873758273317804,
+        "temporalMae": 4.898869495293505
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 45.800170961045986,
+        "motionPsnr": 31.35682453697582,
+        "temporalMae": 5.204578780568563
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.400344445200076,
+        "motionPsnr": 32.12588212070964,
+        "temporalMae": 4.623890386768207
+      },
+      "temporalMae": 4.409662109960109
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3981,
+      "t": 0.5,
+      "psnr": 48.04333332263034,
+      "motionPsnr": 33.309872474359835,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.667768301079924,
+        "motionPsnr": 33.224165869916135,
+        "temporalMae": 4.199354170474623
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.45687235452794,
+        "motionPsnr": 32.95923900618075,
+        "temporalMae": 4.3151363756371985
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.96489344635638,
+        "motionPsnr": 33.510703178648804,
+        "temporalMae": 3.7397388249152095
+      },
+      "temporalMae": 3.6868539166108167
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3983,
+      "t": 0.5,
+      "psnr": 47.725772457944856,
+      "motionPsnr": 33.67688952693516,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.054332428950815,
+        "motionPsnr": 32.888916543065,
+        "temporalMae": 4.473127356632337
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.15794793945029,
+        "motionPsnr": 33.10032818004849,
+        "temporalMae": 4.5493837582306265
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.831328056576254,
+        "motionPsnr": 34.00547866973069,
+        "temporalMae": 3.9812032190894255
+      },
+      "temporalMae": 3.8071782317519274
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3985,
+      "t": 0.5,
+      "psnr": 48.06109205559649,
+      "motionPsnr": 35.25899010412162,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.1660426448126,
+        "motionPsnr": 33.796786201202934,
+        "temporalMae": 4.324898146554197
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.086423206605296,
+        "motionPsnr": 33.94199240088728,
+        "temporalMae": 4.439054340965169
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.836853278876916,
+        "motionPsnr": 35.132489628701336,
+        "temporalMae": 3.850175015780111
+      },
+      "temporalMae": 3.524484994548689
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3987,
+      "t": 0.5,
+      "psnr": 49.33910026394928,
+      "motionPsnr": 35.49031730267358,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.7957179153628,
+        "motionPsnr": 33.752521192379625,
+        "temporalMae": 4.285162884051259
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.71705397458769,
+        "motionPsnr": 33.93719075241133,
+        "temporalMae": 4.393167431611156
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.635758865532765,
+        "motionPsnr": 35.48281686471232,
+        "temporalMae": 3.707426277597653
+      },
+      "temporalMae": 3.217258270523671
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3989,
+      "t": 0.5,
+      "psnr": 47.940824016858734,
+      "motionPsnr": 32.885136798057324,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.17009232863778,
+        "motionPsnr": 31.556026675423645,
+        "temporalMae": 5.291054588320638
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.154723578503535,
+        "motionPsnr": 31.92076193411925,
+        "temporalMae": 5.197973340587596
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.80291103270345,
+        "motionPsnr": 32.740501332049014,
+        "temporalMae": 4.505531374682626
+      },
+      "temporalMae": 4.208469350743562
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3991,
+      "t": 0.5,
+      "psnr": 48.9600640539366,
+      "motionPsnr": 29.367441152214703,
+      "winVFG": {
+        "held": false,
+        "psnr": 47.25696513146445,
+        "motionPsnr": 29.39256338643238,
+        "temporalMae": 6.748476791846683
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.98740113491726,
+        "motionPsnr": 29.15917571924892,
+        "temporalMae": 6.872936745319596
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.71935139093874,
+        "motionPsnr": 30.327798837784922,
+        "temporalMae": 6.076658912152432
+      },
+      "temporalMae": 6.062811565304088
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3993,
+      "t": 0.5,
+      "psnr": 47.61567069139703,
+      "motionPsnr": 30.034458606289874,
+      "winVFG": {
+        "held": false,
+        "psnr": 46.67761966051606,
+        "motionPsnr": 30.642552949961306,
+        "temporalMae": 4.70779252345535
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.285194503111995,
+        "motionPsnr": 29.84742870522238,
+        "temporalMae": 5.344149530893005
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 46.907968348392856,
+        "motionPsnr": 30.601297065968524,
+        "temporalMae": 4.603300763210345
+      },
+      "temporalMae": 4.654732390258131
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3995,
+      "t": 0.5,
+      "psnr": 49.12805360392178,
+      "motionPsnr": 34.67128520817285,
+      "winVFG": {
+        "held": false,
+        "psnr": 47.49193952682869,
+        "motionPsnr": 34.28933674934358,
+        "temporalMae": 4.766325639074434
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 47.28817637635254,
+        "motionPsnr": 33.91722884270348,
+        "temporalMae": 5.175417829260731
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.77834685640705,
+        "motionPsnr": 34.288452376082816,
+        "temporalMae": 4.757391279839914
+      },
+      "temporalMae": 4.38426199937995
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3997,
+      "t": 0.5,
+      "psnr": 49.347270179641065,
+      "motionPsnr": 34.02868044611135,
+      "winVFG": {
+        "held": false,
+        "psnr": 47.395394373087456,
+        "motionPsnr": 32.90289708783596,
+        "temporalMae": 4.559449328698971
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 47.41127658574225,
+        "motionPsnr": 33.06485436672658,
+        "temporalMae": 4.667293668643086
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.939008756242075,
+        "motionPsnr": 33.65219940421698,
+        "temporalMae": 4.302746541266272
+      },
+      "temporalMae": 3.7401485722074557
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 3999,
+      "t": 0.5,
+      "psnr": 50.51030233555085,
+      "motionPsnr": 35.07377054330729,
+      "winVFG": {
+        "held": false,
+        "psnr": 48.165721090151436,
+        "motionPsnr": 33.80634508206248,
+        "temporalMae": 5.022339940082931
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 48.05462449505544,
+        "motionPsnr": 33.607702215551065,
+        "temporalMae": 5.047378132254033
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 48.690461532080185,
+        "motionPsnr": 34.88091727663306,
+        "temporalMae": 4.514632065551654
+      },
+      "temporalMae": 3.989782354224947
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4001,
+      "t": 0.5,
+      "psnr": 51.68502768643628,
+      "motionPsnr": 36.58516538772575,
+      "winVFG": {
+        "held": false,
+        "psnr": 49.14330727687478,
+        "motionPsnr": 34.20750655948137,
+        "temporalMae": 4.792751403777437
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 49.12257270374369,
+        "motionPsnr": 34.24316524411337,
+        "temporalMae": 5.000714650331802
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 49.568419161885046,
+        "motionPsnr": 35.29065378356872,
+        "temporalMae": 4.140207588905905
+      },
+      "temporalMae": 3.627326867449379
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4003,
+      "t": 0.5,
+      "psnr": 52.76313989433754,
+      "motionPsnr": 36.38794801214312,
+      "winVFG": {
+        "held": false,
+        "psnr": 49.79070287949863,
+        "motionPsnr": 33.399274032673006,
+        "temporalMae": 5.1338659938323525
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 49.79933843547385,
+        "motionPsnr": 33.600492080541024,
+        "temporalMae": 5.259228109522475
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 50.17239552434436,
+        "motionPsnr": 34.426969292327804,
+        "temporalMae": 4.616344266890945
+      },
+      "temporalMae": 3.377020839173909
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4005,
+      "t": 0.5,
+      "psnr": 53.9203720616084,
+      "motionPsnr": 36.16002641461821,
+      "winVFG": {
+        "held": false,
+        "psnr": 50.74177442539476,
+        "motionPsnr": 33.31031005614691,
+        "temporalMae": 6.066757581661147
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 50.92001692697976,
+        "motionPsnr": 34.0395489460996,
+        "temporalMae": 5.89440872783947
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 51.16119475667276,
+        "motionPsnr": 34.51123284566406,
+        "temporalMae": 5.217351776089356
+      },
+      "temporalMae": 3.7319955841288395
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4007,
+      "t": 0.5,
+      "psnr": 54.67190728284407,
+      "motionPsnr": 35.13560294815476,
+      "winVFG": {
+        "held": false,
+        "psnr": 51.611379772570245,
+        "motionPsnr": 32.8103818060326,
+        "temporalMae": 6.181392444583203
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 51.65372377465859,
+        "motionPsnr": 33.255745317582054,
+        "temporalMae": 5.6955978769903215
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 51.74783092753878,
+        "motionPsnr": 32.990710167545394,
+        "temporalMae": 5.475075450098865
+      },
+      "temporalMae": 4.0844000416276405
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4009,
+      "t": 0.5,
+      "psnr": 53.991102599356864,
+      "motionPsnr": 34.55637106503808,
+      "winVFG": {
+        "held": false,
+        "psnr": 50.98292662636809,
+        "motionPsnr": 32.55181347491324,
+        "temporalMae": 6.184679255390384
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 51.00802993964707,
+        "motionPsnr": 33.03242844334285,
+        "temporalMae": 5.925003348064818
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 51.13841239903975,
+        "motionPsnr": 32.709576104955076,
+        "temporalMae": 6.1613767242533815
+      },
+      "temporalMae": 4.729878130440605
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4011,
+      "t": 0.5,
+      "psnr": 53.15653677719883,
+      "motionPsnr": 33.54862577354177,
+      "winVFG": {
+        "held": false,
+        "psnr": 50.698779589416596,
+        "motionPsnr": 32.183452529705264,
+        "temporalMae": 5.734221952943552
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 50.69871275376318,
+        "motionPsnr": 32.03773851170683,
+        "temporalMae": 5.75239826315258
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 50.9192831774304,
+        "motionPsnr": 32.545954833894214,
+        "temporalMae": 5.597899626375845
+      },
+      "temporalMae": 4.703928102595174
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4013,
+      "t": 0.5,
+      "psnr": 50.68171696402719,
+      "motionPsnr": 34.19142795949913,
+      "winVFG": {
+        "held": false,
+        "psnr": 48.92362484864434,
+        "motionPsnr": 34.18327001756218,
+        "temporalMae": 4.139090064995357
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 48.509426508440754,
+        "motionPsnr": 32.96953825138944,
+        "temporalMae": 4.387632311977716
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 48.79232797174857,
+        "motionPsnr": 33.416491713589714,
+        "temporalMae": 4.034614670380687
+      },
+      "temporalMae": 3.600594243268338
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4015,
+      "t": 0.5,
+      "psnr": 50.005709276010094,
+      "motionPsnr": 33.940780824008975,
+      "winVFG": {
+        "held": false,
+        "psnr": 48.27798128954705,
+        "motionPsnr": 34.280373528366255,
+        "temporalMae": 4.031436407925273
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 47.88746646125635,
+        "motionPsnr": 32.99982410580456,
+        "temporalMae": 4.375318871434874
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 48.38599348562303,
+        "motionPsnr": 33.93042936647455,
+        "temporalMae": 4.011815025797419
+      },
+      "temporalMae": 3.6172583769683717
+    },
+    {
+      "scene": "Bunny-66",
+      "center": 4017,
+      "t": 0.5,
+      "psnr": 47.92338363045593,
+      "motionPsnr": 34.017978710531175,
+      "winVFG": {
+        "held": false,
+        "psnr": 47.054918736917585,
+        "motionPsnr": 34.97407906875298,
+        "temporalMae": 3.985225534455098
+      },
+      "winDLSS": {
+        "held": false,
+        "psnr": 46.626855217676884,
+        "motionPsnr": 33.43000909264517,
+        "temporalMae": 4.379559502045791
+      },
+      "winFSR": {
+        "held": false,
+        "psnr": 47.192009081164386,
+        "motionPsnr": 34.75457670420619,
+        "temporalMae": 4.014078026091607
+      },
+      "temporalMae": 3.8153440535263465
+    }
+  ]
+}

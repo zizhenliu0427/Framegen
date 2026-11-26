@@ -1,0 +1,864 @@
+{
+  "transport": "jpeg",
+  "gpu": "nvidia blackwell",
+  "precision": "portable-f16",
+  "ultra": {
+    "width": 1920,
+    "height": 1080,
+    "res": 1080,
+    "repair": 2,
+    "render": "bicubic",
+    "guard": true,
+    "video": false,
+    "anime": true,
+    "filterDuplicates": true
+  },
+  "methods": {
+    "winVFG": [
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.95630645751953,
+        "motionPsnr": 27.48552131652832,
+        "ultraPsnr": 32.708543213167005,
+        "ultraMotionPsnr": 25.143667586161822
+      },
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.07316970825195,
+        "motionPsnr": 25.76910972595215,
+        "ultraPsnr": 30.85535806677634,
+        "ultraMotionPsnr": 23.330883998338262
+      },
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 33.15243911743164,
+        "motionPsnr": 26.534751892089844,
+        "ultraPsnr": 32.594932951666166,
+        "ultraMotionPsnr": 25.896186241215457
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.99555969238281,
+        "motionPsnr": 26.452138900756836,
+        "ultraPsnr": 34.933062320832505,
+        "ultraMotionPsnr": 27.257615198503025
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.67979049682617,
+        "motionPsnr": 25.23135757446289,
+        "ultraPsnr": 32.60841135285611,
+        "ultraMotionPsnr": 24.63939738227713
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 34.25383377075195,
+        "motionPsnr": 26.608125686645508,
+        "ultraPsnr": 34.369872769307236,
+        "ultraMotionPsnr": 28.46680496535789
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.230804443359375,
+        "motionPsnr": 24.412853240966797,
+        "ultraPsnr": 32.25433607170111,
+        "ultraMotionPsnr": 22.844377641146558
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.17047119140625,
+        "motionPsnr": 23.197120666503906,
+        "ultraPsnr": 30.13119888790259,
+        "ultraMotionPsnr": 20.38848954107599
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 33.978607177734375,
+        "motionPsnr": 25.462129592895508,
+        "ultraPsnr": 33.6113090861932,
+        "ultraMotionPsnr": 25.54561751946034
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.052486419677734,
+        "motionPsnr": 26.475685119628906,
+        "ultraPsnr": 33.04236848781874,
+        "ultraMotionPsnr": 26.10768005563331
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.849519729614258,
+        "motionPsnr": 25.162643432617188,
+        "ultraPsnr": 31.13434240176911,
+        "ultraMotionPsnr": 23.96806324430544
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 33.3504638671875,
+        "motionPsnr": 27.000864028930664,
+        "ultraPsnr": 32.844648027485405,
+        "ultraMotionPsnr": 26.903300367868844
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 41.27860641479492,
+        "motionPsnr": 36.27397155761719,
+        "ultraPsnr": 43.47057969644907,
+        "ultraMotionPsnr": 37.14786903243936
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.204349517822266,
+        "motionPsnr": 35.01664352416992,
+        "ultraPsnr": 41.11650816938672,
+        "ultraMotionPsnr": 34.639396314868975
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 41.210906982421875,
+        "motionPsnr": 36.34695053100586,
+        "ultraPsnr": 43.073188780042756,
+        "ultraMotionPsnr": 36.699255465710735
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 41.14258575439453,
+        "motionPsnr": 34.954322814941406,
+        "ultraPsnr": 43.24980105588423,
+        "ultraMotionPsnr": 35.575522068479316
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 39.803924560546875,
+        "motionPsnr": 33.23933792114258,
+        "ultraPsnr": 40.531367138121546,
+        "ultraMotionPsnr": 32.53256758492223
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 41.135498046875,
+        "motionPsnr": 35.09853744506836,
+        "ultraPsnr": 43.38158361550416,
+        "ultraMotionPsnr": 36.127343171227096
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 41.54018020629883,
+        "motionPsnr": 36.14588165283203,
+        "ultraPsnr": 43.212592234442795,
+        "ultraMotionPsnr": 36.462420501417185
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.08729934692383,
+        "motionPsnr": 34.117027282714844,
+        "ultraPsnr": 40.51051304980344,
+        "ultraMotionPsnr": 33.56821257729362
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 41.288455963134766,
+        "motionPsnr": 35.62130355834961,
+        "ultraPsnr": 42.48127243945507,
+        "ultraMotionPsnr": 35.463819568541275
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 41.226688385009766,
+        "motionPsnr": 34.453033447265625,
+        "ultraPsnr": 42.821999711200654,
+        "ultraMotionPsnr": 34.455851735104474
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 39.86385726928711,
+        "motionPsnr": 32.773765563964844,
+        "ultraPsnr": 40.19278651307975,
+        "ultraMotionPsnr": 31.70170150586397
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 41.208248138427734,
+        "motionPsnr": 34.53615951538086,
+        "ultraPsnr": 43.08614021511269,
+        "ultraMotionPsnr": 35.3223610170849
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.26857376098633,
+        "motionPsnr": 30.569398880004883,
+        "ultraPsnr": 24.358793892205547,
+        "ultraMotionPsnr": 21.484895084895328
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.716854095458984,
+        "motionPsnr": 30.6398868560791,
+        "ultraPsnr": 23.37769782447679,
+        "ultraMotionPsnr": 20.836840028304586
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 34.45396041870117,
+        "motionPsnr": 31.452510833740234,
+        "ultraPsnr": 24.257189285774984,
+        "ultraMotionPsnr": 21.365356871056555
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 30.709421157836914,
+        "motionPsnr": 29.407808303833008,
+        "ultraPsnr": 21.191820014481006,
+        "ultraMotionPsnr": 20.024910499052012
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.418529510498047,
+        "motionPsnr": 28.364612579345703,
+        "ultraPsnr": 20.17640090529097,
+        "ultraMotionPsnr": 18.73459820096815
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 30.54630470275879,
+        "motionPsnr": 29.579769134521484,
+        "ultraPsnr": 21.101899037446255,
+        "ultraMotionPsnr": 19.852067326825974
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 24.984779357910156,
+        "motionPsnr": 23.338472366333008,
+        "ultraPsnr": 18.89948065027057,
+        "ultraMotionPsnr": 16.763052208440794
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 23.985403060913086,
+        "motionPsnr": 22.35466766357422,
+        "ultraPsnr": 17.600707463190304,
+        "ultraMotionPsnr": 15.257173778251206
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 24.68423080444336,
+        "motionPsnr": 22.920726776123047,
+        "ultraPsnr": 18.739061965272924,
+        "ultraMotionPsnr": 16.52566794619507
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 24.570087432861328,
+        "motionPsnr": 20.887954711914062,
+        "ultraPsnr": 23.67417796358627,
+        "ultraMotionPsnr": 18.460459526708476
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 23.755767822265625,
+        "motionPsnr": 19.621524810791016,
+        "ultraPsnr": 23.88557162550442,
+        "ultraMotionPsnr": 18.288897552603185
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 24.522899627685547,
+        "motionPsnr": 20.587663650512695,
+        "ultraPsnr": 25.543418472098974,
+        "ultraMotionPsnr": 20.3814974036376
+      }
+    ],
+    "winDLSS": [
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 32.858463287353516,
+        "motionPsnr": 25.858810424804688,
+        "ultraPsnr": 32.708543213167005,
+        "ultraMotionPsnr": 25.143667586161822
+      },
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.689411163330078,
+        "motionPsnr": 25.459280014038086,
+        "ultraPsnr": 30.85535806677634,
+        "ultraMotionPsnr": 23.330883998338262
+      },
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 32.96339416503906,
+        "motionPsnr": 26.637176513671875,
+        "ultraPsnr": 32.594932951666166,
+        "ultraMotionPsnr": 25.896186241215457
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 34.43354415893555,
+        "motionPsnr": 27.010555267333984,
+        "ultraPsnr": 34.933062320832505,
+        "ultraMotionPsnr": 27.257615198503025
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.006710052490234,
+        "motionPsnr": 25.597047805786133,
+        "ultraPsnr": 32.60841135285611,
+        "ultraMotionPsnr": 24.63939738227713
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 34.32484436035156,
+        "motionPsnr": 27.144359588623047,
+        "ultraPsnr": 34.369872769307236,
+        "ultraMotionPsnr": 28.46680496535789
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.720767974853516,
+        "motionPsnr": 25.133041381835938,
+        "ultraPsnr": 32.25433607170111,
+        "ultraMotionPsnr": 22.844377641146558
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.3876838684082,
+        "motionPsnr": 23.550064086914062,
+        "ultraPsnr": 30.13119888790259,
+        "ultraMotionPsnr": 20.38848954107599
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 33.88493347167969,
+        "motionPsnr": 25.52878189086914,
+        "ultraPsnr": 33.6113090861932,
+        "ultraMotionPsnr": 25.54561751946034
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 33.076263427734375,
+        "motionPsnr": 26.477333068847656,
+        "ultraPsnr": 33.04236848781874,
+        "ultraMotionPsnr": 26.10768005563331
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.25035095214844,
+        "motionPsnr": 25.613048553466797,
+        "ultraPsnr": 31.13434240176911,
+        "ultraMotionPsnr": 23.96806324430544
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 33.664127349853516,
+        "motionPsnr": 27.469587326049805,
+        "ultraPsnr": 32.844648027485405,
+        "ultraMotionPsnr": 26.903300367868844
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 40.70288848876953,
+        "motionPsnr": 35.36747741699219,
+        "ultraPsnr": 43.47057969644907,
+        "ultraMotionPsnr": 37.14786903243936
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.008094787597656,
+        "motionPsnr": 34.667789459228516,
+        "ultraPsnr": 41.11650816938672,
+        "ultraMotionPsnr": 34.639396314868975
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 40.35188293457031,
+        "motionPsnr": 34.86920166015625,
+        "ultraPsnr": 43.073188780042756,
+        "ultraMotionPsnr": 36.699255465710735
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 40.865787506103516,
+        "motionPsnr": 34.716461181640625,
+        "ultraPsnr": 43.24980105588423,
+        "ultraMotionPsnr": 35.575522068479316
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 39.835182189941406,
+        "motionPsnr": 33.361541748046875,
+        "ultraPsnr": 40.531367138121546,
+        "ultraMotionPsnr": 32.53256758492223
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 40.655189514160156,
+        "motionPsnr": 34.48963928222656,
+        "ultraPsnr": 43.38158361550416,
+        "ultraMotionPsnr": 36.127343171227096
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 40.811805725097656,
+        "motionPsnr": 35.25699996948242,
+        "ultraPsnr": 43.212592234442795,
+        "ultraMotionPsnr": 36.462420501417185
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 39.642730712890625,
+        "motionPsnr": 33.67161178588867,
+        "ultraPsnr": 40.51051304980344,
+        "ultraMotionPsnr": 33.56821257729362
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 39.991233825683594,
+        "motionPsnr": 34.0595703125,
+        "ultraPsnr": 42.48127243945507,
+        "ultraMotionPsnr": 35.463819568541275
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 40.87203598022461,
+        "motionPsnr": 33.99955368041992,
+        "ultraPsnr": 42.821999711200654,
+        "ultraMotionPsnr": 34.455851735104474
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 39.93174743652344,
+        "motionPsnr": 33.067054748535156,
+        "ultraPsnr": 40.19278651307975,
+        "ultraMotionPsnr": 31.70170150586397
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 40.823829650878906,
+        "motionPsnr": 34.25743865966797,
+        "ultraPsnr": 43.08614021511269,
+        "ultraMotionPsnr": 35.3223610170849
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.25,
+        "held": false,
+        "psnr": 27.242639541625977,
+        "motionPsnr": 24.244291305541992,
+        "ultraPsnr": 24.358793892205547,
+        "ultraMotionPsnr": 21.484895084895328
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.05127716064453,
+        "motionPsnr": 26.906341552734375,
+        "ultraPsnr": 23.37769782447679,
+        "ultraMotionPsnr": 20.836840028304586
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.75,
+        "held": false,
+        "psnr": 28.389644622802734,
+        "motionPsnr": 25.472917556762695,
+        "ultraPsnr": 24.257189285774984,
+        "ultraMotionPsnr": 21.365356871056555
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.25,
+        "held": false,
+        "psnr": 24.648921966552734,
+        "motionPsnr": 23.273555755615234,
+        "ultraPsnr": 21.191820014481006,
+        "ultraMotionPsnr": 20.024910499052012
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 24.646528244018555,
+        "motionPsnr": 23.259706497192383,
+        "ultraPsnr": 20.17640090529097,
+        "ultraMotionPsnr": 18.73459820096815
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.75,
+        "held": false,
+        "psnr": 24.769237518310547,
+        "motionPsnr": 23.37325096130371,
+        "ultraPsnr": 21.101899037446255,
+        "ultraMotionPsnr": 19.852067326825974
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.25,
+        "held": false,
+        "psnr": 20.618846893310547,
+        "motionPsnr": 18.800878524780273,
+        "ultraPsnr": 18.89948065027057,
+        "ultraMotionPsnr": 16.763052208440794
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 19.836612701416016,
+        "motionPsnr": 17.875049591064453,
+        "ultraPsnr": 17.600707463190304,
+        "ultraMotionPsnr": 15.257173778251206
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.75,
+        "held": false,
+        "psnr": 20.904502868652344,
+        "motionPsnr": 19.09263801574707,
+        "ultraPsnr": 18.739061965272924,
+        "ultraMotionPsnr": 16.52566794619507
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.25,
+        "held": false,
+        "psnr": 25.958194732666016,
+        "motionPsnr": 22.22854232788086,
+        "ultraPsnr": 23.67417796358627,
+        "ultraMotionPsnr": 18.460459526708476
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.780658721923828,
+        "motionPsnr": 22.426956176757812,
+        "ultraPsnr": 23.88557162550442,
+        "ultraMotionPsnr": 18.288897552603185
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.75,
+        "held": false,
+        "psnr": 27.76212501525879,
+        "motionPsnr": 23.6256046295166,
+        "ultraPsnr": 25.543418472098974,
+        "ultraMotionPsnr": 20.3814974036376
+      }
+    ],
+    "winFSR": [
+      {
+        "scene": "Beauty",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.19916534423828,
+        "motionPsnr": 27.02387809753418,
+        "ultraPsnr": 30.85535806677634,
+        "ultraMotionPsnr": 23.330883998338262
+      },
+      {
+        "scene": "Beauty",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.91537857055664,
+        "motionPsnr": 26.909503936767578,
+        "ultraPsnr": 32.60841135285611,
+        "ultraMotionPsnr": 24.63939738227713
+      },
+      {
+        "scene": "Beauty",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.164642333984375,
+        "motionPsnr": 23.289424896240234,
+        "ultraPsnr": 30.13119888790259,
+        "ultraMotionPsnr": 20.38848954107599
+      },
+      {
+        "scene": "Beauty",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.11488342285156,
+        "motionPsnr": 25.478649139404297,
+        "ultraPsnr": 31.13434240176911,
+        "ultraMotionPsnr": 23.96806324430544
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.423797607421875,
+        "motionPsnr": 35.048484802246094,
+        "ultraPsnr": 41.11650816938672,
+        "ultraMotionPsnr": 34.639396314868975
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.27356719970703,
+        "motionPsnr": 33.852935791015625,
+        "ultraPsnr": 40.531367138121546,
+        "ultraMotionPsnr": 32.53256758492223
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.359588623046875,
+        "motionPsnr": 34.32033157348633,
+        "ultraPsnr": 40.51051304980344,
+        "ultraMotionPsnr": 33.56821257729362
+      },
+      {
+        "scene": "Bosphorus",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 40.2091178894043,
+        "motionPsnr": 33.32274627685547,
+        "ultraPsnr": 40.19278651307975,
+        "ultraMotionPsnr": 31.70170150586397
+      },
+      {
+        "scene": "Jockey",
+        "center": 14,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.327430725097656,
+        "motionPsnr": 29.746809005737305,
+        "ultraPsnr": 23.37769782447679,
+        "ultraMotionPsnr": 20.836840028304586
+      },
+      {
+        "scene": "Jockey",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.69951820373535,
+        "motionPsnr": 26.265724182128906,
+        "ultraPsnr": 20.17640090529097,
+        "ultraMotionPsnr": 18.73459820096815
+      },
+      {
+        "scene": "Jockey",
+        "center": 302,
+        "t": 0.5,
+        "held": false,
+        "psnr": 18.35731315612793,
+        "motionPsnr": 16.15442657470703,
+        "ultraPsnr": 17.600707463190304,
+        "ultraMotionPsnr": 15.257173778251206
+      },
+      {
+        "scene": "Jockey",
+        "center": 446,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.687721252441406,
+        "motionPsnr": 20.946388244628906,
+        "ultraPsnr": 23.88557162550442,
+        "ultraMotionPsnr": 18.288897552603185
+      }
+    ]
+  }
+}

@@ -1,0 +1,2904 @@
+{
+  "transport": "filter",
+  "gpu": "nvidia blackwell",
+  "precision": "portable-f16",
+  "ultra": {
+    "width": 1920,
+    "height": 1080,
+    "res": 1080,
+    "repair": 2,
+    "render": "bicubic",
+    "guard": true,
+    "video": false,
+    "anime": true,
+    "filterDuplicates": true
+  },
+  "methods": {
+    "winVFG": [
+      {
+        "scene": "ReadySetGo",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.427719116210938,
+        "motionPsnr": 26.02644920349121,
+        "ultraPsnr": 25.470641979062336,
+        "ultraMotionPsnr": 22.565987884195135
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.184484481811523,
+        "motionPsnr": 26.553466796875,
+        "ultraPsnr": 25.371027411590998,
+        "ultraMotionPsnr": 22.54878519137863
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.87504768371582,
+        "motionPsnr": 27.217578887939453,
+        "ultraPsnr": 26.19770674581614,
+        "ultraMotionPsnr": 23.22593118562835
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.040748596191406,
+        "motionPsnr": 26.286949157714844,
+        "ultraPsnr": 25.23784600498621,
+        "ultraMotionPsnr": 22.204885778426085
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.561870574951172,
+        "motionPsnr": 26.882612228393555,
+        "ultraPsnr": 25.137117514283737,
+        "ultraMotionPsnr": 22.18209388913361
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.723247528076172,
+        "motionPsnr": 26.828615188598633,
+        "ultraPsnr": 26.161703732408526,
+        "ultraMotionPsnr": 23.16137937923356
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.859521865844727,
+        "motionPsnr": 26.291873931884766,
+        "ultraPsnr": 25.340671772838178,
+        "ultraMotionPsnr": 22.405819532919043
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.087844848632812,
+        "motionPsnr": 26.263864517211914,
+        "ultraPsnr": 25.617444874912323,
+        "ultraMotionPsnr": 22.651124193295608
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.431949615478516,
+        "motionPsnr": 25.638965606689453,
+        "ultraPsnr": 24.864324587588715,
+        "ultraMotionPsnr": 21.680432051098887
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.259815216064453,
+        "motionPsnr": 25.262481689453125,
+        "ultraPsnr": 25.362034222694795,
+        "ultraMotionPsnr": 22.23799835041148
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.192039489746094,
+        "motionPsnr": 25.396520614624023,
+        "ultraPsnr": 24.979282757312788,
+        "ultraMotionPsnr": 21.964435709679773
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.65182876586914,
+        "motionPsnr": 24.58814811706543,
+        "ultraPsnr": 24.816015399920136,
+        "ultraMotionPsnr": 21.6138644144577
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.53213882446289,
+        "motionPsnr": 24.7495059967041,
+        "ultraPsnr": 24.801231847960242,
+        "ultraMotionPsnr": 21.740987415115
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.176429748535156,
+        "motionPsnr": 24.558483123779297,
+        "ultraPsnr": 24.07502875360405,
+        "ultraMotionPsnr": 20.898148760706103
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.36548614501953,
+        "motionPsnr": 24.569480895996094,
+        "ultraPsnr": 22.76850301232997,
+        "ultraMotionPsnr": 19.399742744779445
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.869709014892578,
+        "motionPsnr": 24.766633987426758,
+        "ultraPsnr": 23.524670883799654,
+        "ultraMotionPsnr": 20.28428632794776
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.392377853393555,
+        "motionPsnr": 24.336061477661133,
+        "ultraPsnr": 22.924656657197048,
+        "ultraMotionPsnr": 19.804151921840347
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.27825927734375,
+        "motionPsnr": 24.14951515197754,
+        "ultraPsnr": 22.659801918986332,
+        "ultraMotionPsnr": 19.436508445835617
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.9595890045166,
+        "motionPsnr": 24.015884399414062,
+        "ultraPsnr": 22.784850538483635,
+        "ultraMotionPsnr": 19.76536766025092
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.131004333496094,
+        "motionPsnr": 23.823640823364258,
+        "ultraPsnr": 22.687365205563864,
+        "ultraMotionPsnr": 19.335356161831825
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.178279876708984,
+        "motionPsnr": 22.875375747680664,
+        "ultraPsnr": 23.230763005047468,
+        "ultraMotionPsnr": 19.68668951806019
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.144079208374023,
+        "motionPsnr": 23.416765213012695,
+        "ultraPsnr": 23.448863758094404,
+        "ultraMotionPsnr": 19.800798554377714
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.270076751708984,
+        "motionPsnr": 23.859663009643555,
+        "ultraPsnr": 23.035339022571314,
+        "ultraMotionPsnr": 19.496057028707167
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.219688415527344,
+        "motionPsnr": 23.735387802124023,
+        "ultraPsnr": 21.820982207119588,
+        "ultraMotionPsnr": 18.05601856608523
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.08587646484375,
+        "motionPsnr": 25.388092041015625,
+        "ultraPsnr": 32.6284216130143,
+        "ultraMotionPsnr": 24.020235856267146
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.85873031616211,
+        "motionPsnr": 25.069679260253906,
+        "ultraPsnr": 32.160108209746596,
+        "ultraMotionPsnr": 23.343255423435984
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.075679779052734,
+        "motionPsnr": 25.260467529296875,
+        "ultraPsnr": 32.1849634580374,
+        "ultraMotionPsnr": 23.005485715873956
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.91347885131836,
+        "motionPsnr": 26.190746307373047,
+        "ultraPsnr": 32.66463467618803,
+        "ultraMotionPsnr": 23.657300523112784
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.62518310546875,
+        "motionPsnr": 26.743457794189453,
+        "ultraPsnr": 32.528364744080086,
+        "ultraMotionPsnr": 21.776973556636197
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.212615966796875,
+        "motionPsnr": 27.357759475708008,
+        "ultraPsnr": 34.741889018024494,
+        "ultraMotionPsnr": 25.77819695716947
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.56796646118164,
+        "motionPsnr": 27.256752014160156,
+        "ultraPsnr": 35.02860514274028,
+        "ultraMotionPsnr": 25.557538200593708
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.847225189208984,
+        "motionPsnr": 26.96488380432129,
+        "ultraPsnr": 34.94577562246015,
+        "ultraMotionPsnr": 24.776122930434845
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.444419860839844,
+        "motionPsnr": 27.929027557373047,
+        "ultraPsnr": 35.461634577735126,
+        "ultraMotionPsnr": 25.07878410598916
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.091712951660156,
+        "motionPsnr": 26.465436935424805,
+        "ultraPsnr": 35.78853916943747,
+        "ultraMotionPsnr": 25.569007723692817
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.47283172607422,
+        "motionPsnr": 26.60276222229004,
+        "ultraPsnr": 35.15527081116292,
+        "ultraMotionPsnr": 23.89288386594285
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 37.109920501708984,
+        "motionPsnr": 27.05426788330078,
+        "ultraPsnr": 35.072270130716014,
+        "ultraMotionPsnr": 23.551598339452706
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.89967346191406,
+        "motionPsnr": 26.365966796875,
+        "ultraPsnr": 34.90144844153788,
+        "ultraMotionPsnr": 23.320311132919137
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.45270919799805,
+        "motionPsnr": 24.773468017578125,
+        "ultraPsnr": 33.0629148126091,
+        "ultraMotionPsnr": 21.523497652605315
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.86106491088867,
+        "motionPsnr": 24.63253402709961,
+        "ultraPsnr": 32.564411977630655,
+        "ultraMotionPsnr": 21.625944201013215
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.528602600097656,
+        "motionPsnr": 24.277568817138672,
+        "ultraPsnr": 33.36756367510137,
+        "ultraMotionPsnr": 22.54016953324976
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.52983474731445,
+        "motionPsnr": 24.75348663330078,
+        "ultraPsnr": 32.561345826309356,
+        "ultraMotionPsnr": 21.93538319284857
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.32118606567383,
+        "motionPsnr": 26.2716121673584,
+        "ultraPsnr": 34.907497747478374,
+        "ultraMotionPsnr": 24.44671933425724
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.51608657836914,
+        "motionPsnr": 25.697248458862305,
+        "ultraPsnr": 33.748391096075345,
+        "ultraMotionPsnr": 23.484333541819918
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.13369369506836,
+        "motionPsnr": 26.559438705444336,
+        "ultraPsnr": 33.27296175409235,
+        "ultraMotionPsnr": 23.02743467392326
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.96715545654297,
+        "motionPsnr": 26.556167602539062,
+        "ultraPsnr": 32.682627282816654,
+        "ultraMotionPsnr": 22.338217499298914
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.42166519165039,
+        "motionPsnr": 24.685718536376953,
+        "ultraPsnr": 31.921071078329145,
+        "ultraMotionPsnr": 21.79334936965812
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.59374237060547,
+        "motionPsnr": 25.511770248413086,
+        "ultraPsnr": 31.11690105720866,
+        "ultraMotionPsnr": 21.187559014527665
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.28262710571289,
+        "motionPsnr": 25.85015296936035,
+        "ultraPsnr": 32.45062182630718,
+        "ultraMotionPsnr": 22.25144467874982
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.5174446105957,
+        "motionPsnr": 30.355880737304688,
+        "ultraPsnr": 44.955697415212626,
+        "ultraMotionPsnr": 29.825667957334275
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.61514663696289,
+        "motionPsnr": 34.69578170776367,
+        "ultraPsnr": 44.948176674742456,
+        "ultraMotionPsnr": 35.97070666919767
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.857666015625,
+        "motionPsnr": 33.21793746948242,
+        "ultraPsnr": 44.0984340784561,
+        "ultraMotionPsnr": 32.82016996897168
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.09885787963867,
+        "motionPsnr": 35.70325469970703,
+        "ultraPsnr": 45.07629467053478,
+        "ultraMotionPsnr": 35.410895527613754
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.42616271972656,
+        "motionPsnr": 34.877296447753906,
+        "ultraPsnr": 45.42511742627674,
+        "ultraMotionPsnr": 37.14439816517274
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.38814163208008,
+        "motionPsnr": 33.373023986816406,
+        "ultraPsnr": 45.60533836438503,
+        "ultraMotionPsnr": 35.194815993211996
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.47144317626953,
+        "motionPsnr": 37.34950256347656,
+        "ultraPsnr": 45.51324297497649,
+        "ultraMotionPsnr": 38.26968341246915
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.24676513671875,
+        "motionPsnr": 38.1235237121582,
+        "ultraPsnr": 45.59663651311836,
+        "ultraMotionPsnr": 38.96768352536232
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.65385055541992,
+        "motionPsnr": 34.64411926269531,
+        "ultraPsnr": 45.43310534708064,
+        "ultraMotionPsnr": 37.22846805503472
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.59332275390625,
+        "motionPsnr": 34.57858657836914,
+        "ultraPsnr": 45.51648634138115,
+        "ultraMotionPsnr": 34.85876282779139
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.50645065307617,
+        "motionPsnr": 36.72357177734375,
+        "ultraPsnr": 44.19115421803694,
+        "ultraMotionPsnr": 35.98155649553385
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.04493713378906,
+        "motionPsnr": 34.60881805419922,
+        "ultraPsnr": 45.05198045587786,
+        "ultraMotionPsnr": 37.116457073696644
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.252342224121094,
+        "motionPsnr": 32.68768310546875,
+        "ultraPsnr": 45.27649529986938,
+        "ultraMotionPsnr": 33.2437111380104
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.50054931640625,
+        "motionPsnr": 31.482131958007812,
+        "ultraPsnr": 45.30706675146811,
+        "ultraMotionPsnr": 31.593311222179317
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.16593551635742,
+        "motionPsnr": 33.817935943603516,
+        "ultraPsnr": 45.141932211209735,
+        "ultraMotionPsnr": 34.791150705190745
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.45827865600586,
+        "motionPsnr": 34.17010498046875,
+        "ultraPsnr": 45.45396844260157,
+        "ultraMotionPsnr": 35.21680967413452
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.282630920410156,
+        "motionPsnr": 36.6566162109375,
+        "ultraPsnr": 45.31275566161901,
+        "ultraMotionPsnr": 36.714273951786495
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.60973358154297,
+        "motionPsnr": 34.84685516357422,
+        "ultraPsnr": 45.48425757078709,
+        "ultraMotionPsnr": 35.521690150435234
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.7818489074707,
+        "motionPsnr": 29.0755558013916,
+        "ultraPsnr": 44.10453421289047,
+        "ultraMotionPsnr": 29.4015337621474
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.696434020996094,
+        "motionPsnr": 24.810161590576172,
+        "ultraPsnr": 44.319029606701505,
+        "ultraMotionPsnr": 23.08071520879256
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.31835174560547,
+        "motionPsnr": 32.131103515625,
+        "ultraPsnr": 45.23807561087867,
+        "ultraMotionPsnr": 32.026752300725775
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.43724060058594,
+        "motionPsnr": 37.868980407714844,
+        "ultraPsnr": 45.589174804319235,
+        "ultraMotionPsnr": 38.79130665492114
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.381614685058594,
+        "motionPsnr": 37.36942672729492,
+        "ultraPsnr": 45.3632233912893,
+        "ultraMotionPsnr": 38.41383894543408
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.160484313964844,
+        "motionPsnr": 37.02507400512695,
+        "ultraPsnr": 45.56720479997676,
+        "ultraMotionPsnr": 38.81388576321574
+      },
+      {
+        "scene": "YachtRide",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.338136672973633,
+        "motionPsnr": 26.152088165283203,
+        "ultraPsnr": 28.233043365606253,
+        "ultraMotionPsnr": 22.770289368972776
+      },
+      {
+        "scene": "YachtRide",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.010276794433594,
+        "motionPsnr": 25.780925750732422,
+        "ultraPsnr": 28.340408593204355,
+        "ultraMotionPsnr": 22.900023074380194
+      },
+      {
+        "scene": "YachtRide",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.187707901000977,
+        "motionPsnr": 25.88068962097168,
+        "ultraPsnr": 28.455717903185153,
+        "ultraMotionPsnr": 22.95315030762844
+      },
+      {
+        "scene": "YachtRide",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.13083267211914,
+        "motionPsnr": 25.648746490478516,
+        "ultraPsnr": 28.757638115614377,
+        "ultraMotionPsnr": 23.02428086590313
+      },
+      {
+        "scene": "YachtRide",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 31.042774200439453,
+        "motionPsnr": 25.19455337524414,
+        "ultraPsnr": 28.67695022204256,
+        "ultraMotionPsnr": 22.604861668023055
+      },
+      {
+        "scene": "YachtRide",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.653594970703125,
+        "motionPsnr": 24.88851547241211,
+        "ultraPsnr": 28.65100310067354,
+        "ultraMotionPsnr": 22.657024791374255
+      },
+      {
+        "scene": "YachtRide",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.37002182006836,
+        "motionPsnr": 24.518470764160156,
+        "ultraPsnr": 28.40523841949366,
+        "ultraMotionPsnr": 22.385645610126545
+      },
+      {
+        "scene": "YachtRide",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.468875885009766,
+        "motionPsnr": 24.508686065673828,
+        "ultraPsnr": 28.010347026663915,
+        "ultraMotionPsnr": 21.784702545618217
+      },
+      {
+        "scene": "YachtRide",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.206607818603516,
+        "motionPsnr": 24.402179718017578,
+        "ultraPsnr": 27.883172291438516,
+        "ultraMotionPsnr": 21.770891936263205
+      },
+      {
+        "scene": "YachtRide",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.905832290649414,
+        "motionPsnr": 24.148239135742188,
+        "ultraPsnr": 27.663157933028543,
+        "ultraMotionPsnr": 21.740849326696182
+      },
+      {
+        "scene": "YachtRide",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.22836685180664,
+        "motionPsnr": 24.724580764770508,
+        "ultraPsnr": 27.86056010732895,
+        "ultraMotionPsnr": 22.155386420862847
+      },
+      {
+        "scene": "YachtRide",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.36886978149414,
+        "motionPsnr": 24.90489959716797,
+        "ultraPsnr": 27.78672194909035,
+        "ultraMotionPsnr": 22.175101726346
+      },
+      {
+        "scene": "YachtRide",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.426288604736328,
+        "motionPsnr": 25.01239776611328,
+        "ultraPsnr": 28.159257299048505,
+        "ultraMotionPsnr": 22.58083037439632
+      },
+      {
+        "scene": "YachtRide",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.435943603515625,
+        "motionPsnr": 25.188539505004883,
+        "ultraPsnr": 28.28546932936252,
+        "ultraMotionPsnr": 22.847093862008943
+      },
+      {
+        "scene": "YachtRide",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.736785888671875,
+        "motionPsnr": 25.548358917236328,
+        "ultraPsnr": 28.42638332977355,
+        "ultraMotionPsnr": 23.022976804948176
+      },
+      {
+        "scene": "YachtRide",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.57575035095215,
+        "motionPsnr": 25.287227630615234,
+        "ultraPsnr": 28.498082992199283,
+        "ultraMotionPsnr": 23.05573516543454
+      },
+      {
+        "scene": "YachtRide",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.60011100769043,
+        "motionPsnr": 25.368167877197266,
+        "ultraPsnr": 28.46785147537487,
+        "ultraMotionPsnr": 23.101609069056064
+      },
+      {
+        "scene": "YachtRide",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.401165008544922,
+        "motionPsnr": 25.29067039489746,
+        "ultraPsnr": 28.47523526561829,
+        "ultraMotionPsnr": 23.213996326239204
+      },
+      {
+        "scene": "YachtRide",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.252649307250977,
+        "motionPsnr": 25.192373275756836,
+        "ultraPsnr": 28.552907223879572,
+        "ultraMotionPsnr": 23.397928450364397
+      },
+      {
+        "scene": "YachtRide",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.356998443603516,
+        "motionPsnr": 25.49903106689453,
+        "ultraPsnr": 28.7650067085085,
+        "ultraMotionPsnr": 23.778348158321705
+      },
+      {
+        "scene": "YachtRide",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.533397674560547,
+        "motionPsnr": 25.67367172241211,
+        "ultraPsnr": 28.46392214743327,
+        "ultraMotionPsnr": 23.4730353565283
+      },
+      {
+        "scene": "YachtRide",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.488895416259766,
+        "motionPsnr": 25.631622314453125,
+        "ultraPsnr": 28.471654658140064,
+        "ultraMotionPsnr": 23.48588221605242
+      },
+      {
+        "scene": "YachtRide",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.138914108276367,
+        "motionPsnr": 25.290287017822266,
+        "ultraPsnr": 28.181780283084446,
+        "ultraMotionPsnr": 23.211522298493325
+      },
+      {
+        "scene": "YachtRide",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.079479217529297,
+        "motionPsnr": 25.252086639404297,
+        "ultraPsnr": 28.349343320347728,
+        "ultraMotionPsnr": 23.44237284069294
+      }
+    ],
+    "winDLSS": [
+      {
+        "scene": "ReadySetGo",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.786685943603516,
+        "motionPsnr": 24.417659759521484,
+        "ultraPsnr": 25.470641979062336,
+        "ultraMotionPsnr": 22.565987884195135
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.718584060668945,
+        "motionPsnr": 25.280319213867188,
+        "ultraPsnr": 25.371027411590998,
+        "ultraMotionPsnr": 22.54878519137863
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.965185165405273,
+        "motionPsnr": 25.38348388671875,
+        "ultraPsnr": 26.19770674581614,
+        "ultraMotionPsnr": 23.22593118562835
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.29824447631836,
+        "motionPsnr": 24.64361000061035,
+        "ultraPsnr": 25.23784600498621,
+        "ultraMotionPsnr": 22.204885778426085
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.751087188720703,
+        "motionPsnr": 23.655838012695312,
+        "ultraPsnr": 25.137117514283737,
+        "ultraMotionPsnr": 22.18209388913361
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.844375610351562,
+        "motionPsnr": 25.215282440185547,
+        "ultraPsnr": 26.161703732408526,
+        "ultraMotionPsnr": 23.16137937923356
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.363481521606445,
+        "motionPsnr": 22.717296600341797,
+        "ultraPsnr": 25.340671772838178,
+        "ultraMotionPsnr": 22.405819532919043
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.525327682495117,
+        "motionPsnr": 24.950016021728516,
+        "ultraPsnr": 25.617444874912323,
+        "ultraMotionPsnr": 22.651124193295608
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.706920623779297,
+        "motionPsnr": 23.932723999023438,
+        "ultraPsnr": 24.864324587588715,
+        "ultraMotionPsnr": 21.680432051098887
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.424495697021484,
+        "motionPsnr": 23.644954681396484,
+        "ultraPsnr": 25.362034222694795,
+        "ultraMotionPsnr": 22.23799835041148
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.8956298828125,
+        "motionPsnr": 23.009519577026367,
+        "ultraPsnr": 24.979282757312788,
+        "ultraMotionPsnr": 21.964435709679773
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.367752075195312,
+        "motionPsnr": 23.444568634033203,
+        "ultraPsnr": 24.816015399920136,
+        "ultraMotionPsnr": 21.6138644144577
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.870594024658203,
+        "motionPsnr": 23.10169219970703,
+        "ultraPsnr": 24.801231847960242,
+        "ultraMotionPsnr": 21.740987415115
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.625877380371094,
+        "motionPsnr": 22.94763946533203,
+        "ultraPsnr": 24.07502875360405,
+        "ultraMotionPsnr": 20.898148760706103
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.505067825317383,
+        "motionPsnr": 22.605819702148438,
+        "ultraPsnr": 22.76850301232997,
+        "ultraMotionPsnr": 19.399742744779445
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.012893676757812,
+        "motionPsnr": 21.98877716064453,
+        "ultraPsnr": 23.524670883799654,
+        "ultraMotionPsnr": 20.28428632794776
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.169044494628906,
+        "motionPsnr": 22.215126037597656,
+        "ultraPsnr": 22.924656657197048,
+        "ultraMotionPsnr": 19.804151921840347
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.27820587158203,
+        "motionPsnr": 22.406042098999023,
+        "ultraPsnr": 22.659801918986332,
+        "ultraMotionPsnr": 19.436508445835617
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.505962371826172,
+        "motionPsnr": 22.72287368774414,
+        "ultraPsnr": 22.784850538483635,
+        "ultraMotionPsnr": 19.76536766025092
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.90753746032715,
+        "motionPsnr": 22.7226619720459,
+        "ultraPsnr": 22.687365205563864,
+        "ultraMotionPsnr": 19.335356161831825
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 24.964855194091797,
+        "motionPsnr": 21.6573543548584,
+        "ultraPsnr": 23.230763005047468,
+        "ultraMotionPsnr": 19.68668951806019
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.464454650878906,
+        "motionPsnr": 22.014461517333984,
+        "ultraPsnr": 23.448863758094404,
+        "ultraMotionPsnr": 19.800798554377714
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.215723037719727,
+        "motionPsnr": 21.87465476989746,
+        "ultraPsnr": 23.035339022571314,
+        "ultraMotionPsnr": 19.496057028707167
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 24.834566116333008,
+        "motionPsnr": 21.376956939697266,
+        "ultraPsnr": 21.820982207119588,
+        "ultraMotionPsnr": 18.05601856608523
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.961936950683594,
+        "motionPsnr": 25.16891860961914,
+        "ultraPsnr": 32.6284216130143,
+        "ultraMotionPsnr": 24.020235856267146
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.46099090576172,
+        "motionPsnr": 24.527597427368164,
+        "ultraPsnr": 32.160108209746596,
+        "ultraMotionPsnr": 23.343255423435984
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.967533111572266,
+        "motionPsnr": 25.01326560974121,
+        "ultraPsnr": 32.1849634580374,
+        "ultraMotionPsnr": 23.005485715873956
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.904747009277344,
+        "motionPsnr": 24.530553817749023,
+        "ultraPsnr": 32.66463467618803,
+        "ultraMotionPsnr": 23.657300523112784
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.259117126464844,
+        "motionPsnr": 25.77174186706543,
+        "ultraPsnr": 32.528364744080086,
+        "ultraMotionPsnr": 21.776973556636197
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.98217010498047,
+        "motionPsnr": 26.797191619873047,
+        "ultraPsnr": 34.741889018024494,
+        "ultraMotionPsnr": 25.77819695716947
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.39662170410156,
+        "motionPsnr": 26.78113555908203,
+        "ultraPsnr": 35.02860514274028,
+        "ultraMotionPsnr": 25.557538200593708
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.57803726196289,
+        "motionPsnr": 26.52510643005371,
+        "ultraPsnr": 34.94577562246015,
+        "ultraMotionPsnr": 24.776122930434845
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.22760009765625,
+        "motionPsnr": 27.29340362548828,
+        "ultraPsnr": 35.461634577735126,
+        "ultraMotionPsnr": 25.07878410598916
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.851688385009766,
+        "motionPsnr": 25.861083984375,
+        "ultraPsnr": 35.78853916943747,
+        "ultraMotionPsnr": 25.569007723692817
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.16500473022461,
+        "motionPsnr": 25.826335906982422,
+        "ultraPsnr": 35.15527081116292,
+        "ultraMotionPsnr": 23.89288386594285
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.05418395996094,
+        "motionPsnr": 25.305727005004883,
+        "ultraPsnr": 35.072270130716014,
+        "ultraMotionPsnr": 23.551598339452706
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 36.27141571044922,
+        "motionPsnr": 25.35552215576172,
+        "ultraPsnr": 34.90144844153788,
+        "ultraMotionPsnr": 23.320311132919137
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.649051666259766,
+        "motionPsnr": 23.954858779907227,
+        "ultraPsnr": 33.0629148126091,
+        "ultraMotionPsnr": 21.523497652605315
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.495174407958984,
+        "motionPsnr": 24.336963653564453,
+        "ultraPsnr": 32.564411977630655,
+        "ultraMotionPsnr": 21.625944201013215
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.00006103515625,
+        "motionPsnr": 23.473073959350586,
+        "ultraPsnr": 33.36756367510137,
+        "ultraMotionPsnr": 22.54016953324976
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.97935104370117,
+        "motionPsnr": 23.918306350708008,
+        "ultraPsnr": 32.561345826309356,
+        "ultraMotionPsnr": 21.93538319284857
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.778282165527344,
+        "motionPsnr": 25.56383514404297,
+        "ultraPsnr": 34.907497747478374,
+        "ultraMotionPsnr": 24.44671933425724
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.710872650146484,
+        "motionPsnr": 24.562122344970703,
+        "ultraPsnr": 33.748391096075345,
+        "ultraMotionPsnr": 23.484333541819918
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.53547668457031,
+        "motionPsnr": 24.744491577148438,
+        "ultraPsnr": 33.27296175409235,
+        "ultraMotionPsnr": 23.02743467392326
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.65217971801758,
+        "motionPsnr": 24.953840255737305,
+        "ultraPsnr": 32.682627282816654,
+        "ultraMotionPsnr": 22.338217499298914
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.58721923828125,
+        "motionPsnr": 23.936786651611328,
+        "ultraPsnr": 31.921071078329145,
+        "ultraMotionPsnr": 21.79334936965812
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.93299865722656,
+        "motionPsnr": 23.965835571289062,
+        "ultraPsnr": 31.11690105720866,
+        "ultraMotionPsnr": 21.187559014527665
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.243709564208984,
+        "motionPsnr": 24.556291580200195,
+        "ultraPsnr": 32.45062182630718,
+        "ultraMotionPsnr": 22.25144467874982
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.20675277709961,
+        "motionPsnr": 30.656888961791992,
+        "ultraPsnr": 44.955697415212626,
+        "ultraMotionPsnr": 29.825667957334275
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.92224884033203,
+        "motionPsnr": 35.44977569580078,
+        "ultraPsnr": 44.948176674742456,
+        "ultraMotionPsnr": 35.97070666919767
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.45824432373047,
+        "motionPsnr": 33.6787109375,
+        "ultraPsnr": 44.0984340784561,
+        "ultraMotionPsnr": 32.82016996897168
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.02492904663086,
+        "motionPsnr": 34.66246032714844,
+        "ultraPsnr": 45.07629467053478,
+        "ultraMotionPsnr": 35.410895527613754
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.55278015136719,
+        "motionPsnr": 34.777835845947266,
+        "ultraPsnr": 45.42511742627674,
+        "ultraMotionPsnr": 37.14439816517274
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.44047546386719,
+        "motionPsnr": 35.51310348510742,
+        "ultraPsnr": 45.60533836438503,
+        "ultraMotionPsnr": 35.194815993211996
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.689388275146484,
+        "motionPsnr": 37.95197296142578,
+        "ultraPsnr": 45.51324297497649,
+        "ultraMotionPsnr": 38.26968341246915
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.427032470703125,
+        "motionPsnr": 36.970924377441406,
+        "ultraPsnr": 45.59663651311836,
+        "ultraMotionPsnr": 38.96768352536232
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.620269775390625,
+        "motionPsnr": 37.22739028930664,
+        "ultraPsnr": 45.43310534708064,
+        "ultraMotionPsnr": 37.22846805503472
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.37297821044922,
+        "motionPsnr": 35.384029388427734,
+        "ultraPsnr": 45.51648634138115,
+        "ultraMotionPsnr": 34.85876282779139
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.53042221069336,
+        "motionPsnr": 35.462772369384766,
+        "ultraPsnr": 44.19115421803694,
+        "ultraMotionPsnr": 35.98155649553385
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.02872085571289,
+        "motionPsnr": 36.51103210449219,
+        "ultraPsnr": 45.05198045587786,
+        "ultraMotionPsnr": 37.116457073696644
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.47913360595703,
+        "motionPsnr": 33.29077911376953,
+        "ultraPsnr": 45.27649529986938,
+        "ultraMotionPsnr": 33.2437111380104
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.19833755493164,
+        "motionPsnr": 32.02548599243164,
+        "ultraPsnr": 45.30706675146811,
+        "ultraMotionPsnr": 31.593311222179317
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.34868621826172,
+        "motionPsnr": 33.63396453857422,
+        "ultraPsnr": 45.141932211209735,
+        "ultraMotionPsnr": 34.791150705190745
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.30531311035156,
+        "motionPsnr": 35.769710540771484,
+        "ultraPsnr": 45.45396844260157,
+        "ultraMotionPsnr": 35.21680967413452
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.500511169433594,
+        "motionPsnr": 36.755096435546875,
+        "ultraPsnr": 45.31275566161901,
+        "ultraMotionPsnr": 36.714273951786495
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.33009338378906,
+        "motionPsnr": 35.082271575927734,
+        "ultraPsnr": 45.48425757078709,
+        "ultraMotionPsnr": 35.521690150435234
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.42217254638672,
+        "motionPsnr": 28.577394485473633,
+        "ultraPsnr": 44.10453421289047,
+        "ultraMotionPsnr": 29.4015337621474
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.52260208129883,
+        "motionPsnr": 24.347332000732422,
+        "ultraPsnr": 44.319029606701505,
+        "ultraMotionPsnr": 23.08071520879256
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.44807052612305,
+        "motionPsnr": 32.38215637207031,
+        "ultraPsnr": 45.23807561087867,
+        "ultraMotionPsnr": 32.026752300725775
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.4257698059082,
+        "motionPsnr": 38.436195373535156,
+        "ultraPsnr": 45.589174804319235,
+        "ultraMotionPsnr": 38.79130665492114
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.55183029174805,
+        "motionPsnr": 37.65240478515625,
+        "ultraPsnr": 45.3632233912893,
+        "ultraMotionPsnr": 38.41383894543408
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.40077209472656,
+        "motionPsnr": 38.47113037109375,
+        "ultraPsnr": 45.56720479997676,
+        "ultraMotionPsnr": 38.81388576321574
+      },
+      {
+        "scene": "YachtRide",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.502351760864258,
+        "motionPsnr": 24.185882568359375,
+        "ultraPsnr": 28.233043365606253,
+        "ultraMotionPsnr": 22.770289368972776
+      },
+      {
+        "scene": "YachtRide",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.626609802246094,
+        "motionPsnr": 24.387062072753906,
+        "ultraPsnr": 28.340408593204355,
+        "ultraMotionPsnr": 22.900023074380194
+      },
+      {
+        "scene": "YachtRide",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.01837158203125,
+        "motionPsnr": 24.82931900024414,
+        "ultraPsnr": 28.455717903185153,
+        "ultraMotionPsnr": 22.95315030762844
+      },
+      {
+        "scene": "YachtRide",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.078027725219727,
+        "motionPsnr": 24.6271915435791,
+        "ultraPsnr": 28.757638115614377,
+        "ultraMotionPsnr": 23.02428086590313
+      },
+      {
+        "scene": "YachtRide",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.466636657714844,
+        "motionPsnr": 24.682390213012695,
+        "ultraPsnr": 28.67695022204256,
+        "ultraMotionPsnr": 22.604861668023055
+      },
+      {
+        "scene": "YachtRide",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.174732208251953,
+        "motionPsnr": 24.438003540039062,
+        "ultraPsnr": 28.65100310067354,
+        "ultraMotionPsnr": 22.657024791374255
+      },
+      {
+        "scene": "YachtRide",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.6632022857666,
+        "motionPsnr": 23.827180862426758,
+        "ultraPsnr": 28.40523841949366,
+        "ultraMotionPsnr": 22.385645610126545
+      },
+      {
+        "scene": "YachtRide",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.446928024291992,
+        "motionPsnr": 23.5457763671875,
+        "ultraPsnr": 28.010347026663915,
+        "ultraMotionPsnr": 21.784702545618217
+      },
+      {
+        "scene": "YachtRide",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.461929321289062,
+        "motionPsnr": 23.662616729736328,
+        "ultraPsnr": 27.883172291438516,
+        "ultraMotionPsnr": 21.770891936263205
+      },
+      {
+        "scene": "YachtRide",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.091449737548828,
+        "motionPsnr": 23.47984504699707,
+        "ultraPsnr": 27.663157933028543,
+        "ultraMotionPsnr": 21.740849326696182
+      },
+      {
+        "scene": "YachtRide",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.174945831298828,
+        "motionPsnr": 23.73700714111328,
+        "ultraPsnr": 27.86056010732895,
+        "ultraMotionPsnr": 22.155386420862847
+      },
+      {
+        "scene": "YachtRide",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.58066177368164,
+        "motionPsnr": 24.302230834960938,
+        "ultraPsnr": 27.78672194909035,
+        "ultraMotionPsnr": 22.175101726346
+      },
+      {
+        "scene": "YachtRide",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.27252769470215,
+        "motionPsnr": 23.969715118408203,
+        "ultraPsnr": 28.159257299048505,
+        "ultraMotionPsnr": 22.58083037439632
+      },
+      {
+        "scene": "YachtRide",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.219511032104492,
+        "motionPsnr": 24.1343994140625,
+        "ultraPsnr": 28.28546932936252,
+        "ultraMotionPsnr": 22.847093862008943
+      },
+      {
+        "scene": "YachtRide",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.47600555419922,
+        "motionPsnr": 24.424943923950195,
+        "ultraPsnr": 28.42638332977355,
+        "ultraMotionPsnr": 23.022976804948176
+      },
+      {
+        "scene": "YachtRide",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.07402992248535,
+        "motionPsnr": 23.884136199951172,
+        "ultraPsnr": 28.498082992199283,
+        "ultraMotionPsnr": 23.05573516543454
+      },
+      {
+        "scene": "YachtRide",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.735671997070312,
+        "motionPsnr": 24.627666473388672,
+        "ultraPsnr": 28.46785147537487,
+        "ultraMotionPsnr": 23.101609069056064
+      },
+      {
+        "scene": "YachtRide",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.826448440551758,
+        "motionPsnr": 24.927085876464844,
+        "ultraPsnr": 28.47523526561829,
+        "ultraMotionPsnr": 23.213996326239204
+      },
+      {
+        "scene": "YachtRide",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.524616241455078,
+        "motionPsnr": 24.68991470336914,
+        "ultraPsnr": 28.552907223879572,
+        "ultraMotionPsnr": 23.397928450364397
+      },
+      {
+        "scene": "YachtRide",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.387413024902344,
+        "motionPsnr": 24.705297470092773,
+        "ultraPsnr": 28.7650067085085,
+        "ultraMotionPsnr": 23.778348158321705
+      },
+      {
+        "scene": "YachtRide",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.878353118896484,
+        "motionPsnr": 24.201061248779297,
+        "ultraPsnr": 28.46392214743327,
+        "ultraMotionPsnr": 23.4730353565283
+      },
+      {
+        "scene": "YachtRide",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.23285484313965,
+        "motionPsnr": 24.56912612915039,
+        "ultraPsnr": 28.471654658140064,
+        "ultraMotionPsnr": 23.48588221605242
+      },
+      {
+        "scene": "YachtRide",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.360532760620117,
+        "motionPsnr": 24.660442352294922,
+        "ultraPsnr": 28.181780283084446,
+        "ultraMotionPsnr": 23.211522298493325
+      },
+      {
+        "scene": "YachtRide",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.06417465209961,
+        "motionPsnr": 24.335880279541016,
+        "ultraPsnr": 28.349343320347728,
+        "ultraMotionPsnr": 23.44237284069294
+      }
+    ],
+    "winFSR": [
+      {
+        "scene": "ReadySetGo",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.8017520904541,
+        "motionPsnr": 25.472835540771484,
+        "ultraPsnr": 25.470641979062336,
+        "ultraMotionPsnr": 22.565987884195135
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.203163146972656,
+        "motionPsnr": 25.957645416259766,
+        "ultraPsnr": 25.371027411590998,
+        "ultraMotionPsnr": 22.54878519137863
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.09085464477539,
+        "motionPsnr": 26.672651290893555,
+        "ultraPsnr": 26.19770674581614,
+        "ultraMotionPsnr": 23.22593118562835
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.858112335205078,
+        "motionPsnr": 25.359878540039062,
+        "ultraPsnr": 25.23784600498621,
+        "ultraMotionPsnr": 22.204885778426085
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.600614547729492,
+        "motionPsnr": 25.172212600708008,
+        "ultraPsnr": 25.137117514283737,
+        "ultraMotionPsnr": 22.18209388913361
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 28.18880844116211,
+        "motionPsnr": 25.6676025390625,
+        "ultraPsnr": 26.161703732408526,
+        "ultraMotionPsnr": 23.16137937923356
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.357765197753906,
+        "motionPsnr": 24.728008270263672,
+        "ultraPsnr": 25.340671772838178,
+        "ultraMotionPsnr": 22.405819532919043
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.315587997436523,
+        "motionPsnr": 24.788925170898438,
+        "ultraPsnr": 25.617444874912323,
+        "ultraMotionPsnr": 22.651124193295608
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.962919235229492,
+        "motionPsnr": 24.27841567993164,
+        "ultraPsnr": 24.864324587588715,
+        "ultraMotionPsnr": 21.680432051098887
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.501495361328125,
+        "motionPsnr": 24.636619567871094,
+        "ultraPsnr": 25.362034222694795,
+        "ultraMotionPsnr": 22.23799835041148
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 27.11890411376953,
+        "motionPsnr": 24.444252014160156,
+        "ultraPsnr": 24.979282757312788,
+        "ultraMotionPsnr": 21.964435709679773
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.772071838378906,
+        "motionPsnr": 23.910858154296875,
+        "ultraPsnr": 24.816015399920136,
+        "ultraMotionPsnr": 21.6138644144577
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.534631729125977,
+        "motionPsnr": 23.793106079101562,
+        "ultraPsnr": 24.801231847960242,
+        "ultraMotionPsnr": 21.740987415115
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.326868057250977,
+        "motionPsnr": 23.76441192626953,
+        "ultraPsnr": 24.07502875360405,
+        "ultraMotionPsnr": 20.898148760706103
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.283302307128906,
+        "motionPsnr": 23.469242095947266,
+        "ultraPsnr": 22.76850301232997,
+        "ultraMotionPsnr": 19.399742744779445
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.31488037109375,
+        "motionPsnr": 23.25260353088379,
+        "ultraPsnr": 23.524670883799654,
+        "ultraMotionPsnr": 20.28428632794776
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.771892547607422,
+        "motionPsnr": 22.953767776489258,
+        "ultraPsnr": 22.924656657197048,
+        "ultraMotionPsnr": 19.804151921840347
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.5374755859375,
+        "motionPsnr": 23.593690872192383,
+        "ultraPsnr": 22.659801918986332,
+        "ultraMotionPsnr": 19.436508445835617
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.53305435180664,
+        "motionPsnr": 22.798847198486328,
+        "ultraPsnr": 22.784850538483635,
+        "ultraMotionPsnr": 19.76536766025092
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 26.133380889892578,
+        "motionPsnr": 23.024398803710938,
+        "ultraPsnr": 22.687365205563864,
+        "ultraMotionPsnr": 19.335356161831825
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.051288604736328,
+        "motionPsnr": 21.853328704833984,
+        "ultraPsnr": 23.230763005047468,
+        "ultraMotionPsnr": 19.68668951806019
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.917564392089844,
+        "motionPsnr": 22.572235107421875,
+        "ultraPsnr": 23.448863758094404,
+        "ultraMotionPsnr": 19.800798554377714
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 24.879535675048828,
+        "motionPsnr": 21.525297164916992,
+        "ultraPsnr": 23.035339022571314,
+        "ultraMotionPsnr": 19.496057028707167
+      },
+      {
+        "scene": "ReadySetGo",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 25.12084197998047,
+        "motionPsnr": 21.683006286621094,
+        "ultraPsnr": 21.820982207119588,
+        "ultraMotionPsnr": 18.05601856608523
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.89300537109375,
+        "motionPsnr": 24.963966369628906,
+        "ultraPsnr": 32.6284216130143,
+        "ultraMotionPsnr": 24.020235856267146
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.571754455566406,
+        "motionPsnr": 24.537202835083008,
+        "ultraPsnr": 32.160108209746596,
+        "ultraMotionPsnr": 23.343255423435984
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.81504440307617,
+        "motionPsnr": 24.750267028808594,
+        "ultraPsnr": 32.1849634580374,
+        "ultraMotionPsnr": 23.005485715873956
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.88157272338867,
+        "motionPsnr": 24.48684310913086,
+        "ultraPsnr": 32.66463467618803,
+        "ultraMotionPsnr": 23.657300523112784
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.126827239990234,
+        "motionPsnr": 25.51312255859375,
+        "ultraPsnr": 32.528364744080086,
+        "ultraMotionPsnr": 21.776973556636197
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.83830261230469,
+        "motionPsnr": 26.52287483215332,
+        "ultraPsnr": 34.741889018024494,
+        "ultraMotionPsnr": 25.77819695716947
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.06396484375,
+        "motionPsnr": 26.179229736328125,
+        "ultraPsnr": 35.02860514274028,
+        "ultraMotionPsnr": 25.557538200593708
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.47179412841797,
+        "motionPsnr": 26.577911376953125,
+        "ultraPsnr": 34.94577562246015,
+        "ultraMotionPsnr": 24.776122930434845
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.865787506103516,
+        "motionPsnr": 26.663860321044922,
+        "ultraPsnr": 35.461634577735126,
+        "ultraMotionPsnr": 25.07878410598916
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.6131706237793,
+        "motionPsnr": 25.744659423828125,
+        "ultraPsnr": 35.78853916943747,
+        "ultraMotionPsnr": 25.569007723692817
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.89473342895508,
+        "motionPsnr": 25.848350524902344,
+        "ultraPsnr": 35.15527081116292,
+        "ultraMotionPsnr": 23.89288386594285
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.963924407958984,
+        "motionPsnr": 25.590065002441406,
+        "ultraPsnr": 35.072270130716014,
+        "ultraMotionPsnr": 23.551598339452706
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 35.40119934082031,
+        "motionPsnr": 24.73984146118164,
+        "ultraPsnr": 34.90144844153788,
+        "ultraMotionPsnr": 23.320311132919137
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.49298095703125,
+        "motionPsnr": 22.753952026367188,
+        "ultraPsnr": 33.0629148126091,
+        "ultraMotionPsnr": 21.523497652605315
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.310733795166016,
+        "motionPsnr": 23.204669952392578,
+        "ultraPsnr": 32.564411977630655,
+        "ultraMotionPsnr": 21.625944201013215
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.5186882019043,
+        "motionPsnr": 23.050331115722656,
+        "ultraPsnr": 33.36756367510137,
+        "ultraMotionPsnr": 22.54016953324976
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.447227478027344,
+        "motionPsnr": 23.56589126586914,
+        "ultraPsnr": 32.561345826309356,
+        "ultraMotionPsnr": 21.93538319284857
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.99441146850586,
+        "motionPsnr": 25.01593780517578,
+        "ultraPsnr": 34.907497747478374,
+        "ultraMotionPsnr": 24.44671933425724
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.414329528808594,
+        "motionPsnr": 24.83769989013672,
+        "ultraPsnr": 33.748391096075345,
+        "ultraMotionPsnr": 23.484333541819918
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 34.156288146972656,
+        "motionPsnr": 24.671558380126953,
+        "ultraPsnr": 33.27296175409235,
+        "ultraMotionPsnr": 23.02743467392326
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.70981979370117,
+        "motionPsnr": 24.035310745239258,
+        "ultraPsnr": 32.682627282816654,
+        "ultraMotionPsnr": 22.338217499298914
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 33.388458251953125,
+        "motionPsnr": 23.34539222717285,
+        "ultraPsnr": 31.921071078329145,
+        "ultraMotionPsnr": 21.79334936965812
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.72002410888672,
+        "motionPsnr": 23.85637664794922,
+        "ultraPsnr": 31.11690105720866,
+        "ultraMotionPsnr": 21.187559014527665
+      },
+      {
+        "scene": "ShakeNDry",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 32.493038177490234,
+        "motionPsnr": 23.542381286621094,
+        "ultraPsnr": 32.45062182630718,
+        "ultraMotionPsnr": 22.25144467874982
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.148231506347656,
+        "motionPsnr": 29.875438690185547,
+        "ultraPsnr": 44.955697415212626,
+        "ultraMotionPsnr": 29.825667957334275
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.09762954711914,
+        "motionPsnr": 34.2406120300293,
+        "ultraPsnr": 44.948176674742456,
+        "ultraMotionPsnr": 35.97070666919767
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.48404312133789,
+        "motionPsnr": 32.89099884033203,
+        "ultraPsnr": 44.0984340784561,
+        "ultraMotionPsnr": 32.82016996897168
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.257930755615234,
+        "motionPsnr": 33.56757736206055,
+        "ultraPsnr": 45.07629467053478,
+        "ultraMotionPsnr": 35.410895527613754
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.48881530761719,
+        "motionPsnr": 34.46185302734375,
+        "ultraPsnr": 45.42511742627674,
+        "ultraMotionPsnr": 37.14439816517274
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.63621520996094,
+        "motionPsnr": 35.13327407836914,
+        "ultraPsnr": 45.60533836438503,
+        "ultraMotionPsnr": 35.194815993211996
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.57881164550781,
+        "motionPsnr": 36.246620178222656,
+        "ultraPsnr": 45.51324297497649,
+        "ultraMotionPsnr": 38.26968341246915
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.585113525390625,
+        "motionPsnr": 34.459739685058594,
+        "ultraPsnr": 45.59663651311836,
+        "ultraMotionPsnr": 38.96768352536232
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.501502990722656,
+        "motionPsnr": 35.23619842529297,
+        "ultraPsnr": 45.43310534708064,
+        "ultraMotionPsnr": 37.22846805503472
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.58462142944336,
+        "motionPsnr": 34.96792221069336,
+        "ultraPsnr": 45.51648634138115,
+        "ultraMotionPsnr": 34.85876282779139
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.440670013427734,
+        "motionPsnr": 34.24949645996094,
+        "ultraPsnr": 44.19115421803694,
+        "ultraMotionPsnr": 35.98155649553385
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.185184478759766,
+        "motionPsnr": 34.22002410888672,
+        "ultraPsnr": 45.05198045587786,
+        "ultraMotionPsnr": 37.116457073696644
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.39882278442383,
+        "motionPsnr": 32.8448371887207,
+        "ultraPsnr": 45.27649529986938,
+        "ultraMotionPsnr": 33.2437111380104
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.36427688598633,
+        "motionPsnr": 30.403087615966797,
+        "ultraPsnr": 45.30706675146811,
+        "ultraMotionPsnr": 31.593311222179317
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.24263000488281,
+        "motionPsnr": 33.15800476074219,
+        "ultraPsnr": 45.141932211209735,
+        "ultraMotionPsnr": 34.791150705190745
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.513824462890625,
+        "motionPsnr": 34.59149932861328,
+        "ultraPsnr": 45.45396844260157,
+        "ultraMotionPsnr": 35.21680967413452
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.43541717529297,
+        "motionPsnr": 35.473236083984375,
+        "ultraPsnr": 45.31275566161901,
+        "ultraMotionPsnr": 36.714273951786495
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.507938385009766,
+        "motionPsnr": 32.50702667236328,
+        "ultraPsnr": 45.48425757078709,
+        "ultraMotionPsnr": 35.521690150435234
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.41680145263672,
+        "motionPsnr": 28.594505310058594,
+        "ultraPsnr": 44.10453421289047,
+        "ultraMotionPsnr": 29.4015337621474
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 43.74693298339844,
+        "motionPsnr": 24.168413162231445,
+        "ultraPsnr": 44.319029606701505,
+        "ultraMotionPsnr": 23.08071520879256
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.34590148925781,
+        "motionPsnr": 31.696041107177734,
+        "ultraPsnr": 45.23807561087867,
+        "ultraMotionPsnr": 32.026752300725775
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.576576232910156,
+        "motionPsnr": 35.51786804199219,
+        "ultraPsnr": 45.589174804319235,
+        "ultraMotionPsnr": 38.79130665492114
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.488067626953125,
+        "motionPsnr": 35.852760314941406,
+        "ultraPsnr": 45.3632233912893,
+        "ultraMotionPsnr": 38.41383894543408
+      },
+      {
+        "scene": "HoneyBee",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 44.658451080322266,
+        "motionPsnr": 36.74468231201172,
+        "ultraPsnr": 45.56720479997676,
+        "ultraMotionPsnr": 38.81388576321574
+      },
+      {
+        "scene": "YachtRide",
+        "center": 118,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.895259857177734,
+        "motionPsnr": 24.738262176513672,
+        "ultraPsnr": 28.233043365606253,
+        "ultraMotionPsnr": 22.770289368972776
+      },
+      {
+        "scene": "YachtRide",
+        "center": 122,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.978538513183594,
+        "motionPsnr": 24.84783935546875,
+        "ultraPsnr": 28.340408593204355,
+        "ultraMotionPsnr": 22.900023074380194
+      },
+      {
+        "scene": "YachtRide",
+        "center": 126,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.097274780273438,
+        "motionPsnr": 24.926773071289062,
+        "ultraPsnr": 28.455717903185153,
+        "ultraMotionPsnr": 22.95315030762844
+      },
+      {
+        "scene": "YachtRide",
+        "center": 130,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.084144592285156,
+        "motionPsnr": 24.682071685791016,
+        "ultraPsnr": 28.757638115614377,
+        "ultraMotionPsnr": 23.02428086590313
+      },
+      {
+        "scene": "YachtRide",
+        "center": 134,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.272558212280273,
+        "motionPsnr": 24.557649612426758,
+        "ultraPsnr": 28.67695022204256,
+        "ultraMotionPsnr": 22.604861668023055
+      },
+      {
+        "scene": "YachtRide",
+        "center": 138,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.890506744384766,
+        "motionPsnr": 24.17789077758789,
+        "ultraPsnr": 28.65100310067354,
+        "ultraMotionPsnr": 22.657024791374255
+      },
+      {
+        "scene": "YachtRide",
+        "center": 142,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.881689071655273,
+        "motionPsnr": 24.238386154174805,
+        "ultraPsnr": 28.40523841949366,
+        "ultraMotionPsnr": 22.385645610126545
+      },
+      {
+        "scene": "YachtRide",
+        "center": 146,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.670255661010742,
+        "motionPsnr": 23.846431732177734,
+        "ultraPsnr": 28.010347026663915,
+        "ultraMotionPsnr": 21.784702545618217
+      },
+      {
+        "scene": "YachtRide",
+        "center": 150,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.64348030090332,
+        "motionPsnr": 23.921335220336914,
+        "ultraPsnr": 27.883172291438516,
+        "ultraMotionPsnr": 21.770891936263205
+      },
+      {
+        "scene": "YachtRide",
+        "center": 154,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.482830047607422,
+        "motionPsnr": 23.84051513671875,
+        "ultraPsnr": 27.663157933028543,
+        "ultraMotionPsnr": 21.740849326696182
+      },
+      {
+        "scene": "YachtRide",
+        "center": 158,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.44158172607422,
+        "motionPsnr": 24.021976470947266,
+        "ultraPsnr": 27.86056010732895,
+        "ultraMotionPsnr": 22.155386420862847
+      },
+      {
+        "scene": "YachtRide",
+        "center": 162,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.209156036376953,
+        "motionPsnr": 24.96809959411621,
+        "ultraPsnr": 27.78672194909035,
+        "ultraMotionPsnr": 22.175101726346
+      },
+      {
+        "scene": "YachtRide",
+        "center": 166,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.262252807617188,
+        "motionPsnr": 25.05161476135254,
+        "ultraPsnr": 28.159257299048505,
+        "ultraMotionPsnr": 22.58083037439632
+      },
+      {
+        "scene": "YachtRide",
+        "center": 170,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.054439544677734,
+        "motionPsnr": 24.97184944152832,
+        "ultraPsnr": 28.28546932936252,
+        "ultraMotionPsnr": 22.847093862008943
+      },
+      {
+        "scene": "YachtRide",
+        "center": 174,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.974666595458984,
+        "motionPsnr": 24.88483428955078,
+        "ultraPsnr": 28.42638332977355,
+        "ultraMotionPsnr": 23.022976804948176
+      },
+      {
+        "scene": "YachtRide",
+        "center": 178,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.95509147644043,
+        "motionPsnr": 24.71916389465332,
+        "ultraPsnr": 28.498082992199283,
+        "ultraMotionPsnr": 23.05573516543454
+      },
+      {
+        "scene": "YachtRide",
+        "center": 182,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.13294219970703,
+        "motionPsnr": 25.032194137573242,
+        "ultraPsnr": 28.46785147537487,
+        "ultraMotionPsnr": 23.101609069056064
+      },
+      {
+        "scene": "YachtRide",
+        "center": 186,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.05060577392578,
+        "motionPsnr": 25.051984786987305,
+        "ultraPsnr": 28.47523526561829,
+        "ultraMotionPsnr": 23.213996326239204
+      },
+      {
+        "scene": "YachtRide",
+        "center": 190,
+        "t": 0.5,
+        "held": false,
+        "psnr": 29.68578338623047,
+        "motionPsnr": 24.74816131591797,
+        "ultraPsnr": 28.552907223879572,
+        "ultraMotionPsnr": 23.397928450364397
+      },
+      {
+        "scene": "YachtRide",
+        "center": 194,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.14893341064453,
+        "motionPsnr": 25.4805850982666,
+        "ultraPsnr": 28.7650067085085,
+        "ultraMotionPsnr": 23.778348158321705
+      },
+      {
+        "scene": "YachtRide",
+        "center": 198,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.218732833862305,
+        "motionPsnr": 25.524118423461914,
+        "ultraPsnr": 28.46392214743327,
+        "ultraMotionPsnr": 23.4730353565283
+      },
+      {
+        "scene": "YachtRide",
+        "center": 202,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.46331787109375,
+        "motionPsnr": 25.841524124145508,
+        "ultraPsnr": 28.471654658140064,
+        "ultraMotionPsnr": 23.48588221605242
+      },
+      {
+        "scene": "YachtRide",
+        "center": 206,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.328445434570312,
+        "motionPsnr": 25.621768951416016,
+        "ultraPsnr": 28.181780283084446,
+        "ultraMotionPsnr": 23.211522298493325
+      },
+      {
+        "scene": "YachtRide",
+        "center": 210,
+        "t": 0.5,
+        "held": false,
+        "psnr": 30.156044006347656,
+        "motionPsnr": 25.540157318115234,
+        "ultraPsnr": 28.349343320347728,
+        "ultraMotionPsnr": 23.44237284069294
+      }
+    ]
+  }
+}

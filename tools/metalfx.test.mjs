@@ -7,12 +7,44 @@ globalThis.chrome = {runtime:{getURL: value => value}};
 const { Player } = await import('../extension/src/player.js');
 delete globalThis.chrome;
 
+test('Windows native methods use the shared presenter and enforce provider rate limits', () => {
+  const cfg = {fg:true, fgMethod:'winFSR', factor:4, limitToDisplay:false};
+  const player = Object.create(Player.prototype);
+  player.settings = {cfg};
+  for (const method of ['winFSR', 'winDLSS', 'winVFG']) {
+    cfg.fgMethod = method;
+    assert.equal(Profiles.sanitizeSettings(cfg).fgMethod, method);
+    assert.equal(player.requestedBackend, method);
+    assert.equal(player.nativeFactor(), method === 'winFSR' ? 2 : 4);
+  }
+  cfg.fgMethod = 'winFSR';
+  cfg.factor = 'auto';
+  player.metalAutoFactor = 4;
+  assert.equal(player.nativeFactor(), 2);
+});
+
 test('MetalFX caps only the native bridge dimensions and keeps the aspect ratio in both orientations', () => {
   assert.deepEqual(bridgeSize(3840, 2160, 1080), [1280, 720]);
   assert.deepEqual(bridgeSize(2160, 3840, 360), [360, 640]);
   assert.deepEqual(bridgeSize(3840, 2160, 480), [853, 480]);
   assert.deepEqual(bridgeSize(320, 240, 720), [320, 240]);
   assert.equal(Profiles.sanitizeSettings({fgMethod:'metalFX'}).fgMethod, 'metalFX');
+});
+
+test('Windows full-resolution bridge negotiates 1080p and adapts independently of the canvas', () => {
+  assert.deepEqual(bridgeSize(2160,3840,1080,1080), [1080,1920]);
+  const policy = new NativeAutoRate(1080);
+  let now = 0, late = 0;
+  function sample(misses) {
+    now += 1600;
+    late += misses;
+    policy.update(now, 4, {sources:now/40, requests:now/40, late_fallbacks:late}, 0, 1080);
+  }
+  sample(0); sample(12);
+  assert.equal(policy.qualityLimit, 720);
+  assert.equal(policy.loadLimit, 4);
+  for (let i=0; i<=policy.requiredWindows; i++) sample(0);
+  assert.equal(policy.qualityLimit, 1080);
 });
 
 test('a native reply from before a seek cannot mark an output ready on the new timeline', async () => {

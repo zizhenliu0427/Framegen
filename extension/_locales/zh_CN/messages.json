@@ -746,6 +746,9 @@
   "macHdrFix": {
     "message": "HDR 全屏修复（Mac）"
   },
+  "webgl_motion_720": {
+    "message": "运动估计最高 720p"
+  },
   "canvas4k": {
     "message": "4K 画布"
   },

@@ -1,0 +1,32 @@
+[
+  {
+    "method": "winVFG",
+    "factor": 4,
+    "workingHeight": 1080,
+    "width": 3840,
+    "height": 2160,
+    "rate": "120/1",
+    "verifiedSources": 4,
+    "verifiedIntermediates": 12
+  },
+  {
+    "method": "winDLSS",
+    "factor": 4,
+    "workingHeight": 1080,
+    "width": 3840,
+    "height": 2160,
+    "rate": "120/1",
+    "verifiedSources": 4,
+    "verifiedIntermediates": 12
+  },
+  {
+    "method": "winFSR",
+    "factor": 2,
+    "workingHeight": 1080,
+    "width": 3840,
+    "height": 2160,
+    "rate": "60/1",
+    "verifiedSources": 4,
+    "verifiedIntermediates": 4
+  }
+]

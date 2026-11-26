@@ -8,6 +8,8 @@ Pass `--old` to `node benchmarks/optical-flow/run.mjs` to benchmark the previous
 
 Install Edge, Node.js and FFmpeg. Run the following PowerShell commands from the repository root. The source footage is from Mercat, Viitanen and Vanne, [UVG dataset: 50/120fps 4K sequences for video codec analysis and development](https://ultravideo.fi/dataset.html), MMSys 2020. The dataset is CC BY-NC and the footage and generated crops stay under the ignored `.bench` directory.
 
+The Windows iGPU record includes one cropped comparison derived from the UVG *Jockey* sequence. The crop is provided under [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). [Comparison image](records/2026-11-26/rdna2-4k-jockey-crop.png) · [Measurements](records/2026-11-26/rdna2-edge-webgl-vs-legacy.json)
+
 ```powershell
 $dataDir = '.bench/flow-compare'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null

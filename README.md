@@ -12,6 +12,8 @@ neural network running on your GPU. No servers, no accounts, nothing leaves your
 [![Built on FlyHigh](https://img.shields.io/badge/built%20on-FlyHigh%20engine-7c5cff)](https://github.com/getflyhigh/flyhigh-engine)
 [![Ko-fi](https://img.shields.io/badge/support-ko--fi-ff5e5b)](https://ko-fi.com/monzikxd)
 
+On Windows, the optional WinUI 3 client plays local videos through mpv and VapourSynth. The same NVIDIA VFG, DLSS-G and AMD FSR 3.1 backends can render inside the original Edge video page. [Windows installation and playback](native/windows/README.md) · [FlyHigh Ultra comparison and handoff](docs/handoff-2026-11-27.md)
+
 <a href="https://github.com/MONZikWasTaken/Framegen/releases/download/v1.0.0/framegen-live-demo.mp4">
   <img src="docs/media/hero.gif" width="880" alt="15 fps source vs Framegen x4 interpolation, side by side">
 </a>

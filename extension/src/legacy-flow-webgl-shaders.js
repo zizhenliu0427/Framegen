@@ -10,6 +10,7 @@ const common = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
+uniform float motionStep;
 ivec2 pixel() { return ivec2(gl_FragCoord.xy); }
 vec4 fetchFloat(highp usampler2D tex, ivec2 pos) {
     return uintBitsToFloat(texelFetch(tex, pos, 0));
@@ -31,8 +32,9 @@ ivec2 rowStart(ivec2 encoded, int height, out int dir) {
 
 export const prepare = legacy => floatBitsHeader + packedCoords + `
 uniform sampler2D first, last;
+uniform ivec2 levelSize;
 float luminance(sampler2D frame, ivec2 pos, ivec2 halfSize) {
-    vec2 uv = vec2(clamp(pos, ivec2(0), halfSize-1) * 2 + 1) / vec2(textureSize(frame, 0));
+    vec2 uv = ((vec2(clamp(pos, ivec2(0), halfSize-1)) + 0.5) * motionStep) / vec2(textureSize(frame, 0));
     vec3 weights = vec3(0.2126, 0.7152, 0.0722);
     return dot(textureLod(frame, uv, 0.0).rgb, weights);
 }
@@ -41,7 +43,7 @@ vec4 lumaWord(sampler2D frame, ivec2 start, ivec2 halfSize) {
                 luminance(frame,start+ivec2(4,0),halfSize), luminance(frame,start+ivec2(6,0),halfSize));
 }
 void main() {
-    ivec2 halfSize = (textureSize(first,0)+1)/2;
+    ivec2 halfSize = levelSize;
     int dir;
     ivec2 start = rowStart(pixel(),halfSize.y,dir);
     vec4 word = dir == 0 ? lumaWord(first,start,halfSize) : lumaWord(last,start,halfSize);
@@ -230,7 +232,7 @@ vec2 refine(int dir) {
     ivec2 dx = ivec2(1, 0), dy = ivec2(0, 1);
     vec2 offset = vec2(subpixel(matchCost(tile, selected-dx, dir, 0.0), center, matchCost(tile, selected+dx, dir, 0.0)),
                        subpixel(matchCost(tile, selected-dy, dir, 0.0), center, matchCost(tile, selected+dy, dir, 0.0)));
-    return 2.0 * (vec2(selected) + offset);
+    return motionStep * (vec2(selected) + offset);
 }
 void main() {
     loadReference(pixel(),0);
@@ -261,9 +263,9 @@ export const guide = header + `
 uniform sampler2D first, last;
 uniform highp usampler2D cleanField;
 void main() {
-    vec2 pos = gl_FragCoord.xy * 4.0;
+    vec2 pos = gl_FragCoord.xy * (2.0 * motionStep);
     vec2 invSize = 1.0 / vec2(textureSize(first,0));
-    vec2 grid = pos / 16.0 - 0.5;
+    vec2 grid = pos / (8.0 * motionStep) - 0.5;
     ivec2 origin = ivec2(floor(grid));
     vec2 frac = fract(grid);
     vec4 vectors[4];
@@ -297,7 +299,7 @@ vec4 baseAt(vec2 frac) {
     return mix(mix(corner00,corner10,frac.x),mix(corner01,corner11,frac.x),frac.y);
 }
 vec4 loadBase(vec2 pos) {
-    vec2 grid = pos / 16.0 - 0.5;
+    vec2 grid = pos / (8.0 * motionStep) - 0.5;
     baseTile = ivec2(floor(grid));
     corner00 = fetchAt(cleanField, baseTile);
     corner10 = fetchAt(cleanField, baseTile + ivec2(1,0));
@@ -306,7 +308,7 @@ vec4 loadBase(vec2 pos) {
     return baseAt(fract(grid));
 }
 vec4 fieldAt(vec2 pos) {
-    vec2 g = pos / 16.0 - 0.5;
+    vec2 g = pos / (8.0 * motionStep) - 0.5;
     ivec2 tile = ivec2(floor(g));
     vec2 f = fract(g);
     if (all(equal(tile,baseTile))) return baseAt(f);
@@ -317,7 +319,7 @@ vec4 fieldAt(vec2 pos) {
 const guidedField = `
 uniform sampler2D cleanField;
 vec4 fieldAt(vec2 pos) {
-    return textureLod(cleanField, pos / (4.0 * vec2(textureSize(cleanField,0))), 0.0);
+    return textureLod(cleanField, pos / (2.0 * motionStep * vec2(textureSize(cleanField,0))), 0.0);
 }
 vec4 loadBase(vec2 pos) { return fieldAt(pos); }`;
 

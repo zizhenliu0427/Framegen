@@ -20,8 +20,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.runtime.onConnect.addListener(page => {
-  if (page.name !== 'framegen-metal' || page.sender?.id !== chrome.runtime.id || !page.sender.tab) return;
-  const host = chrome.runtime.connectNative('org.framegen.metalfx');
+  if (!['framegen-metal', 'framegen-windows'].includes(page.name) || page.sender?.id !== chrome.runtime.id || !page.sender.tab) return;
+  const host = chrome.runtime.connectNative(page.name === 'framegen-metal' ? 'org.framegen.metalfx' : 'org.framegen.windows');
   page.onMessage.addListener(message => host.postMessage(message));
   host.onMessage.addListener(message => page.postMessage(message));
   page.onDisconnect.addListener(() => host.disconnect());

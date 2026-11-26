@@ -1,4 +1,5 @@
 import { Profiles } from './src/profiles.js';
+import { isNativeMethod, maxNativeFactor } from './src/native-methods.js';
 import { PICTURE_SWATCH_FILTERS } from './src/picture-modes.js';
 import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, translate } from './src/i18n.js';
 
@@ -7,7 +8,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   const $ = (id) => document.getElementById(id);
   const BOOLEAN_FIELDS = Object.freeze([
-    'autoSmall', 'autoAds', 'canvas4k', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
+    'autoSmall', 'autoAds', 'canvas4k', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
     'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'compare', 'debug',
   ]);
   const FPS_LIMIT_PRESETS = Profiles.FPS_LIMIT_PRESETS;
@@ -198,17 +199,20 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     mark(links[0].hash.slice(1));
   }
 
-  function syncMetalFXControls() {
-    const native = $('fg').checked && $('fgMethod').value === 'metalFX';
+  function syncNativeControls() {
+    $('webglMotion720Row').hidden = $('fgMethod').value !== 'flowWebGL';
+    const method = $('fgMethod').value;
+    const native = $('fg').checked && isNativeMethod(method);
+    const factors = ['auto', '2', String(maxNativeFactor(method))];
     const factor = $('factor'), quality = $('res');
-    for (const option of factor.options) option.disabled = native && !['auto', '2', '4'].includes(option.value);
+    for (const option of factor.options) option.disabled = native && !factors.includes(option.value);
     quality.querySelector('option[value="1080"]').disabled = native;
-    if (native && !['auto', '2', '4'].includes(factor.value)) factor.value = '2';
+    if (native && !factors.includes(factor.value)) factor.value = '2';
     if (native && quality.value === '1080') quality.value = '720';
   }
 
   function readForm() {
-    syncMetalFXControls();
+    syncNativeControls();
     const candidate = {
       fgMethod: $('fgMethod').value,
       duplicateFrames: $('duplicateFrames').value,
@@ -242,7 +246,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     $('nativeHdrGain').value = String(clean.nativeHdrGain);
     $('rtxVideo').checked = clean.rtxVideo === 'auto';
     for (const key of BOOLEAN_FIELDS) $(key).checked = clean[key];
-    syncMetalFXControls();
+    syncNativeControls();
     syncChoices();
     updateRateControlVisibility($('factor').value);
   }

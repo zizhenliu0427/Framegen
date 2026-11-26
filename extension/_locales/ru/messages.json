@@ -746,6 +746,9 @@
   "macHdrFix": {
     "message": "Исправление HDR в полном экране (Mac)"
   },
+  "webgl_motion_720": {
+    "message": "Ограничить оценку движения до 720p"
+  },
   "canvas4k": {
     "message": "Холст 4K"
   },

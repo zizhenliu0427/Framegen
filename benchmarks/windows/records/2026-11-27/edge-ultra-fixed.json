@@ -1,0 +1,45 @@
+{
+  "device": {
+    "engine": "portable-f16",
+    "gpu": "nvidia blackwell",
+    "timestamps": true
+  },
+  "res": 1080,
+  "canvas4k": false,
+  "factor": 4,
+  "seconds": 40.00080000000028,
+  "presented_intermediates": 2918,
+  "presented_sources": 968,
+  "callback_hz": 105.615208590037,
+  "pool": {
+    "width": 1920,
+    "height": 1080,
+    "video": false
+  },
+  "counters": {
+    "ticks": 4788,
+    "sources": 1241,
+    "presents": 4376,
+    "presented_mids": 3283,
+    "presented_sources": 1093,
+    "requests": 3685,
+    "drops": 0,
+    "drops_stall_exempt": 0,
+    "drops_settle_exempt": 0,
+    "stale": 0,
+    "superseded": 548,
+    "evicted": 0,
+    "late_fallbacks": 0,
+    "held_by_host_limit": 0,
+    "cuts": 9,
+    "holds": 0,
+    "stalls": 1,
+    "host_stalls": 0,
+    "probes": 0,
+    "rate_transitions": 0,
+    "rate_plan_resets": 0,
+    "history_breaks": 2,
+    "pairs_skipped_gpu": 0,
+    "resets": 2
+  }
+}

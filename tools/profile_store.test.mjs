@@ -29,7 +29,7 @@ const customSettings = Object.freeze({
   guard: false,
   fillDisplay: false,
   rtxVideo: 'off', rtxUnblock: false, nativeHdr: 'real', nativeHdrGain: 1.2,
-  macHdrFix: false, canvas4k: true, autoSmall: true, autoAds: true,
+  macHdrFix: false, canvas4k: true, webglMotion720: true, autoSmall: true, autoAds: true,
   limitToDisplay: false,
   motionAdaptive: false,
   periodicRepair: false,

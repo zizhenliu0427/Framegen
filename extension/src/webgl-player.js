@@ -29,9 +29,9 @@ export function isLinearDissolve(older, first, last, previousGap, gap) {
 }
 
 export class WebGLFlowStream {
-  constructor(gl, {width, height}) {
+  constructor(gl, {width, height, webglMotion720}) {
     this.gl = gl;
-    this.flow = new LegacyFlowWebGL(gl, width, height);
+    this.flow = new LegacyFlowWebGL(gl, width, height, {limitMotion720: webglMotion720});
     this.inputs = [];
     this.outputs = [];
     this.samples = [];
@@ -173,7 +173,7 @@ export class WebGLFlowStream {
     this.generated += 3;
     return true;
   }
-  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated}; }
+  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size}; }
   free() { this.closed = true; this.flow.destroy(); }
 }
 

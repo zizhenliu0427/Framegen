@@ -1,4 +1,4 @@
-// Run the real extension and one native host in an isolated macOS Edge profile.
+// Run the real extension in an isolated Edge profile.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -7,21 +7,26 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WINDOWS_FG, isWindowsFG, maxNativeFactor } from '../../../extension/src/native-methods.js';
 
-const [clip, backend, report, resolution = '720', canvas = '4k'] = process.argv.slice(2);
+const [clip, backend, report, resolution = '720', canvas = '4k', rate = 'fixed'] = process.argv.slice(2);
 const binaries = { metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
-if (!clip || !Object.hasOwn(binaries, backend) || !report || !['480', '720'].includes(resolution) || !['4k', 'hd'].includes(canvas)) {
-  throw Error('Usage: node playback.mjs clip-4k30.mp4 metal|imageio|turbo report.json [480|720] [4k|hd]');
+const pure = backend === 'flyhigh', windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
+if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !['288', '360', '480', '720', ...(pure || windows ? ['1080'] : [])].includes(resolution) || !['4k', 'hd'].includes(canvas) || !['fixed','auto','2'].includes(rate)) {
+  throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2]');
 }
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ext = await realpath(join(root, 'extension'));
-const host = join(root, 'output', binaries[backend]);
-await access(host);
+const host = pure ? null : join(root, 'output', windows ? 'windows/framegen-windows.exe' : binaries[backend]);
+if (host) await access(host);
 const { size } = await stat(clip);
 const token = randomBytes(16).toString('hex');
-const config = { token, expected: backend === 'metal' ? 'Apple' : 'VideoToolbox', res: Number(resolution), canvas4k: canvas === '4k' };
+const sampleSeconds = Number(process.env.FRAMEGEN_BENCH_SECONDS || 10);
+if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
+const config = { token, expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
+  method: pure || windows ? backend : 'metalFX', factor: rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds };
 
-async function measure({ token, expected, res, canvas4k }) {
+async function measure({ token, expected, method, factor, res, canvas4k, sampleSeconds }) {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let serial = 0;
   function request(command, payload) {
@@ -47,25 +52,51 @@ async function measure({ token, expected, res, canvas4k }) {
     for (let i = 0; i < 20; i++) { try { await request('ping'); break; } catch {} }
     await document.querySelector('video').play();
     await sleep(200);
-    await request('configure', { fgMethod: 'metalFX', res, canvas4k, factor: 4, limitToDisplay: false, duplicateFrames: 'off' });
+    await request('configure', { fgMethod: method, res, canvas4k, factor, limitToDisplay: factor === 'auto', duplicateFrames: 'off' });
     const device = await request('prepare');
     if (!device.gpu?.includes(expected)) throw Error('Unexpected host: ' + JSON.stringify(device));
     await request('start');
     await sleep(5500);
     const first = await request('snapshot');
     const start = performance.now();
-    await sleep(10000);
+    const samples = [];
+    let timer;
+    if (factor === 'auto') timer = setInterval(async () => {
+      try {
+        const state = await request('snapshot');
+        samples.push({ms:performance.now()-start, pool:state.status.pool, factor:state.status.factor, rate:state.status.rateLabel,
+          mids:state.status.pacer?.counters.presented_mids, returned:state.stream?.returned});
+      } catch {}
+    }, 1000);
+    await sleep(sampleSeconds * 1000);
+    clearInterval(timer);
     const last = await request('snapshot');
     const seconds = (performance.now() - start) / 1000;
+    const mids = last.status.pacer.counters.presented_mids - first.status.pacer.counters.presented_mids;
+    if (method === 'flyhigh') {
+      if (mids <= 0 || last.errors.length || last.status.res !== res || last.status.fgMethod !== method) {
+        throw Error('Incomplete FlyHigh sample: ' + JSON.stringify(last.status));
+      }
+      await request('stop');
+      await submit({device, res, canvas4k, factor, seconds, presented_intermediates:mids,
+        presented_sources:last.status.pacer.counters.presented_sources-first.status.pacer.counters.presented_sources,
+        callback_hz:last.status.browserCallbackHz, pool:last.status.pool, counters:last.status.pacer.counters});
+      return;
+    }
     const completed = last.stream.returned - first.stream.returned;
     const phases = last.stream.presentedPhases.map((n, i) => n - first.stream.presentedPhases[i]);
-    const mids = last.status.pacer.counters.presented_mids - first.status.pacer.counters.presented_mids;
-    if (last.errors.length || completed <= 0 || mids <= 0 || phases.reduce((a,b) => a + b, 0) !== mids ||
-        [first, last].some(s => s.status.pool.height !== res || s.status.fgMethod !== 'metalFX')) {
-      throw Error('Incomplete sample: ' + JSON.stringify({ phases, completed, mids, errors: last.errors, pool: last.status.pool }));
+    if (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
+        (completed <= 0 || mids <= 0 || phases.reduce((a,b) => a + b, 0) !== mids)) ||
+        [first, last].some(s => (factor !== 'auto' && Math.abs(s.status.pool.height-res)>1) || s.status.fgMethod !== method)) {
+      throw Error('Incomplete sample: ' + JSON.stringify({ phases, completed, mids, errors: last.errors, stream:last.stream, pool: last.status.pool }));
     }
     await request('stop');
-    await submit({ device, res, canvas4k, seconds, completed, completed_pairs_per_second: completed / seconds,
+    if (factor === 'auto') {
+      await submit({device, res, canvas4k, seconds, factor, samples, first:first.stream, last:last.stream});
+      return;
+    }
+    await submit({ device, res, canvas4k, factor, seconds, completed, completed_pairs_per_second: completed / seconds,
+      presented_sources:last.status.pacer.counters.presented_sources-first.status.pacer.counters.presented_sources,
       presented_intermediates: mids, presented_by_phase: phases, callback_hz: last.status.browserCallbackHz,
       first: first.stream, last: last.stream, counters: last.status.pacer.counters });
   } catch (err) { await submit({ error: String(err) }); }
@@ -103,25 +134,28 @@ const server = createServer(async (req, res) => {
 const profile = await mkdtemp(join(tmpdir(), 'framegen-vt-playback-'));
 let edge, exited, timeout;
 try {
-  const id = createHash('sha256').update(ext).digest('hex').slice(0, 32).replace(/./g, c => String.fromCharCode(97 + parseInt(c, 16)));
-  const folder = join(profile, 'NativeMessagingHosts');
-  await mkdir(folder);
-  await writeFile(join(folder, 'org.framegen.metalfx.json'), JSON.stringify({ name: 'org.framegen.metalfx', description: 'Framegen benchmark',
-    type: 'stdio', path: host, allowed_origins: [`chrome-extension://${id}/`] }));
+  if (!windows && !pure) {
+    const id = createHash('sha256').update(ext).digest('hex').slice(0, 32).replace(/./g, c => String.fromCharCode(97 + parseInt(c, 16)));
+    const folder = join(profile, 'NativeMessagingHosts');
+    await mkdir(folder);
+    await writeFile(join(folder, 'org.framegen.metalfx.json'), JSON.stringify({ name: 'org.framegen.metalfx', description: 'Framegen benchmark',
+      type: 'stdio', path: host, allowed_origins: [`chrome-extension://${id}/`] }));
+  }
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
-  edge = spawn(process.env.EDGE_PATH || '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    ['--headless=new', '--enable-gpu', '--use-angle=metal', '--fake-vsync-rate=120', '--force-device-scale-factor=1',
+  edge = spawn(process.env.EDGE_PATH || (onWindows ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
+    ['--headless=new', '--enable-gpu', onWindows ? '--use-angle=d3d11' : '--use-angle=metal', '--fake-vsync-rate=120', '--force-device-scale-factor=1',
       '--window-size=3880,2250', '--no-first-run', '--disable-sync', '--disable-background-networking', '--autoplay-policy=no-user-gesture-required',
       '--user-data-dir=' + profile, '--disable-extensions-except=' + ext, '--load-extension=' + ext,
       `http://127.0.0.1:${server.address().port}/?framegenProductBench=1&framegenBenchToken=${token}`], { stdio: 'ignore' });
   exited = new Promise(resolve => edge.once('close', resolve));
   edge.once('error', err => finish({ error: String(err) }));
   edge.once('exit', () => finish({ error: 'Edge exited before reporting' }));
-  timeout = setTimeout(() => finish({ error: 'Edge benchmark timed out' }), 80000);
+  timeout = setTimeout(() => finish({ error: 'Edge benchmark timed out' }), 70000 + sampleSeconds * 1000);
   const data = await result;
   if (data.error) throw Error(data.error);
   await writeFile(report, JSON.stringify(data, null, 2) + '\n');
-  console.log(`${data.completed_pairs_per_second.toFixed(2)} pairs/s, ${data.presented_intermediates} intermediate presentations`);
+  console.log(pure ? `${data.presented_intermediates} FlyHigh intermediate presentations` : data.factor === 'auto' ? `${data.samples.length} Auto samples` :
+    `${data.completed_pairs_per_second.toFixed(2)} pairs/s, ${data.presented_intermediates} intermediate presentations`);
 } finally {
   clearTimeout(timeout);
   edge?.kill();

@@ -1,0 +1,1890 @@
+{
+  "revision": "3e78f69",
+  "cpu": "Ryzen 7 9800X3D",
+  "browser": "Microsoft Edge 158.0.4370.33, headless, ANGLE D3D11",
+  "playback": {
+    "fixture": "Bosphorus H.264 30 fps, 5 s scene repeated in a single continuous file. Matching native input and canvas, requested 4x, SR and repeat filtering off; 5.5 s warmup, 7 consecutive 10 s windows. High callback rate. p95/p99 are wall-clock intervals (ms) between calls that presented a source or generated frame in the extension, not physical scanout.",
+    "runs": [
+      {
+        "adapter": {
+          "actualVendor": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "engine": "WebGL 2",
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "timestamps": true
+        },
+        "blocks": [
+          {
+            "fps": 119.7928124312544,
+            "pair": 2.8,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 118.69050475961868,
+            "pair": 2.8,
+            "mid": 1.3,
+            "factor": 4
+          },
+          {
+            "fps": 119.28807119288071,
+            "pair": 2.8,
+            "mid": 1.1,
+            "factor": 4
+          },
+          {
+            "fps": 118.89048876089858,
+            "pair": 2.9,
+            "mid": 1.4,
+            "factor": 4
+          },
+          {
+            "fps": 118.59169858109988,
+            "pair": 2.7,
+            "mid": 1.1,
+            "factor": 4
+          },
+          {
+            "fps": 118.27279725663043,
+            "pair": 2.7,
+            "mid": 1.2,
+            "factor": 4
+          },
+          {
+            "fps": 118.88929996300443,
+            "pair": 2.6,
+            "mid": 1,
+            "factor": 4
+          }
+        ],
+        "p95": 18.79999999993015,
+        "p99": 20.199999999953434,
+        "method": "flowWebGL",
+        "seconds": 70.0075,
+        "pool": {
+          "width": 1920,
+          "height": 1080,
+          "video": false
+        },
+        "requested": 4,
+        "factor": 4,
+        "sourceHz": 29.999999999999996,
+        "callbackHz": 178.1996029247986,
+        "pair": 2.6,
+        "mid": 1,
+        "present": 0,
+        "sources": 2081,
+        "mids": 6244,
+        "drops": 0,
+        "ticks": 12526,
+        "gpuSkipped": 0,
+        "errors": [],
+        "rate": "4× source",
+        "plan": null,
+        "stream": {
+          "inputs": 6,
+          "outputs": 9,
+          "flowGenerated": 6693
+        }
+      },
+      {
+        "adapter": {
+          "actualVendor": "amd",
+          "actualDescription": "",
+          "engine": "portable-f16",
+          "gpu": "amd rdna-2",
+          "timestamps": true
+        },
+        "blocks": [
+          {
+            "fps": 118.99286042837319,
+            "pair": 5,
+            "mid": 2.6,
+            "factor": 4
+          },
+          {
+            "fps": 118.98215267709844,
+            "pair": 4.9,
+            "mid": 2.6,
+            "factor": 4
+          },
+          {
+            "fps": 118.19054475642031,
+            "pair": 4.9,
+            "mid": 2.6,
+            "factor": 4
+          },
+          {
+            "fps": 118.26688527212326,
+            "pair": 5.3,
+            "mid": 2.5,
+            "factor": 4
+          },
+          {
+            "fps": 117.67881781279452,
+            "pair": 4.9,
+            "mid": 2.6,
+            "factor": 4
+          },
+          {
+            "fps": 117.1929684218936,
+            "pair": 4.8,
+            "mid": 2.6,
+            "factor": 4
+          },
+          {
+            "fps": 118.79168458207981,
+            "pair": 4.7,
+            "mid": 2.6,
+            "factor": 4
+          }
+        ],
+        "p95": 11.800000000046566,
+        "p99": 12.599999999976717,
+        "method": "flowLegacy",
+        "seconds": 70.00910000000009,
+        "pool": {
+          "width": 1920,
+          "height": 1080,
+          "video": false
+        },
+        "requested": 4,
+        "factor": 4,
+        "sourceHz": 29.999999999999996,
+        "callbackHz": 178.8432267884303,
+        "pair": 4.7,
+        "mid": 2.6,
+        "present": 0,
+        "sources": 2081,
+        "mids": 6201,
+        "drops": 0,
+        "ticks": 12539,
+        "gpuSkipped": 0,
+        "errors": [],
+        "rate": "4× source",
+        "plan": null,
+        "stream": {
+          "inputs": 12,
+          "outputs": 8,
+          "flowGenerated": 6620
+        }
+      },
+      {
+        "adapter": {
+          "actualVendor": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "engine": "WebGL 2",
+          "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "timestamps": true
+        },
+        "blocks": [
+          {
+            "fps": 20.5072320190212,
+            "pair": 12.4,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 20.48574861622703,
+            "pair": 14,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 20.869357820046556,
+            "pair": 12.4,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 21.968845989442872,
+            "pair": 12.9,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 22.135211711002828,
+            "pair": 13.1,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 21.426233248355885,
+            "pair": 12.7,
+            "mid": 3.7,
+            "factor": 4
+          },
+          {
+            "fps": 21.878818937990204,
+            "pair": 12.7,
+            "mid": 3.7,
+            "factor": 4
+          }
+        ],
+        "p95": 84.80000000004657,
+        "p99": 91.19999999995343,
+        "method": "flowWebGL",
+        "seconds": 70.80890000000002,
+        "pool": {
+          "width": 3840,
+          "height": 2160,
+          "video": false
+        },
+        "requested": 4,
+        "factor": 4,
+        "sourceHz": 29.999999999999996,
+        "callbackHz": 178.2213746037865,
+        "pair": 12.9,
+        "mid": 3.7,
+        "present": 0,
+        "sources": 1157,
+        "mids": 354,
+        "drops": 0,
+        "ticks": 1670,
+        "gpuSkipped": 0,
+        "errors": [],
+        "rate": "4× source",
+        "plan": null,
+        "stream": {
+          "inputs": 9,
+          "outputs": 12,
+          "flowGenerated": 2446
+        }
+      },
+      {
+        "adapter": {
+          "actualVendor": "amd",
+          "actualDescription": "",
+          "engine": "portable-f16",
+          "gpu": "amd rdna-2",
+          "timestamps": true
+        },
+        "blocks": [
+          {
+            "fps": 41.795820417958204,
+            "pair": 23.2,
+            "mid": 10.6,
+            "factor": 2
+          },
+          {
+            "fps": 42.29619334259907,
+            "pair": 22,
+            "mid": 10.7,
+            "factor": 2
+          },
+          {
+            "fps": 42.193670949357596,
+            "pair": 22.4,
+            "mid": 10.5,
+            "factor": 2
+          },
+          {
+            "fps": 42.59701820872509,
+            "pair": 22.8,
+            "mid": 10.3,
+            "factor": 2
+          },
+          {
+            "fps": 42.69658427325844,
+            "pair": 22.5,
+            "mid": 10.6,
+            "factor": 2
+          },
+          {
+            "fps": 42.79443672322578,
+            "pair": 23.1,
+            "mid": 10.5,
+            "factor": 2
+          },
+          {
+            "fps": 42.396608271338586,
+            "pair": 22.2,
+            "mid": 10.3,
+            "factor": 2
+          }
+        ],
+        "p95": 66.5,
+        "p99": 70.40000000002328,
+        "method": "flowLegacy",
+        "seconds": 70.00770000000007,
+        "pool": {
+          "width": 3840,
+          "height": 2160,
+          "video": false
+        },
+        "requested": 4,
+        "factor": 2,
+        "sourceHz": 29.999999999999996,
+        "callbackHz": 177.2593681116821,
+        "pair": 22.2,
+        "mid": 10.3,
+        "present": 0,
+        "sources": 1687,
+        "mids": 1281,
+        "drops": 0,
+        "ticks": 12528,
+        "gpuSkipped": 0,
+        "errors": [],
+        "rate": "4× source",
+        "plan": null,
+        "stream": {
+          "inputs": 12,
+          "outputs": 4,
+          "flowGenerated": 1364
+        }
+      }
+    ]
+  },
+  "quality": {
+    "fixture": "Beauty, Bosphorus and Jockey, 120 fps UVG source. Four isolated pairs per scene starting at indices 12,156,300,444. Inputs n and n+4. Actual n+1,n+2,n+3 compared independently with 1/4,1/2,3/4 outputs. Motion mask RGB endpoint L1 > 48. WebGL batches 3 outputs, WebGPU generates individually. Optional GPU timestamps in milliseconds.",
+    "samples": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "gpu": [
+          "amd",
+          "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        ],
+        "rows": [
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 3.866624,
+            "wPairMs": 6.684672,
+            "gTripleMs": 6.95884,
+            "gPairMs": 23.87855,
+            "webgl": {
+              "psnr": 33.755632996161125,
+              "motionPsnr": 27.044261827728157
+            },
+            "legacy": {
+              "psnr": 33.62293990530605,
+              "motionPsnr": 26.635794861678455
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 6.684672,
+            "gTripleMs": 6.95884,
+            "gPairMs": 23.87855,
+            "webgl": {
+              "psnr": 32.351525964945075,
+              "motionPsnr": 26.421866842820798
+            },
+            "legacy": {
+              "psnr": 32.05258865697576,
+              "motionPsnr": 25.492777822930428
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 2.62144,
+            "wPairMs": 6.684672,
+            "gTripleMs": 6.95884,
+            "gPairMs": 23.87855,
+            "webgl": {
+              "psnr": 33.68315177355371,
+              "motionPsnr": 27.745438804791654
+            },
+            "legacy": {
+              "psnr": 33.329832710386604,
+              "motionPsnr": 26.762456822559535
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.832704,
+            "gTripleMs": 2.2676,
+            "gPairMs": 3.929,
+            "webgl": {
+              "psnr": 34.86454835204925,
+              "motionPsnr": 27.27235205909682
+            },
+            "legacy": {
+              "psnr": 34.14803636453785,
+              "motionPsnr": 26.24315301489311
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.832704,
+            "gTripleMs": 2.2676,
+            "gPairMs": 3.929,
+            "webgl": {
+              "psnr": 33.32274684408608,
+              "motionPsnr": 25.897778789193676
+            },
+            "legacy": {
+              "psnr": 32.75987037660041,
+              "motionPsnr": 25.351576911035345
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.832704,
+            "gTripleMs": 2.2676,
+            "gPairMs": 3.929,
+            "webgl": {
+              "psnr": 34.64410290010417,
+              "motionPsnr": 28.20331271719641
+            },
+            "legacy": {
+              "psnr": 33.98732275570853,
+              "motionPsnr": 27.30088281266033
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.505024,
+            "gTripleMs": 2.30484,
+            "gPairMs": 3.82788,
+            "webgl": {
+              "psnr": 33.02866564277116,
+              "motionPsnr": 24.019679979189977
+            },
+            "legacy": {
+              "psnr": 33.46622778508652,
+              "motionPsnr": 24.75580587845213
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.505024,
+            "gTripleMs": 2.30484,
+            "gPairMs": 3.82788,
+            "webgl": {
+              "psnr": 32.075432190007014,
+              "motionPsnr": 23.01119230483234
+            },
+            "legacy": {
+              "psnr": 32.01983323113084,
+              "motionPsnr": 23.139567077772018
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.505024,
+            "gTripleMs": 2.30484,
+            "gPairMs": 3.82788,
+            "webgl": {
+              "psnr": 33.214824470989186,
+              "motionPsnr": 24.47221989637557
+            },
+            "legacy": {
+              "psnr": 33.23402067674111,
+              "motionPsnr": 24.810941675330312
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.963776,
+            "gTripleMs": 2.30508,
+            "gPairMs": 4.21196,
+            "webgl": {
+              "psnr": 33.25263995700319,
+              "motionPsnr": 26.501410334051346
+            },
+            "legacy": {
+              "psnr": 33.0560177048939,
+              "motionPsnr": 26.317476857042582
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.963776,
+            "gTripleMs": 2.30508,
+            "gPairMs": 4.21196,
+            "webgl": {
+              "psnr": 32.11470535425706,
+              "motionPsnr": 25.323773766336824
+            },
+            "legacy": {
+              "psnr": 31.716045799487027,
+              "motionPsnr": 25.014181638314593
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.963776,
+            "gTripleMs": 2.30508,
+            "gPairMs": 4.21196,
+            "webgl": {
+              "psnr": 33.25240035763675,
+              "motionPsnr": 27.038676113788473
+            },
+            "legacy": {
+              "psnr": 32.779716295709036,
+              "motionPsnr": 26.565874679589214
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 2.62144,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21984,
+            "gPairMs": 3.0178,
+            "webgl": {
+              "psnr": 42.90340831625687,
+              "motionPsnr": 36.4212476438192
+            },
+            "legacy": {
+              "psnr": 41.833452523344945,
+              "motionPsnr": 35.483658843998995
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 2.62144,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21984,
+            "gPairMs": 3.0178,
+            "webgl": {
+              "psnr": 41.00611765057154,
+              "motionPsnr": 34.86586236716958
+            },
+            "legacy": {
+              "psnr": 39.893554841989086,
+              "motionPsnr": 33.73802819747453
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21984,
+            "gPairMs": 3.0178,
+            "webgl": {
+              "psnr": 42.95232739060619,
+              "motionPsnr": 36.875352699696705
+            },
+            "legacy": {
+              "psnr": 41.929624543790275,
+              "motionPsnr": 35.809814612266514
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21644,
+            "gPairMs": 2.92904,
+            "webgl": {
+              "psnr": 43.70745636108335,
+              "motionPsnr": 36.44561228938881
+            },
+            "legacy": {
+              "psnr": 42.56192308245292,
+              "motionPsnr": 35.349394711258114
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21644,
+            "gPairMs": 2.92904,
+            "webgl": {
+              "psnr": 41.426358091540024,
+              "motionPsnr": 34.24586337160314
+            },
+            "legacy": {
+              "psnr": 40.312073696434744,
+              "motionPsnr": 33.18033489561461
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.980736,
+            "gTripleMs": 2.21644,
+            "gPairMs": 2.92904,
+            "webgl": {
+              "psnr": 43.663860125120195,
+              "motionPsnr": 36.64920280039408
+            },
+            "legacy": {
+              "psnr": 42.616259113404226,
+              "motionPsnr": 35.57979902510708
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.849664,
+            "gTripleMs": 2.2102,
+            "gPairMs": 2.74824,
+            "webgl": {
+              "psnr": 43.49324861038685,
+              "motionPsnr": 36.77156161790122
+            },
+            "legacy": {
+              "psnr": 42.48054118154255,
+              "motionPsnr": 35.66482663629988
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 2.62144,
+            "wPairMs": 4.849664,
+            "gTripleMs": 2.2102,
+            "gPairMs": 2.74824,
+            "webgl": {
+              "psnr": 41.201410090093155,
+              "motionPsnr": 34.47023923576736
+            },
+            "legacy": {
+              "psnr": 40.19212324258285,
+              "motionPsnr": 33.340227661992365
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.849664,
+            "gTripleMs": 2.2102,
+            "gPairMs": 2.74824,
+            "webgl": {
+              "psnr": 43.091314121412545,
+              "motionPsnr": 36.11899384069727
+            },
+            "legacy": {
+              "psnr": 42.1192950401721,
+              "motionPsnr": 34.98288004445585
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.784128,
+            "gTripleMs": 2.2094,
+            "gPairMs": 3.12244,
+            "webgl": {
+              "psnr": 43.387661115474465,
+              "motionPsnr": 35.287530545429206
+            },
+            "legacy": {
+              "psnr": 42.16315339319881,
+              "motionPsnr": 33.894353283885295
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.784128,
+            "gTripleMs": 2.2094,
+            "gPairMs": 3.12244,
+            "webgl": {
+              "psnr": 41.096511475797335,
+              "motionPsnr": 33.249497786161434
+            },
+            "legacy": {
+              "psnr": 39.94670752882792,
+              "motionPsnr": 31.878477777747843
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 4.784128,
+            "gTripleMs": 2.2094,
+            "gPairMs": 3.12244,
+            "webgl": {
+              "psnr": 43.33885166017696,
+              "motionPsnr": 35.31660738712394
+            },
+            "legacy": {
+              "psnr": 42.349752468732795,
+              "motionPsnr": 34.16868790004327
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.177344,
+            "gTripleMs": 2.21216,
+            "gPairMs": 3.47592,
+            "webgl": {
+              "psnr": 31.109591824959274,
+              "motionPsnr": 27.831471449140576
+            },
+            "legacy": {
+              "psnr": 30.372085129969882,
+              "motionPsnr": 26.683046397084563
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.177344,
+            "gTripleMs": 2.21216,
+            "gPairMs": 3.47592,
+            "webgl": {
+              "psnr": 31.091263107585053,
+              "motionPsnr": 28.42941657188828
+            },
+            "legacy": {
+              "psnr": 29.741569395086902,
+              "motionPsnr": 26.64361241294943
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.177344,
+            "gTripleMs": 2.21216,
+            "gPairMs": 3.47592,
+            "webgl": {
+              "psnr": 31.47982675736251,
+              "motionPsnr": 29.477690121643075
+            },
+            "legacy": {
+              "psnr": 30.91063278566573,
+              "motionPsnr": 28.38078322851792
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.24288,
+            "gTripleMs": 2.34136,
+            "gPairMs": 3.43684,
+            "webgl": {
+              "psnr": 28.07957791046924,
+              "motionPsnr": 26.524865035020383
+            },
+            "legacy": {
+              "psnr": 27.696340578935935,
+              "motionPsnr": 25.96521123912681
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.24288,
+            "gTripleMs": 2.34136,
+            "gPairMs": 3.43684,
+            "webgl": {
+              "psnr": 26.79370779723723,
+              "motionPsnr": 25.34569348239732
+            },
+            "legacy": {
+              "psnr": 26.129005567167347,
+              "motionPsnr": 24.458856696120307
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.24288,
+            "gTripleMs": 2.34136,
+            "gPairMs": 3.43684,
+            "webgl": {
+              "psnr": 27.251783898533837,
+              "motionPsnr": 25.950415977264406
+            },
+            "legacy": {
+              "psnr": 26.783734344032162,
+              "motionPsnr": 25.20944456010815
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 2.62144,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.01792,
+            "gPairMs": 3.76144,
+            "webgl": {
+              "psnr": 20.557275955206514,
+              "motionPsnr": 18.674557569239557
+            },
+            "legacy": {
+              "psnr": 19.524472587786658,
+              "motionPsnr": 17.372057334718402
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 2.752512,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.01792,
+            "gPairMs": 3.76144,
+            "webgl": {
+              "psnr": 20.35420504010025,
+              "motionPsnr": 18.26813716173717
+            },
+            "legacy": {
+              "psnr": 19.15430684595025,
+              "motionPsnr": 16.919008559466675
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 2.686976,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.01792,
+            "gPairMs": 3.76144,
+            "webgl": {
+              "psnr": 21.399123229322022,
+              "motionPsnr": 19.446743604126628
+            },
+            "legacy": {
+              "psnr": 19.733814511311266,
+              "motionPsnr": 17.619785802172526
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 2.555904,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.11788,
+            "gPairMs": 4.244,
+            "webgl": {
+              "psnr": 24.861123422263127,
+              "motionPsnr": 20.058424724111564
+            },
+            "legacy": {
+              "psnr": 24.74411694079931,
+              "motionPsnr": 20.03697674851114
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 3.407872,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.11788,
+            "gPairMs": 4.244,
+            "webgl": {
+              "psnr": 26.23498758406665,
+              "motionPsnr": 21.288944645432647
+            },
+            "legacy": {
+              "psnr": 25.484148907155827,
+              "motionPsnr": 20.37697702688544
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 2.686976,
+            "wPairMs": 5.308416,
+            "gTripleMs": 3.11788,
+            "gPairMs": 4.244,
+            "webgl": {
+              "psnr": 26.843462229664592,
+              "motionPsnr": 21.962595112444664
+            },
+            "legacy": {
+              "psnr": 26.44818242667047,
+              "motionPsnr": 21.533692218435753
+            }
+          }
+        ]
+      },
+      {
+        "width": 3840,
+        "height": 2160,
+        "gpu": [
+          "amd",
+          "ANGLE (AMD, AMD Radeon(TM) Graphics (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        ],
+        "rows": [
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 14.09024,
+            "wPairMs": 30.081024,
+            "gTripleMs": 23.34852,
+            "gPairMs": 19.05957,
+            "webgl": {
+              "psnr": 33.2688151261587,
+              "motionPsnr": 26.380048129557213
+            },
+            "legacy": {
+              "psnr": 32.664532201276735,
+              "motionPsnr": 25.375666850878744
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 10.223616,
+            "wPairMs": 30.081024,
+            "gTripleMs": 23.34852,
+            "gPairMs": 19.05957,
+            "webgl": {
+              "psnr": 32.03122963661014,
+              "motionPsnr": 26.182616670753657
+            },
+            "legacy": {
+              "psnr": 31.263127569088475,
+              "motionPsnr": 24.57255638675627
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 10.223616,
+            "wPairMs": 30.081024,
+            "gTripleMs": 23.34852,
+            "gPairMs": 19.05957,
+            "webgl": {
+              "psnr": 33.37308917996208,
+              "motionPsnr": 27.66307068254756
+            },
+            "legacy": {
+              "psnr": 32.74077019766162,
+              "motionPsnr": 26.601891387156883
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 10.15808,
+            "wPairMs": 25.296896,
+            "gTripleMs": 9.42752,
+            "gPairMs": 16.30888,
+            "webgl": {
+              "psnr": 34.48589768006518,
+              "motionPsnr": 26.977965481040723
+            },
+            "legacy": {
+              "psnr": 33.800468754976784,
+              "motionPsnr": 26.145401785950064
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 10.15808,
+            "wPairMs": 25.296896,
+            "gTripleMs": 9.42752,
+            "gPairMs": 16.30888,
+            "webgl": {
+              "psnr": 32.970316253998085,
+              "motionPsnr": 25.658153432602063
+            },
+            "legacy": {
+              "psnr": 32.219514006064436,
+              "motionPsnr": 24.8669147103155
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 25.296896,
+            "gTripleMs": 9.42752,
+            "gPairMs": 16.30888,
+            "webgl": {
+              "psnr": 34.064430844318316,
+              "motionPsnr": 27.940179161230688
+            },
+            "legacy": {
+              "psnr": 33.37533553730542,
+              "motionPsnr": 27.057831946749108
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 10.223616,
+            "wPairMs": 26.345472,
+            "gTripleMs": 9.52883,
+            "gPairMs": 16.09808,
+            "webgl": {
+              "psnr": 32.900487398847254,
+              "motionPsnr": 23.965569705553463
+            },
+            "legacy": {
+              "psnr": 33.160327410327795,
+              "motionPsnr": 24.481336052801904
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 10.289152,
+            "wPairMs": 26.345472,
+            "gTripleMs": 9.52883,
+            "gPairMs": 16.09808,
+            "webgl": {
+              "psnr": 31.869751645309755,
+              "motionPsnr": 22.897552692781314
+            },
+            "legacy": {
+              "psnr": 31.798997893080866,
+              "motionPsnr": 23.034004526582656
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 10.223616,
+            "wPairMs": 26.345472,
+            "gTripleMs": 9.52883,
+            "gPairMs": 16.09808,
+            "webgl": {
+              "psnr": 33.10509687444244,
+              "motionPsnr": 24.7324128897627
+            },
+            "legacy": {
+              "psnr": 33.065706840557965,
+              "motionPsnr": 24.97667460729135
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 10.944512,
+            "wPairMs": 26.148864,
+            "gTripleMs": 9.47623,
+            "gPairMs": 16.38332,
+            "webgl": {
+              "psnr": 33.21127513999769,
+              "motionPsnr": 26.584299450632244
+            },
+            "legacy": {
+              "psnr": 32.86165177605292,
+              "motionPsnr": 26.218408710366447
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 10.223616,
+            "wPairMs": 26.148864,
+            "gTripleMs": 9.47623,
+            "gPairMs": 16.38332,
+            "webgl": {
+              "psnr": 31.907894776108478,
+              "motionPsnr": 25.300404169401233
+            },
+            "legacy": {
+              "psnr": 31.252486961398954,
+              "motionPsnr": 24.565455104764503
+            }
+          },
+          {
+            "scene": "Beauty",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 26.148864,
+            "gTripleMs": 9.47623,
+            "gPairMs": 16.38332,
+            "webgl": {
+              "psnr": 32.80988456558035,
+              "motionPsnr": 26.891573785647914
+            },
+            "legacy": {
+              "psnr": 32.17237329448579,
+              "motionPsnr": 26.19393522010697
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 10.092544,
+            "wPairMs": 22.872064,
+            "gTripleMs": 8.70112,
+            "gPairMs": 12.00708,
+            "webgl": {
+              "psnr": 43.421875351887294,
+              "motionPsnr": 36.80085788768481
+            },
+            "legacy": {
+              "psnr": 43.01562104946562,
+              "motionPsnr": 36.56613587163642
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.872064,
+            "gTripleMs": 8.70112,
+            "gPairMs": 12.00708,
+            "webgl": {
+              "psnr": 41.590403556074534,
+              "motionPsnr": 35.355039410451546
+            },
+            "legacy": {
+              "psnr": 41.0894640775274,
+              "motionPsnr": 34.821388837515855
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.872064,
+            "gTripleMs": 8.70112,
+            "gPairMs": 12.00708,
+            "webgl": {
+              "psnr": 43.65506559862742,
+              "motionPsnr": 37.711920745596366
+            },
+            "legacy": {
+              "psnr": 43.10349933456287,
+              "motionPsnr": 36.991458640158605
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 10.092544,
+            "wPairMs": 23.068672,
+            "gTripleMs": 8.80952,
+            "gPairMs": 11.832,
+            "webgl": {
+              "psnr": 43.823424516591245,
+              "motionPsnr": 36.51087310397887
+            },
+            "legacy": {
+              "psnr": 43.223569477607825,
+              "motionPsnr": 35.78568832163516
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 10.15808,
+            "wPairMs": 23.068672,
+            "gTripleMs": 8.80952,
+            "gPairMs": 11.832,
+            "webgl": {
+              "psnr": 41.53106839777723,
+              "motionPsnr": 34.406556039440346
+            },
+            "legacy": {
+              "psnr": 40.89903985570791,
+              "motionPsnr": 33.59324897882344
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 10.092544,
+            "wPairMs": 23.068672,
+            "gTripleMs": 8.80952,
+            "gPairMs": 11.832,
+            "webgl": {
+              "psnr": 43.96384193707382,
+              "motionPsnr": 37.06836808729642
+            },
+            "legacy": {
+              "psnr": 43.30937146569673,
+              "motionPsnr": 36.17340648260926
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 10.092544,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.71176,
+            "gPairMs": 12.14392,
+            "webgl": {
+              "psnr": 43.48715914384034,
+              "motionPsnr": 36.96828292661778
+            },
+            "legacy": {
+              "psnr": 42.68199961425737,
+              "motionPsnr": 35.94325568219174
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 10.092544,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.71176,
+            "gPairMs": 12.14392,
+            "webgl": {
+              "psnr": 40.9718884028878,
+              "motionPsnr": 34.22132593027925
+            },
+            "legacy": {
+              "psnr": 40.24692977352835,
+              "motionPsnr": 33.29391789887141
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.71176,
+            "gPairMs": 12.14392,
+            "webgl": {
+              "psnr": 43.073395860475905,
+              "motionPsnr": 36.23093556820698
+            },
+            "legacy": {
+              "psnr": 42.43386674565489,
+              "motionPsnr": 35.459583615329514
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.75848,
+            "gPairMs": 12.41204,
+            "webgl": {
+              "psnr": 43.60507172917623,
+              "motionPsnr": 35.664434644034706
+            },
+            "legacy": {
+              "psnr": 42.82323846944648,
+              "motionPsnr": 34.64018074864321
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 10.092544,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.75848,
+            "gPairMs": 12.41204,
+            "webgl": {
+              "psnr": 41.31928853740593,
+              "motionPsnr": 33.537867416599866
+            },
+            "legacy": {
+              "psnr": 40.54227804693319,
+              "motionPsnr": 32.50472092601107
+            }
+          },
+          {
+            "scene": "Bosphorus",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.216704,
+            "gTripleMs": 8.75848,
+            "gPairMs": 12.41204,
+            "webgl": {
+              "psnr": 43.62668422547546,
+              "motionPsnr": 36.079519115481055
+            },
+            "legacy": {
+              "psnr": 42.798403806379504,
+              "motionPsnr": 34.81420924468353
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.25,
+            "wMidMs": 10.092544,
+            "wPairMs": 22.675456,
+            "gTripleMs": 8.8552,
+            "gPairMs": 14.75356,
+            "webgl": {
+              "psnr": 30.968770549264693,
+              "motionPsnr": 27.717451929804547
+            },
+            "legacy": {
+              "psnr": 29.639276683072872,
+              "motionPsnr": 25.965499267711323
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.5,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.675456,
+            "gTripleMs": 8.8552,
+            "gPairMs": 14.75356,
+            "webgl": {
+              "psnr": 30.760972491513783,
+              "motionPsnr": 28.190191882844815
+            },
+            "legacy": {
+              "psnr": 29.106667494021043,
+              "motionPsnr": 25.88874615677351
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 12,
+            "phase": 0.75,
+            "wMidMs": 10.15808,
+            "wPairMs": 22.675456,
+            "gTripleMs": 8.8552,
+            "gPairMs": 14.75356,
+            "webgl": {
+              "psnr": 31.105314415909934,
+              "motionPsnr": 29.12485232802944
+            },
+            "legacy": {
+              "psnr": 30.94480501991436,
+              "motionPsnr": 28.065893533800782
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.25,
+            "wMidMs": 10.223616,
+            "wPairMs": 24.182784,
+            "gTripleMs": 10.15616,
+            "gPairMs": 14.785,
+            "webgl": {
+              "psnr": 27.87488897597592,
+              "motionPsnr": 26.491948425287127
+            },
+            "legacy": {
+              "psnr": 27.405553350429916,
+              "motionPsnr": 25.652114798027604
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.5,
+            "wMidMs": 10.223616,
+            "wPairMs": 24.182784,
+            "gTripleMs": 10.15616,
+            "gPairMs": 14.785,
+            "webgl": {
+              "psnr": 26.579782709156138,
+              "motionPsnr": 25.31727934201928
+            },
+            "legacy": {
+              "psnr": 25.69251737200309,
+              "motionPsnr": 24.086203149883477
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 156,
+            "phase": 0.75,
+            "wMidMs": 10.354688,
+            "wPairMs": 24.182784,
+            "gTripleMs": 10.15616,
+            "gPairMs": 14.785,
+            "webgl": {
+              "psnr": 27.03651284999408,
+              "motionPsnr": 25.86352532078291
+            },
+            "legacy": {
+              "psnr": 26.564562586145346,
+              "motionPsnr": 25.07294287084936
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.25,
+            "wMidMs": 11.206656,
+            "wPairMs": 22.872064,
+            "gTripleMs": 13.10284,
+            "gPairMs": 14.96056,
+            "webgl": {
+              "psnr": 20.044006482121553,
+              "motionPsnr": 18.14442770009043
+            },
+            "legacy": {
+              "psnr": 19.679392919964545,
+              "motionPsnr": 17.713193844153263
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.5,
+            "wMidMs": 11.206656,
+            "wPairMs": 22.872064,
+            "gTripleMs": 13.10284,
+            "gPairMs": 14.96056,
+            "webgl": {
+              "psnr": 19.65151838957054,
+              "motionPsnr": 17.681274077026828
+            },
+            "legacy": {
+              "psnr": 18.927204183967564,
+              "motionPsnr": 16.73116793595544
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 300,
+            "phase": 0.75,
+            "wMidMs": 11.075584,
+            "wPairMs": 22.872064,
+            "gTripleMs": 13.10284,
+            "gPairMs": 14.96056,
+            "webgl": {
+              "psnr": 20.460285896485004,
+              "motionPsnr": 18.613342044471214
+            },
+            "legacy": {
+              "psnr": 19.745993185775962,
+              "motionPsnr": 17.631261558167818
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.25,
+            "wMidMs": 10.616832,
+            "wPairMs": 25.165824,
+            "gTripleMs": 13.06886,
+            "gPairMs": 16.27976,
+            "webgl": {
+              "psnr": 24.753181473230043,
+              "motionPsnr": 20.048556976886836
+            },
+            "legacy": {
+              "psnr": 24.655356633897867,
+              "motionPsnr": 19.883973220126485
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.5,
+            "wMidMs": 10.682368,
+            "wPairMs": 25.165824,
+            "gTripleMs": 13.06886,
+            "gPairMs": 16.27976,
+            "webgl": {
+              "psnr": 26.17167981838971,
+              "motionPsnr": 21.387495554390554
+            },
+            "legacy": {
+              "psnr": 25.592420506291624,
+              "motionPsnr": 20.537255066912202
+            }
+          },
+          {
+            "scene": "Jockey",
+            "pair": 444,
+            "phase": 0.75,
+            "wMidMs": 10.81344,
+            "wPairMs": 25.165824,
+            "gTripleMs": 13.06886,
+            "gPairMs": 16.27976,
+            "webgl": {
+              "psnr": 26.886917575317952,
+              "motionPsnr": 22.24590288083408
+            },
+            "legacy": {
+              "psnr": 26.509423601459968,
+              "motionPsnr": 21.693499911029555
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "diagnostics": {
+    "measurement": "4K WebGL, separate instrumented extension copies. 30 s playback counters after warmup. CPU wall times (including stalls) accumulated since stream creation, in ms. Third run changes only thumbnail 2D context willReadFrequently from true to false.",
+    "runs": [
+      {
+        "name": "diag-4k",
+        "result": {
+          "blocks": [
+            {
+              "fps": 20.57307893929943,
+              "pair": 12.7,
+              "mid": 0,
+              "factor": 4
+            },
+            {
+              "fps": 21.982633719361655,
+              "pair": 13.1,
+              "mid": 0,
+              "factor": 4
+            },
+            {
+              "fps": 22.23337170065613,
+              "pair": 13.8,
+              "mid": 0,
+              "factor": 4
+            }
+          ],
+          "p95": 82.69999999995343,
+          "p99": 93.19999999995343,
+          "method": "flowWebGL",
+          "seconds": 30.36970000000007,
+          "pool": {
+            "width": 3840,
+            "height": 2160,
+            "video": false
+          },
+          "requested": 4,
+          "factor": 4,
+          "sourceHz": 29.999999999999996,
+          "callbackHz": 177.28736386570134,
+          "pair": 13.8,
+          "mid": 0,
+          "present": 0,
+          "sources": 512,
+          "mids": 143,
+          "drops": 0,
+          "ticks": 714,
+          "gpuSkipped": 0,
+          "errors": [],
+          "rate": "4× source",
+          "plan": null,
+          "stream": {
+            "inputs": 8,
+            "outputs": 12,
+            "flowGenerated": 1143,
+            "cpu": {
+              "upload": {
+                "n": 826,
+                "avg": 0.15278450363289145,
+                "p95": 0.2000000000698492,
+                "max": 0.30000000004656613
+              },
+              "thumbnailDraw": {
+                "n": 826,
+                "avg": 42.02312348668193,
+                "p95": 47.90000000002328,
+                "max": 133.90000000002328
+              },
+              "thumbnailRead": {
+                "n": 826,
+                "avg": 0.023002421308351687,
+                "p95": 0.10000000009313226,
+                "max": 0.2000000000698492
+              },
+              "write": {
+                "n": 826,
+                "avg": 42.20556900726496,
+                "p95": 48,
+                "max": 134.09999999997672
+              },
+              "present": {
+                "n": 746,
+                "avg": 0.010723860589188122,
+                "p95": 0.09999999997671694,
+                "max": 3.6000000000931323
+              },
+              "push": {
+                "n": 825,
+                "avg": 0.03878787878674991,
+                "p95": 0.10000000009313226,
+                "max": 0.5
+              },
+              "generate4x": {
+                "n": 381,
+                "avg": 0.028346456693952263,
+                "p95": 0.10000000009313226,
+                "max": 0.2000000000698492
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "diag2-4k",
+        "result": {
+          "blocks": [
+            {
+              "fps": 21.958544630988136,
+              "pair": 14.8,
+              "mid": 4.1,
+              "factor": 2
+            },
+            {
+              "fps": 22.210376687988322,
+              "pair": 12.8,
+              "mid": 4.2,
+              "factor": 2
+            },
+            {
+              "fps": 22.0146896224928,
+              "pair": 13.2,
+              "mid": 5.9,
+              "factor": 2
+            }
+          ],
+          "p95": 82.79999999993015,
+          "p99": 85.89999999990687,
+          "method": "flowWebGL",
+          "seconds": 30.49640000000014,
+          "pool": {
+            "width": 3840,
+            "height": 2160,
+            "video": false
+          },
+          "requested": 2,
+          "factor": 2,
+          "sourceHz": 29.999999999999996,
+          "callbackHz": 24.452527551428204,
+          "pair": 13.2,
+          "mid": 5.9,
+          "present": 0,
+          "sources": 494,
+          "mids": 178,
+          "drops": 0,
+          "ticks": 744,
+          "gpuSkipped": 0,
+          "errors": [],
+          "rate": "2× source",
+          "plan": null,
+          "stream": {
+            "inputs": 9,
+            "outputs": 5,
+            "flowGenerated": 466,
+            "cpu": {
+              "upload": {
+                "n": 855,
+                "avg": 0.16479532163731797,
+                "p95": 0.30000000004656613,
+                "max": 2.5
+              },
+              "thumbnailDraw": {
+                "n": 855,
+                "avg": 40.67894736841901,
+                "p95": 44,
+                "max": 135.5
+              },
+              "thumbnailRead": {
+                "n": 855,
+                "avg": 0.031228070174567184,
+                "p95": 0.10000000009313226,
+                "max": 0.2000000000698492
+              },
+              "write": {
+                "n": 855,
+                "avg": 40.881754385961536,
+                "p95": 44.300000000046566,
+                "max": 138.29999999993015
+              },
+              "present": {
+                "n": 774,
+                "avg": 0.01149870801081722,
+                "p95": 0.09999999997671694,
+                "max": 4.099999999976717
+              },
+              "push": {
+                "n": 854,
+                "avg": 0.04215456674350382,
+                "p95": 0.10000000009313226,
+                "max": 0.5999999999767169
+              },
+              "generate": {
+                "n": 466,
+                "avg": 0.019742489273533975,
+                "p95": 0.10000000009313226,
+                "max": 0.10000000009313226
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "diag-thumb",
+        "result": {
+          "blocks": [
+            {
+              "fps": 42.40029461237532,
+              "pair": 14.4,
+              "mid": 4.7,
+              "factor": 4
+            },
+            {
+              "fps": 30.694717120277307,
+              "pair": 12.1,
+              "mid": 4.7,
+              "factor": 4
+            },
+            {
+              "fps": 29.408281687917082,
+              "pair": 13,
+              "mid": 4.7,
+              "factor": 4
+            }
+          ],
+          "p95": 38.300000000046566,
+          "p99": 69.69999999995343,
+          "method": "flowWebGL",
+          "seconds": 30.284600000000093,
+          "pool": {
+            "width": 3840,
+            "height": 2160,
+            "video": false
+          },
+          "requested": 4,
+          "factor": 4,
+          "sourceHz": 29.999999999999996,
+          "callbackHz": 29.50402713013987,
+          "pair": 12.8,
+          "mid": 4.7,
+          "present": 0,
+          "sources": 361,
+          "mids": 673,
+          "drops": 1,
+          "ticks": 1164,
+          "gpuSkipped": 0,
+          "errors": [],
+          "rate": "4× source",
+          "plan": null,
+          "stream": {
+            "inputs": 9,
+            "outputs": 18,
+            "flowGenerated": 2558,
+            "cpu": {
+              "upload": {
+                "n": 1025,
+                "avg": 0.16282926829304636,
+                "p95": 0.30000000004656613,
+                "max": 1
+              },
+              "thumbnailDraw": {
+                "n": 1025,
+                "avg": 0.03219512195212812,
+                "p95": 0.10000000009313226,
+                "max": 0.4000000001396984
+              },
+              "thumbnailRead": {
+                "n": 1025,
+                "avg": 31.043317073168144,
+                "p95": 36.199999999953434,
+                "max": 122.19999999995343
+              },
+              "write": {
+                "n": 1025,
+                "avg": 31.2440975609742,
+                "p95": 36.39999999990687,
+                "max": 122.5
+              },
+              "present": {
+                "n": 1220,
+                "avg": 0.013606557376743829,
+                "p95": 0.09999999986030161,
+                "max": 8.699999999953434
+              },
+              "push": {
+                "n": 1024,
+                "avg": 0.03369140624704414,
+                "p95": 0.10000000009313226,
+                "max": 0.5
+              },
+              "generate4x": {
+                "n": 716,
+                "avg": 0.024720670389370505,
+                "p95": 0.10000000009313226,
+                "max": 0.30000000004656613
+              },
+              "generate": {
+                "n": 410,
+                "avg": 0.011219512195916983,
+                "p95": 0.10000000009313226,
+                "max": 0.10000000009313226
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
