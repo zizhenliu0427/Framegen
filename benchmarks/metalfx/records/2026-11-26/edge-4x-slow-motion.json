@@ -1,0 +1,1967 @@
+{
+  "method": "Apple M4 Pro, Edge, 720p interpolation and 4K evaluation before video encoding. Consecutive UVG Jockey and ReadySetGo original 120 fps frames 20–56, 4× from real 30 fps endpoints. Nine pairs per clip, three withheld frames per pair. Pixels whose endpoint absolute RGB differences sum to >48 are pooled for motion RGB PSNR. Temporal diagnostic = mean absolute change of RGB reconstruction error between adjacent generated phases within each pair, sampling every fourth row and column on the same motion mask. Screen timing excluded. UI preview crops are downscaled and played at 15 fps; all 74 pictures are shown in order. Native paths include the JPEG bridge; VideoToolbox uses TurboJPEG.",
+  "device": [
+    "apple",
+    {
+      "version": 2,
+      "device": "Apple M4 Pro",
+      "factors": [
+        2,
+        4
+      ]
+    },
+    {
+      "version": 2,
+      "device": "VideoToolbox / Apple M4 Pro",
+      "factors": [
+        2,
+        4
+      ]
+    }
+  ],
+  "summary": {
+    "全部": {
+      "Flow New": {
+        "withheld_frames": 54,
+        "motion_rgb_psnr_db": 28.077,
+        "temporal_rgb_error_change": 6.032
+      },
+      "MetalFX": {
+        "withheld_frames": 54,
+        "motion_rgb_psnr_db": 23.714,
+        "temporal_rgb_error_change": 11.144
+      },
+      "VideoToolbox": {
+        "withheld_frames": 54,
+        "motion_rgb_psnr_db": 27.576,
+        "temporal_rgb_error_change": 8.294
+      }
+    },
+    "Jockey": {
+      "Flow New": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 27.964,
+        "temporal_rgb_error_change": 4.78
+      },
+      "MetalFX": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 23.955,
+        "temporal_rgb_error_change": 10.061
+      },
+      "VideoToolbox": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 29.031,
+        "temporal_rgb_error_change": 6.279
+      }
+    },
+    "ReadySetGo": {
+      "Flow New": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 28.166,
+        "temporal_rgb_error_change": 6.99
+      },
+      "MetalFX": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 23.538,
+        "temporal_rgb_error_change": 11.973
+      },
+      "VideoToolbox": {
+        "withheld_frames": 27,
+        "motion_rgb_psnr_db": 26.722,
+        "temporal_rgb_error_change": 9.836
+      }
+    }
+  },
+  "per_frame": [
+    {
+      "scene": "Jockey",
+      "i": 1,
+      "method": "Flow New",
+      "total": 1311948721,
+      "motion": 819027751,
+      "count": 7401672,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 1,
+      "method": "MetalFX",
+      "total": 5253521206,
+      "motion": 2309819315,
+      "count": 7401672,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 1,
+      "method": "VideoToolbox",
+      "total": 963538468,
+      "motion": 591884035,
+      "count": 7401672,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 2,
+      "method": "Flow New",
+      "total": 1468089985,
+      "motion": 991041574,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 2646526,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 2,
+      "method": "MetalFX",
+      "total": 4445437948,
+      "motion": 2111064250,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 5124378,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 2,
+      "method": "VideoToolbox",
+      "total": 1453233032,
+      "motion": 880315788,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 3315296,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 3,
+      "method": "Flow New",
+      "total": 1219498714,
+      "motion": 799473788,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 2621095,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 3,
+      "method": "MetalFX",
+      "total": 4934457623,
+      "motion": 2285223729,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 5128121,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 3,
+      "method": "VideoToolbox",
+      "total": 1032784633,
+      "motion": 634798535,
+      "count": 7401672,
+      "n": 24883200,
+      "time": {
+        "sum": 3349263,
+        "n": 462330
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 5,
+      "method": "Flow New",
+      "total": 939392807,
+      "motion": 649128509,
+      "count": 7464906,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 5,
+      "method": "MetalFX",
+      "total": 4618758146,
+      "motion": 1897666130,
+      "count": 7464906,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 5,
+      "method": "VideoToolbox",
+      "total": 1022626134,
+      "motion": 687657487,
+      "count": 7464906,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 6,
+      "method": "Flow New",
+      "total": 1313038757,
+      "motion": 855344038,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 2154428,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 6,
+      "method": "MetalFX",
+      "total": 3927089271,
+      "motion": 1623375871,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 4489636,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 6,
+      "method": "VideoToolbox",
+      "total": 1370386811,
+      "motion": 854979218,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 3253954,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 7,
+      "method": "Flow New",
+      "total": 1082443950,
+      "motion": 703910270,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 2206136,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 7,
+      "method": "MetalFX",
+      "total": 4647517525,
+      "motion": 1979525382,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 4527539,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 7,
+      "method": "VideoToolbox",
+      "total": 917520987,
+      "motion": 562883342,
+      "count": 7464906,
+      "n": 24883200,
+      "time": {
+        "sum": 3175230,
+        "n": 466470
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 9,
+      "method": "Flow New",
+      "total": 1175596129,
+      "motion": 700473693,
+      "count": 7853175,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 9,
+      "method": "MetalFX",
+      "total": 4866303629,
+      "motion": 2015150990,
+      "count": 7853175,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 9,
+      "method": "VideoToolbox",
+      "total": 797009737,
+      "motion": 476010451,
+      "count": 7853175,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 10,
+      "method": "Flow New",
+      "total": 1949858077,
+      "motion": 1008180690,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 2469027,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 10,
+      "method": "MetalFX",
+      "total": 4721043371,
+      "motion": 1930435410,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 4987330,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 10,
+      "method": "VideoToolbox",
+      "total": 1078442037,
+      "motion": 664729988,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 3205195,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 11,
+      "method": "Flow New",
+      "total": 1922192908,
+      "motion": 902222538,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 2638985,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 11,
+      "method": "MetalFX",
+      "total": 5419792329,
+      "motion": 2170168297,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 5176348,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 11,
+      "method": "VideoToolbox",
+      "total": 748593683,
+      "motion": 447595603,
+      "count": 7853175,
+      "n": 24883200,
+      "time": {
+        "sum": 3183002,
+        "n": 491817
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 13,
+      "method": "Flow New",
+      "total": 999481655,
+      "motion": 573081317,
+      "count": 8003994,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 13,
+      "method": "MetalFX",
+      "total": 5066375181,
+      "motion": 1815099975,
+      "count": 8003994,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 13,
+      "method": "VideoToolbox",
+      "total": 731858231,
+      "motion": 454373997,
+      "count": 8003994,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 14,
+      "method": "Flow New",
+      "total": 1475627890,
+      "motion": 847705491,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 2285508,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 14,
+      "method": "MetalFX",
+      "total": 4409850234,
+      "motion": 1700070905,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 4890826,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 14,
+      "method": "VideoToolbox",
+      "total": 1139525999,
+      "motion": 658752904,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 3186689,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 15,
+      "method": "Flow New",
+      "total": 1308385238,
+      "motion": 807897696,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 2349303,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 15,
+      "method": "MetalFX",
+      "total": 5277427239,
+      "motion": 2151123406,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 5132551,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 15,
+      "method": "VideoToolbox",
+      "total": 896033805,
+      "motion": 521183133,
+      "count": 8003994,
+      "n": 24883200,
+      "time": {
+        "sum": 3210690,
+        "n": 501213
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 17,
+      "method": "Flow New",
+      "total": 1442773453,
+      "motion": 738973723,
+      "count": 7946445,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 17,
+      "method": "MetalFX",
+      "total": 5176976694,
+      "motion": 1985441132,
+      "count": 7946445,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 17,
+      "method": "VideoToolbox",
+      "total": 1136803155,
+      "motion": 594816517,
+      "count": 7946445,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 18,
+      "method": "Flow New",
+      "total": 2141975343,
+      "motion": 1131167662,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 2405288,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 18,
+      "method": "MetalFX",
+      "total": 5076747032,
+      "motion": 2103754932,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 5037463,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 18,
+      "method": "VideoToolbox",
+      "total": 1390370692,
+      "motion": 724965109,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 3164303,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 19,
+      "method": "Flow New",
+      "total": 1508220719,
+      "motion": 926691664,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 2556270,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 19,
+      "method": "MetalFX",
+      "total": 5371619077,
+      "motion": 2449517769,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 5294347,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 19,
+      "method": "VideoToolbox",
+      "total": 898673422,
+      "motion": 531936590,
+      "count": 7946445,
+      "n": 24883200,
+      "time": {
+        "sum": 3124042,
+        "n": 497337
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 21,
+      "method": "Flow New",
+      "total": 1107362656,
+      "motion": 536375318,
+      "count": 7664991,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 21,
+      "method": "MetalFX",
+      "total": 5028392050,
+      "motion": 1995230588,
+      "count": 7664991,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 21,
+      "method": "VideoToolbox",
+      "total": 993703459,
+      "motion": 512132554,
+      "count": 7664991,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 22,
+      "method": "Flow New",
+      "total": 1278313402,
+      "motion": 666139072,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 2113013,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 22,
+      "method": "MetalFX",
+      "total": 4440840118,
+      "motion": 1766374650,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 4839390,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 22,
+      "method": "VideoToolbox",
+      "total": 1205031987,
+      "motion": 668968375,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 2892270,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 23,
+      "method": "Flow New",
+      "total": 892878862,
+      "motion": 551736118,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 2071521,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 23,
+      "method": "MetalFX",
+      "total": 4777817753,
+      "motion": 2115656605,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 4747803,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 23,
+      "method": "VideoToolbox",
+      "total": 887828080,
+      "motion": 550669993,
+      "count": 7664991,
+      "n": 24883200,
+      "time": {
+        "sum": 2862109,
+        "n": 479871
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 25,
+      "method": "Flow New",
+      "total": 1090832895,
+      "motion": 814493929,
+      "count": 7501098,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 25,
+      "method": "MetalFX",
+      "total": 4615943083,
+      "motion": 2198627371,
+      "count": 7501098,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 25,
+      "method": "VideoToolbox",
+      "total": 1033553643,
+      "motion": 678166348,
+      "count": 7501098,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 26,
+      "method": "Flow New",
+      "total": 1586142901,
+      "motion": 1074656454,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 2430639,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 26,
+      "method": "MetalFX",
+      "total": 4403507867,
+      "motion": 2162967903,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 4872455,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 26,
+      "method": "VideoToolbox",
+      "total": 1446011575,
+      "motion": 969294149,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 2959224,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 27,
+      "method": "Flow New",
+      "total": 1380501733,
+      "motion": 877037790,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 2380970,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 27,
+      "method": "MetalFX",
+      "total": 4649433659,
+      "motion": 2120217148,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 4859063,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 27,
+      "method": "VideoToolbox",
+      "total": 1073856833,
+      "motion": 685711298,
+      "count": 7501098,
+      "n": 24883200,
+      "time": {
+        "sum": 2925584,
+        "n": 470973
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 29,
+      "method": "Flow New",
+      "total": 1425063330,
+      "motion": 892197583,
+      "count": 7621038,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 29,
+      "method": "MetalFX",
+      "total": 4623081795,
+      "motion": 2078927913,
+      "count": 7621038,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 29,
+      "method": "VideoToolbox",
+      "total": 954839854,
+      "motion": 598367901,
+      "count": 7621038,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 30,
+      "method": "Flow New",
+      "total": 1801247714,
+      "motion": 945506768,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 2198960,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 30,
+      "method": "MetalFX",
+      "total": 4389490954,
+      "motion": 1821491121,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 4605257,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 30,
+      "method": "VideoToolbox",
+      "total": 1203464154,
+      "motion": 682037067,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 2723343,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 31,
+      "method": "Flow New",
+      "total": 1850254362,
+      "motion": 920605791,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 2198638,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 31,
+      "method": "MetalFX",
+      "total": 5054305677,
+      "motion": 2034727529,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 4600244,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 31,
+      "method": "VideoToolbox",
+      "total": 867306372,
+      "motion": 517533276,
+      "count": 7621038,
+      "n": 24883200,
+      "time": {
+        "sum": 2704260,
+        "n": 478068
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 33,
+      "method": "Flow New",
+      "total": 1048399714,
+      "motion": 555456860,
+      "count": 7862031,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 33,
+      "method": "MetalFX",
+      "total": 4862401888,
+      "motion": 1920848062,
+      "count": 7862031,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 33,
+      "method": "VideoToolbox",
+      "total": 899838353,
+      "motion": 524681374,
+      "count": 7862031,
+      "n": 24883200
+    },
+    {
+      "scene": "Jockey",
+      "i": 34,
+      "method": "Flow New",
+      "total": 1570097910,
+      "motion": 754615438,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 1866174,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 34,
+      "method": "MetalFX",
+      "total": 4425191877,
+      "motion": 1759252673,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 4524474,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 34,
+      "method": "VideoToolbox",
+      "total": 1169166701,
+      "motion": 656301266,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 2606796,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 35,
+      "method": "Flow New",
+      "total": 1154280502,
+      "motion": 568404267,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 1910023,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 35,
+      "method": "MetalFX",
+      "total": 4715346216,
+      "motion": 1891785674,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 4520227,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "Jockey",
+      "i": 35,
+      "method": "VideoToolbox",
+      "total": 1061643086,
+      "motion": 571384926,
+      "count": 7862031,
+      "n": 24883200,
+      "time": {
+        "sum": 2674762,
+        "n": 493227
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 1,
+      "method": "Flow New",
+      "total": 1843253557,
+      "motion": 1350925051,
+      "count": 9596256,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 1,
+      "method": "MetalFX",
+      "total": 2566073961,
+      "motion": 1862492535,
+      "count": 9596256,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 1,
+      "method": "VideoToolbox",
+      "total": 2636380305,
+      "motion": 1882077155,
+      "count": 9596256,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 2,
+      "method": "Flow New",
+      "total": 2393026135,
+      "motion": 1697532401,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 4959430,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 2,
+      "method": "MetalFX",
+      "total": 3246106986,
+      "motion": 2324619474,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 6030440,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 2,
+      "method": "VideoToolbox",
+      "total": 3125854813,
+      "motion": 2218614869,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 6840736,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 3,
+      "method": "Flow New",
+      "total": 1645255164,
+      "motion": 1180248449,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 4883928,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 3,
+      "method": "MetalFX",
+      "total": 2487184730,
+      "motion": 1777758635,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 6128550,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 3,
+      "method": "VideoToolbox",
+      "total": 2563397623,
+      "motion": 1806747522,
+      "count": 9596256,
+      "n": 24883200,
+      "time": {
+        "sum": 6955037,
+        "n": 600528
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 5,
+      "method": "Flow New",
+      "total": 1369910361,
+      "motion": 1008186880,
+      "count": 9847947,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 5,
+      "method": "MetalFX",
+      "total": 2603603891,
+      "motion": 1851361540,
+      "count": 9847947,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 5,
+      "method": "VideoToolbox",
+      "total": 2169203880,
+      "motion": 1556398495,
+      "count": 9847947,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 6,
+      "method": "Flow New",
+      "total": 1989912674,
+      "motion": 1400861262,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 4649589,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 6,
+      "method": "MetalFX",
+      "total": 3202326791,
+      "motion": 2261579215,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 6371030,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 6,
+      "method": "VideoToolbox",
+      "total": 2510258229,
+      "motion": 1770818676,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 6511400,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 7,
+      "method": "Flow New",
+      "total": 1345971412,
+      "motion": 954839212,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 4699567,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 7,
+      "method": "MetalFX",
+      "total": 2480895051,
+      "motion": 1767252434,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 6398626,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 7,
+      "method": "VideoToolbox",
+      "total": 2032257851,
+      "motion": 1426812132,
+      "count": 9847947,
+      "n": 24883200,
+      "time": {
+        "sum": 6521522,
+        "n": 615861
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 9,
+      "method": "Flow New",
+      "total": 1260240580,
+      "motion": 874739253,
+      "count": 10142010,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 9,
+      "method": "MetalFX",
+      "total": 2885682745,
+      "motion": 2064879058,
+      "count": 10142010,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 9,
+      "method": "VideoToolbox",
+      "total": 1979129188,
+      "motion": 1360713113,
+      "count": 10142010,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 10,
+      "method": "Flow New",
+      "total": 1751930082,
+      "motion": 1220292337,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 4535332,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 10,
+      "method": "MetalFX",
+      "total": 3627155400,
+      "motion": 2619479640,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 6733767,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 10,
+      "method": "VideoToolbox",
+      "total": 2369401356,
+      "motion": 1637992924,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 6439971,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 11,
+      "method": "Flow New",
+      "total": 1266016150,
+      "motion": 915273012,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 4617097,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 11,
+      "method": "MetalFX",
+      "total": 2824270811,
+      "motion": 2029363385,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 6849171,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 11,
+      "method": "VideoToolbox",
+      "total": 2056274185,
+      "motion": 1463491737,
+      "count": 10142010,
+      "n": 24883200,
+      "time": {
+        "sum": 6558753,
+        "n": 635508
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 13,
+      "method": "Flow New",
+      "total": 1246322321,
+      "motion": 890266465,
+      "count": 10273749,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 13,
+      "method": "MetalFX",
+      "total": 3295609983,
+      "motion": 2309161960,
+      "count": 10273749,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 13,
+      "method": "VideoToolbox",
+      "total": 1887778117,
+      "motion": 1294718603,
+      "count": 10273749,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 14,
+      "method": "Flow New",
+      "total": 1565453986,
+      "motion": 1057963589,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 4360651,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 14,
+      "method": "MetalFX",
+      "total": 4026938905,
+      "motion": 2744921319,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 7027026,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 14,
+      "method": "VideoToolbox",
+      "total": 2237246165,
+      "motion": 1509604071,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 6351873,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 15,
+      "method": "Flow New",
+      "total": 1173287932,
+      "motion": 846150413,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 4322568,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 15,
+      "method": "MetalFX",
+      "total": 3359092289,
+      "motion": 2436763659,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 7050969,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 15,
+      "method": "VideoToolbox",
+      "total": 1843984868,
+      "motion": 1272541459,
+      "count": 10273749,
+      "n": 24883200,
+      "time": {
+        "sum": 6337094,
+        "n": 642708
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 17,
+      "method": "Flow New",
+      "total": 1092199297,
+      "motion": 809040063,
+      "count": 10187460,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 17,
+      "method": "MetalFX",
+      "total": 3785034248,
+      "motion": 2583709174,
+      "count": 10187460,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 17,
+      "method": "VideoToolbox",
+      "total": 1773864712,
+      "motion": 1232559619,
+      "count": 10187460,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 18,
+      "method": "Flow New",
+      "total": 1434009190,
+      "motion": 1059797083,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 4339518,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 18,
+      "method": "MetalFX",
+      "total": 4609249769,
+      "motion": 3029147561,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 7390877,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 18,
+      "method": "VideoToolbox",
+      "total": 2032688546,
+      "motion": 1436943851,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 6091593,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 19,
+      "method": "Flow New",
+      "total": 1080149362,
+      "motion": 779256658,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 4296908,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 19,
+      "method": "MetalFX",
+      "total": 4230159948,
+      "motion": 2906100041,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 7579817,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 19,
+      "method": "VideoToolbox",
+      "total": 1860222982,
+      "motion": 1299685861,
+      "count": 10187460,
+      "n": 24883200,
+      "time": {
+        "sum": 6223439,
+        "n": 636393
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 21,
+      "method": "Flow New",
+      "total": 1361182133,
+      "motion": 911718695,
+      "count": 9970659,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 21,
+      "method": "MetalFX",
+      "total": 4737209235,
+      "motion": 2940778927,
+      "count": 9970659,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 21,
+      "method": "VideoToolbox",
+      "total": 1784438245,
+      "motion": 1181123751,
+      "count": 9970659,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 22,
+      "method": "Flow New",
+      "total": 1724915063,
+      "motion": 1140049194,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 4112413,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 22,
+      "method": "MetalFX",
+      "total": 6015748196,
+      "motion": 3426905077,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 7587768,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 22,
+      "method": "VideoToolbox",
+      "total": 2047394300,
+      "motion": 1360640198,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 5819535,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 23,
+      "method": "Flow New",
+      "total": 1273349899,
+      "motion": 864303024,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 4095348,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 23,
+      "method": "MetalFX",
+      "total": 5251333313,
+      "motion": 3320083562,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 7786702,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 23,
+      "method": "VideoToolbox",
+      "total": 1831859554,
+      "motion": 1247091381,
+      "count": 9970659,
+      "n": 24883200,
+      "time": {
+        "sum": 5859450,
+        "n": 623490
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 25,
+      "method": "Flow New",
+      "total": 1089437555,
+      "motion": 702282897,
+      "count": 9962922,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 25,
+      "method": "MetalFX",
+      "total": 5657892505,
+      "motion": 3402506895,
+      "count": 9962922,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 25,
+      "method": "VideoToolbox",
+      "total": 1659235431,
+      "motion": 1048603958,
+      "count": 9962922,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 26,
+      "method": "Flow New",
+      "total": 1492890470,
+      "motion": 967899866,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 3914550,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 26,
+      "method": "MetalFX",
+      "total": 6562010812,
+      "motion": 3492860002,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 8362215,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 26,
+      "method": "VideoToolbox",
+      "total": 1967218670,
+      "motion": 1253363405,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 5656480,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 27,
+      "method": "Flow New",
+      "total": 1193469584,
+      "motion": 793214806,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 4063810,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 27,
+      "method": "MetalFX",
+      "total": 6326337396,
+      "motion": 3786679877,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 8590559,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 27,
+      "method": "VideoToolbox",
+      "total": 1774284444,
+      "motion": 1144507739,
+      "count": 9962922,
+      "n": 24883200,
+      "time": {
+        "sum": 5843885,
+        "n": 623172
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 29,
+      "method": "Flow New",
+      "total": 1287960367,
+      "motion": 785733594,
+      "count": 10053723,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 29,
+      "method": "MetalFX",
+      "total": 6169434577,
+      "motion": 3554255932,
+      "count": 10053723,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 29,
+      "method": "VideoToolbox",
+      "total": 1702450375,
+      "motion": 1065345580,
+      "count": 10053723,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 30,
+      "method": "Flow New",
+      "total": 1693425193,
+      "motion": 1052216280,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 4205059,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 30,
+      "method": "MetalFX",
+      "total": 7229223068,
+      "motion": 3708185967,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 8488529,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 30,
+      "method": "VideoToolbox",
+      "total": 2012489080,
+      "motion": 1302098383,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 5642262,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 31,
+      "method": "Flow New",
+      "total": 1240220657,
+      "motion": 771487517,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 4209278,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 31,
+      "method": "MetalFX",
+      "total": 6711448991,
+      "motion": 3819516814,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 8720156,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 31,
+      "method": "VideoToolbox",
+      "total": 1857276745,
+      "motion": 1199407425,
+      "count": 10053723,
+      "n": 24883200,
+      "time": {
+        "sum": 5857659,
+        "n": 628566
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 33,
+      "method": "Flow New",
+      "total": 1224759395,
+      "motion": 884613335,
+      "count": 10692891,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 33,
+      "method": "MetalFX",
+      "total": 6391551167,
+      "motion": 4107190875,
+      "count": 10692891,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 33,
+      "method": "VideoToolbox",
+      "total": 1676116191,
+      "motion": 1154997452,
+      "count": 10692891,
+      "n": 24883200
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 34,
+      "method": "Flow New",
+      "total": 1645820255,
+      "motion": 1148764208,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 4561419,
+        "n": 668994
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 34,
+      "method": "MetalFX",
+      "total": 7316814401,
+      "motion": 3765551618,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 9234675,
+        "n": 668994
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 34,
+      "method": "VideoToolbox",
+      "total": 1958281896,
+      "motion": 1327019169,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 5994620,
+        "n": 668994
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 35,
+      "method": "Flow New",
+      "total": 1265563318,
+      "motion": 932386676,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 4509618,
+        "n": 668994
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 35,
+      "method": "MetalFX",
+      "total": 7110904834,
+      "motion": 4477567360,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 9562847,
+        "n": 668994
+      }
+    },
+    {
+      "scene": "ReadySetGo",
+      "i": 35,
+      "method": "VideoToolbox",
+      "total": 1751543628,
+      "motion": 1197480296,
+      "count": 10692891,
+      "n": 24883200,
+      "time": {
+        "sum": 6136360,
+        "n": 668994
+      }
+    }
+  ]
+}

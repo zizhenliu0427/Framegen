@@ -11,6 +11,9 @@ static NSData *pixels(id encoded, NSUInteger bytes) {
     return data.length == bytes ? data : nil;
 }
 
+#ifdef FRAMEGEN_BENCH_TURBOJPEG
+#include "turbo-jpeg.inc"
+#else
 static NSData *decodeJPEG(id text, NSUInteger w, NSUInteger h) {
     if (![text isKindOfClass:NSString.class] || [text length] > 1400000)
         return nil;
@@ -64,6 +67,8 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
     return ok ? encoded : nil;
 }
 
+#endif
+
 @interface Host : NSObject
 - (NSDictionary *)handle:(NSDictionary *)request;
 @end
@@ -110,7 +115,7 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
         height = h;
         pair = [[FramePair alloc] initWithWidth:w height:h error:&error];
         if (!pair)
-            return reject(error.localizedDescription);
+            return reject(error.localizedDescription ?: @"Unable to initialize interpolation");
     }
     NSArray<NSData *> *frames = [pair framesFrom:(const uint8_t *)prev.bytes
                                               to:(const uint8_t *)cur.bytes
@@ -120,7 +125,7 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
                                            error:&error];
     lastFrame = frames ? request[@"to"] : nil;
     if (!frames)
-        return reject(error.localizedDescription);
+        return reject(error.localizedDescription ?: @"Frame interpolation failed");
     if (jpeg) {
         NSMutableArray *images = [NSMutableArray arrayWithCapacity:frames.count];
         NSUInteger budget = 760000 / frames.count;

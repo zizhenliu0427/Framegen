@@ -11,6 +11,7 @@
 *.mp4
 *.mkv
 !demo/test_720p.mp4
+!benchmarks/metalfx/records/2026-11-26/media/edge-4x-slow-motion.mp4
 !extension/assets/pq_ramp.mp4
 !extension/assets/hlg_ramp.mp4
 

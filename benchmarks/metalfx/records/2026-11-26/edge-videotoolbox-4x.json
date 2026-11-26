@@ -1,0 +1,379 @@
+{
+  "device": "Apple M4 Pro",
+  "production_checkpoint": "3e78f695d589c76e51d0fdd5dce7118068e7fa3b",
+  "method": "Fresh native host registration in an isolated headless Edge user-data directory. Playback uses the repository extension, background native messaging, pacer, original-page presentation and production JPEG size limits. The opt-in research host uses VideoToolbox 3-phase output and full-range RGBA \u2194 video-range BT.709 NV12 via libswscale. Input and output use ImageIO or TurboJPEG (420, quality 90 with the same message-size fallback). The 853x480 bridge is resized to 864x480 inside VT. No change to the installed extension or native host.",
+  "playback": "4K30 input, fixed 4x, refresh limiting disabled; 5.5 s warm-up, 10 s sample. Browser requested 120 Hz, observed \u224860 Hz. Completed pairs means all three images were returned and decoded. Distinguish these from actually presented phases. Stage medians cover the host run excluding its first ten samples and include base64 conversion; browser round-trip includes queueing. All tests are serial.",
+  "quality": "Same 18 withheld RGB frames as results.json, two UVG scenes (9 each), at 4K resolution. Browser NativeStream and the test host run with a serial loopback shim for native messages during pixel readback; live pacing is measured separately with native messaging. Pool squared errors over the same moving pixel mask.",
+  "scores": {
+    "ImageIO": {
+      "combined": {
+        "vt720": {
+          "n": 18,
+          "motion_rgb_psnr_db": 26.8767
+        },
+        "vt480": {
+          "n": 18,
+          "motion_rgb_psnr_db": 24.8768
+        }
+      },
+      "Jockey": {
+        "vt720": {
+          "n": 9,
+          "motion_rgb_psnr_db": 28.8546
+        },
+        "vt480": {
+          "n": 9,
+          "motion_rgb_psnr_db": 27.6172
+        }
+      },
+      "ReadySetGo": {
+        "vt720": {
+          "n": 9,
+          "motion_rgb_psnr_db": 25.8014
+        },
+        "vt480": {
+          "n": 9,
+          "motion_rgb_psnr_db": 23.5435
+        }
+      }
+    },
+    "TurboJPEG": {
+      "combined": {
+        "vt720": {
+          "n": 18,
+          "motion_rgb_psnr_db": 26.881
+        },
+        "vt480": {
+          "n": 18,
+          "motion_rgb_psnr_db": 24.864
+        }
+      },
+      "Jockey": {
+        "vt720": {
+          "n": 9,
+          "motion_rgb_psnr_db": 28.8311
+        },
+        "vt480": {
+          "n": 9,
+          "motion_rgb_psnr_db": 27.5977
+        }
+      },
+      "ReadySetGo": {
+        "vt720": {
+          "n": 9,
+          "motion_rgb_psnr_db": 25.8163
+        },
+        "vt480": {
+          "n": 9,
+          "motion_rgb_psnr_db": 23.5328
+        }
+      }
+    }
+  },
+  "previous_same_sample": {
+    "flow720": {
+      "frames": 18,
+      "full_psnr": 30.289,
+      "motion_psnr": 27.527
+    },
+    "metal720": {
+      "frames": 18,
+      "full_psnr": 26.267,
+      "motion_psnr": 24.415
+    }
+  },
+  "runs": [
+    {
+      "id": "metal-720-4k-a",
+      "clip": "4K pan",
+      "engine": "MetalFX",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.001400000035762,
+      "measured_callbacks_hz": 60.00250010417102,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 194,
+      "completed_pairs_per_second": 19.397,
+      "skipped_busy_pairs": 105,
+      "round_trip_mean_ms": 84.44,
+      "host_median_ms": {
+        "decode_input": 9.511,
+        "interpolate_and_convert": 11.102,
+        "encode_three_outputs": 22.999,
+        "total": 43.504
+      },
+      "presentations_of_source_including_repeats": 369,
+      "presented_intermediates": 230,
+      "presented_by_phase": [
+        55,
+        0,
+        175
+      ],
+      "errors": []
+    },
+    {
+      "id": "turbo-720-4k-a",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "TurboJPEG",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.001,
+      "measured_callbacks_hz": 60.00300015000751,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 299,
+      "completed_pairs_per_second": 29.897,
+      "skipped_busy_pairs": 0,
+      "round_trip_mean_ms": 42.719,
+      "host_median_ms": {
+        "decode_input": 2.935,
+        "interpolate_and_convert": 11.462,
+        "encode_three_outputs": 6.191,
+        "total": 20.572
+      },
+      "presentations_of_source_including_repeats": 1,
+      "presented_intermediates": 598,
+      "presented_by_phase": [
+        299,
+        0,
+        299
+      ],
+      "errors": []
+    },
+    {
+      "id": "turbo-720-4k-b",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "TurboJPEG",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.00119999998808,
+      "measured_callbacks_hz": 60.002500104171006,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 299,
+      "completed_pairs_per_second": 29.896,
+      "skipped_busy_pairs": 0,
+      "round_trip_mean_ms": 42.61,
+      "host_median_ms": {
+        "decode_input": 2.882,
+        "interpolate_and_convert": 11.534,
+        "encode_three_outputs": 6.197,
+        "total": 20.62
+      },
+      "presentations_of_source_including_repeats": 1,
+      "presented_intermediates": 598,
+      "presented_by_phase": [
+        299,
+        0,
+        299
+      ],
+      "errors": []
+    },
+    {
+      "id": "turbo-720-4k-race1",
+      "clip": "UVG Jockey (5 s repeated)",
+      "engine": "VideoToolbox",
+      "host_codec": "TurboJPEG",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.002799999952316,
+      "measured_callbacks_hz": 60.00200006666889,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 258,
+      "completed_pairs_per_second": 25.793,
+      "skipped_busy_pairs": 0,
+      "round_trip_mean_ms": 36.586,
+      "host_median_ms": {
+        "decode_input": 1.886,
+        "interpolate_and_convert": 11.564,
+        "encode_three_outputs": 5.128,
+        "total": 18.665
+      },
+      "presentations_of_source_including_repeats": 42,
+      "presented_intermediates": 517,
+      "presented_by_phase": [
+        259,
+        0,
+        258
+      ],
+      "errors": []
+    },
+    {
+      "id": "vt-480-4k-a",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 853,
+        "height": 480,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.001,
+      "measured_callbacks_hz": 60.00200006666889,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 299,
+      "completed_pairs_per_second": 29.897,
+      "skipped_busy_pairs": 0,
+      "round_trip_mean_ms": 31.914,
+      "host_median_ms": {
+        "decode_input": 2.569,
+        "interpolate_and_convert": 9.165,
+        "encode_three_outputs": 5.655,
+        "total": 17.454
+      },
+      "presentations_of_source_including_repeats": 1,
+      "presented_intermediates": 598,
+      "presented_by_phase": [
+        299,
+        0,
+        299
+      ],
+      "errors": []
+    },
+    {
+      "id": "vt-720-4k-a",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.000399999976159,
+      "measured_callbacks_hz": 60.002489729864315,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 187,
+      "completed_pairs_per_second": 18.699,
+      "skipped_busy_pairs": 111,
+      "round_trip_mean_ms": 84.866,
+      "host_median_ms": null,
+      "presentations_of_source_including_repeats": 371,
+      "presented_intermediates": 225,
+      "presented_by_phase": [
+        70,
+        0,
+        155
+      ],
+      "errors": []
+    },
+    {
+      "id": "vt-720-4k-b",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.008,
+      "measured_callbacks_hz": 60.00250010417099,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 191,
+      "completed_pairs_per_second": 19.085,
+      "skipped_busy_pairs": 109,
+      "round_trip_mean_ms": 84.968,
+      "host_median_ms": {
+        "decode_input": 9.252,
+        "interpolate_and_convert": 13.117,
+        "encode_three_outputs": 20.868,
+        "total": 42.983
+      },
+      "presentations_of_source_including_repeats": 380,
+      "presented_intermediates": 220,
+      "presented_by_phase": [
+        59,
+        0,
+        161
+      ],
+      "errors": []
+    },
+    {
+      "id": "vt-720-4k-race1",
+      "clip": "UVG Jockey (5 s repeated)",
+      "engine": "VideoToolbox",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": true,
+      "seconds": 10.002300000011921,
+      "measured_callbacks_hz": 60.00300015000751,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 239,
+      "completed_pairs_per_second": 23.895,
+      "skipped_busy_pairs": 19,
+      "round_trip_mean_ms": 52.289,
+      "host_median_ms": {
+        "decode_input": 3.788,
+        "interpolate_and_convert": 12.098,
+        "encode_three_outputs": 9.457,
+        "total": 25.558
+      },
+      "presentations_of_source_including_repeats": 92,
+      "presented_intermediates": 466,
+      "presented_by_phase": [
+        227,
+        7,
+        232
+      ],
+      "errors": []
+    },
+    {
+      "id": "vt-720-hd-a",
+      "clip": "4K pan",
+      "engine": "VideoToolbox",
+      "host_codec": "ImageIO",
+      "work_size": {
+        "width": 1280,
+        "height": 720,
+        "video": false
+      },
+      "allow_4k_canvas": false,
+      "seconds": 10.0005,
+      "measured_callbacks_hz": 60.002500104171006,
+      "reported_input_fps": 29.999999999999996,
+      "native_completed_pairs": 194,
+      "completed_pairs_per_second": 19.399,
+      "skipped_busy_pairs": 104,
+      "round_trip_mean_ms": 81.843,
+      "host_median_ms": {
+        "decode_input": 9.018,
+        "interpolate_and_convert": 12.94,
+        "encode_three_outputs": 20.948,
+        "total": 42.559
+      },
+      "presentations_of_source_including_repeats": 344,
+      "presented_intermediates": 255,
+      "presented_by_phase": [
+        74,
+        0,
+        181
+      ],
+      "errors": []
+    }
+  ]
+}

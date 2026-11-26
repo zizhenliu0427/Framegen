@@ -79,14 +79,14 @@ The browser microbenchmark measured 3.9 ms median and 9.3 ms p95 through GPU que
 
 ## Compare Legacy WebGPU and WebGL 2 on Apple Silicon
 
-From this checkout, run the hardware comparison with Node and Chrome. The default renderer check selects Apple GPUs. `CHROME_PATH` selects a different Chrome binary. The runner uses a temporary browser profile and a loopback-only server.
+The records below follow several earlier shader revisions. The `mac-legacy-flow-bench` branch at `64f087f` preserves the final prototype in this series. The current Edge extension on `main` exposes its integrated backend as **Flow (WebGL 2)**. Run the hardware comparison with Node and Chrome. The default renderer check selects Apple GPUs. `CHROME_PATH` selects a different Chrome binary. The runner uses a temporary browser profile and a loopback-only server.
 
 ```sh
 node benchmarks/optical-flow/run-legacy-api-compare.mjs --motion-sequence /tmp/legacy-apis.json 321x181 1280x720 1920x1080 3840x2160
 node benchmarks/optical-flow/run-legacy-api-compare.mjs --webgl-only /tmp/legacy-gl-only.json 1920x1080
 ```
 
-The benchmark compares the shipping WebGPU `flowLegacy` kernels with a WebGL 2 fragment-shader port. Both use the same luminance pyramid, bidirectional search neighborhoods, subpixel refinement and confidence-weighted warping. They estimate motion once per pair. WebGL writes three quartile phases to separate RGBA8 textures in one draw. Its single-phase entry point also supports arbitrary interpolation times. The module and test player work independently of WebGPU. The extension menu still selects its existing playback backend.
+The benchmark compares the shipping WebGPU `flowLegacy` kernels with a WebGL 2 fragment-shader port. Both use the same luminance pyramid, bidirectional search neighborhoods, subpixel refinement and confidence-weighted warping. They estimate motion once per pair. WebGL writes three quartile phases to separate RGBA8 textures in one draw. Its single-phase entry point also supports arbitrary interpolation times. The module and test player work independently of WebGPU. At the time of the initial measurements, WebGL playback used the standalone fixture.
 
 For each working resolution, the runner compares output bytes on five shared RGBA input pairs. Three come from the bundled 720p clip, one from the bundled photo pair, and one from a known pan across a textured photo. The odd-size case exercises edge clamping. For each pair it checks five individual phases (including endpoints and thirds) and all three outputs from the combined draw. `--motion-sequence` adds 45 intermediate frames from animation, a panning foreground with thin occluders, a hard cut and a native-pixel textured pattern with two motion directions. Each sequence entry records peak channel error and the change in signed output error since the preceding intermediate frame. The first phase of each pair also records three interleaved timing samples from each backend after warm-up.
 
