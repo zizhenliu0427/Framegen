@@ -84,6 +84,9 @@ export class HdrStream {
     this.byteSize = width * height * 3;
     this.generation = 0;
     this.presented = 0;
+    this.presentedSources = 0;
+    this.repeatedSources = 0;
+    this.shownSources = new WeakSet();
     this.midTimes = [];
     this.reading = new Set();
     this.inputs = [];
@@ -93,11 +96,17 @@ export class HdrStream {
   }
   hdrReport() {
     const {written, ready, missed} = this.referenceStats;
-    return {hdrTransfer:this.hdrTransfer, hdrCodec:this.reader?.codec ?? null, presentedHdrMids:this.presented, references:{written, ready, missed}};
+    return {hdrTransfer:this.hdrTransfer, hdrCodec:this.reader?.codec ?? null, presentedHdrMids:this.presented,
+      presentedHdrSources:this.presentedSources, repeatedHdrSources:this.repeatedSources, references:{written, ready, missed}};
   }
   referenceCodec() { return {[AV1_HDR]:'AV1', [VP9_HDR]:'VP9'}[this.reader?.codec] ?? '…'; }
   inputTexture(slot) { return this.inputs[slot]?.anchor; }
   outputTexture(slot) { return this.outputs[slot]; }
+  didPresentSource(frame) {
+    this.presentedSources++;
+    if (this.shownSources.has(frame)) this.repeatedSources++;
+    else this.shownSources.add(frame);
+  }
   didPresentOutput() {
     this.presented++;
     const now = performance.now();

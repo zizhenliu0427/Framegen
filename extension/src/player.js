@@ -37,6 +37,16 @@ const HUD_INTERVAL_MS = 400;
 const TUNE_IDLE_POLL_MS = 3000, TUNE_FORCE_AFTER_MS = 120000;
 const rateNumber = value => Number(value.toFixed(2));
 
+function anchorWindowMs(report, span, playbackRate) {
+  const hz = report?.plan?.output_hz, source = report?.source_hz;
+  if (!report?.plan?.interpolation_allowed || !(hz > 0 && source > 0)) return 0;
+  const ratio = hz / source, factor = Math.round(ratio);
+  // FlyHigh allows 5% of a display tick for an original. Include millisecond-rounded PTS and NTSC multiples.
+  if (factor < 2 || Math.abs(ratio - factor) > factor * 0.0011) return 0;
+  if (!(span > 0) || Math.abs(span - 1000 * playbackRate / source) > 1.01) return 0;
+  return Math.min(2.1, 500 / hz) * playbackRate;
+}
+
 function planWarning(plan, message = t) {
   switch (plan.state) {
     case 'no_two_x_gpu': return message('state_no_two_x_gpu');
@@ -95,6 +105,7 @@ export class Player {
     this.upscaler = null;
     this.poolDims = null;
     this.prev = -1;
+    this.sourceAnchors = [];
     this.recent = [];
     this.outputSlots = [];
     this.lastPresentDue = -Infinity;
@@ -461,6 +472,7 @@ export class Player {
   }
 
   resetSlots(keepNativePolicy = false) {
+    this.sourceAnchors = [];
     this.hdrMissingSince = null;
     this.hdrRetryAt = 0;
     this.hdrHealth = null;
@@ -668,7 +680,10 @@ export class Player {
       drawn = this.presenter.present(tex, { compare, splitX: this.hooks.splitX(), width: this.overlay.width, height: this.overlay.height });
     }
     if (!drawn) return;
-    if (source >= 0) this.lastShownSource = source;
+    if (source >= 0) {
+      this.lastShownSource = source;
+      if (this.stream instanceof HdrStream) this.stream.didPresentSource(texture);
+    }
     if (!this.overlay.visible) this.preparing(false);
     if (!this.nativeHdrTrack) this.overlay.reveal();
     this.stats.presents++;
@@ -979,6 +994,7 @@ export class Player {
         stream.preparePair(this.prev, slot, this.sourceIntervalMs / 1000, this.nativeFactor() === 4 && this.stats.factor > 2 ? 4 : 2);
       }
       const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: sourcePts, kind, motion, skipped });
+      this.recordSourceAnchor(slot, sourcePts);
       this.generate(t, flush);
       if (this.spec.fgMethod === 'flow') stream.continuous = kind === 'motion' && !skipped;
       const p = this.costs.push(stream, slot, sourcePts);
@@ -1020,6 +1036,15 @@ export class Player {
   }
 
   // ---------- generated frames ----------
+  recordSourceAnchor(slot, pts) {
+    if (this.spec.fgMethod !== 'flyhigh' || (this.cfg.factor !== 'hz' && this.cfg.factor !== 'target')) {
+      this.sourceAnchors.length = 0;
+      return;
+    }
+    const previous = this.prev, span = pts - this.sourceAnchors[previous]?.pts;
+    this.sourceAnchors[slot] = {pts, previous, span, windowMs:anchorWindowMs(this.report(), span, this.playbackRate())};
+  }
+
   acquireOutput(now, request) {
     const slots = this.outputSlots;
     const count = this.stream.report().outputs;
@@ -1040,6 +1065,17 @@ export class Player {
 
   generate(now, requests) {
     if (!requests || !requests.length) return;
+    if (this.sourceAnchors.length) {
+      requests = requests.filter(r => {
+        const pair = this.sourceAnchors[r.current], t = r.t;
+        if (!pair?.windowMs || pair.previous !== r.previous || r.probe || r.retime || !(t >= 0 && t <= 1)) return true;
+        const distance = Math.min(t, 1 - t) * pair.span;
+        if (distance > pair.windowMs || (distance === pair.windowMs && t < 0.5)) return true;
+        this.pacer.skipped(r.id);
+        return false;
+      });
+      if (!requests.length) return;
+    }
     if (this.stream instanceof HdrStream || isNativeBackend(this.backend?.kind)) {
       for (const request of requests) this.generateNative(now, request);
       return;

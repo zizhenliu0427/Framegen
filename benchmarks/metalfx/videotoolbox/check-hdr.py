@@ -1,4 +1,4 @@
-"""Run the shipping mpv launcher against two lossless BT.2020 motion fixtures."""
+"""Verify HDR interpolation in mpv or Edge with lossless BT.2020 fixtures."""
 from array import array
 from hashlib import sha256
 from pathlib import Path
@@ -12,13 +12,16 @@ launcher = Path(__file__).resolve().parents[3] / 'native/metalfx/play-mpv.sh'
 source_frames = 12
 
 
-def fixture(path, transfer, full, w, h, ramp=False):
+def fixture(path, transfer, full, w, h, ramp=False, fps=30):
     color_range = 'full' if full else 'limited'
     tags = f'setparams=range={color_range}:color_primaries=bt2020:colorspace=bt2020nc:color_trc={transfer}'
     x265 = f'lossless=1:log-level=error:colorprim=bt2020:colormatrix=bt2020nc:transfer={transfer}:range={color_range}'
     command = ['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p10le', '-s', '1280x720',
-               '-framerate', '30', '-i', '-', '-vf', f'scale={w}:{h}:flags=neighbor,{tags}',
-               '-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', x265, str(path)]
+               '-framerate', str(fps), '-i', '-', '-vf', f'scale={w}:{h}:flags=neighbor,{tags}',
+               '-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', x265]
+    if path.suffix == '.mp4':
+        command.extend(['-bf', '0', '-video_track_timescale', '60000', '-tag:v', 'hvc1'])
+    command.append(str(path))
     sky = array('H', [720] * 640 + [880] * 640).tobytes()
     base = array('H', [240 + (x // 8) % 50 for x in range(1280)])
     gradient = array('H', (64 + round(876*x/1279) for x in range(1280))).tobytes() if ramp else base.tobytes()
@@ -97,21 +100,39 @@ def check(folder, transfer, gamma, full, w, h, size, factor, edge):
                         'fixed' if factor == 4 else '2'], env=env, check=True)
 
 
-def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate, method):
-    src = folder / (gamma + '.mkv')
+def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate, method, fps=30, seconds=8):
+    src = folder / (gamma + ('-source.mp4' if fps == 60 else '.mkv'))
     clip = folder / (gamma + '.mp4')
-    fixture(src, transfer, full, w, h, ramp=True)
+    fixture(src, transfer, full, w, h, ramp=True, fps=fps)
     subprocess.run(['ffmpeg', '-v', 'error', '-stream_loop', '179', '-i', str(src), '-c', 'copy',
                     '-tag:v', 'hvc1', '-movflags', 'faststart', str(clip)], check=True)
     env = dict(os.environ, FRAMEGEN_BENCH_HDR=gamma, FRAMEGEN_BENCH_HDR_MOTION='1', FRAMEGEN_BENCH_HDR_RAMP='1',
                FRAMEGEN_BENCH_HDR_LEVELS='720,880', FRAMEGEN_BENCH_HDR_RANGE='full' if full else 'limited',
-               FRAMEGEN_BENCH_VISIBLE='1', FRAMEGEN_BENCH_SECONDS='8')
+               FRAMEGEN_BENCH_VISIBLE='1', FRAMEGEN_BENCH_SECONDS=str(seconds))
     report = folder / (gamma + '.json')
     subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), method, str(report),
                     str(size), '4k' if w == 3840 else 'hd', rate], env=env, check=True)
     result = json.loads(report.read_text())
     print(gamma, result.get('hdrCodec'), result['pool'], 'presented', result['presented_intermediates'], 'in', result['seconds'],
           'seconds, HDR gradient', result['measured'][0]['ramp'], flush=True)
+    return result
+
+
+def flyhigh_cadence(folder):
+    for fps, size in [(30, 1080), (30, 720), (60, 1080)]:
+        case = folder / f'pq-{fps}-{size}'
+        case.mkdir()
+        result = flyhigh_edge(case, 'smpte2084', 'pq', False, 3840, 2160, size, 'hz', 'flyhigh', fps, 20)
+        accepted = result['accepted_sources']
+        unique = result['submitted_hdr_sources'] - result['repeated_hdr_sources']
+        shown = result['presented_track_frames'] - result['dropped_track_frames']
+        duration = result['seconds']
+        print(f'{fps} fps, {size}p: {accepted} inputs, {unique} original frames, {shown/duration:.2f} fps', flush=True)
+        assert 237 <= result['callback_hz'] <= 243, 'This check requires a visible 240 Hz display'
+        assert result['pool']['height'] == size and abs(result['source_hz'] - fps) < 0.2
+        assert accepted >= 0.95 * fps * duration and unique >= 0.95 * fps * duration
+        assert result['presented_intermediates'] >= 0.95 * (240 - fps) * duration
+        assert shown >= 0.95 * 240 * duration
 
 
 def static_detail_edge(folder, method):
@@ -152,10 +173,14 @@ if __name__ == '__main__':
     parser.add_argument('--edge', action='store_true', help='also run the extension and check returned 10-bit highlights')
     parser.add_argument('--flyhigh-edge', action='store_true', help='check PQ and HLG interpolation in visible Edge windows')
     parser.add_argument('--flyhigh-flicker', action='store_true', help='measure a stationary HDR pattern during 4K60 motion')
+    parser.add_argument('--flyhigh-cadence', action='store_true', help='check original frame retention and track throughput on a 240 Hz display')
     parser.add_argument('--method', choices=['flyhigh', 'flow', 'flowWebGL'], default='flyhigh',
                         help='extension engine for --flyhigh-edge and --flyhigh-flicker')
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
+        if args.flyhigh_cadence:
+            flyhigh_cadence(Path(temp))
+            raise SystemExit(0)
         if args.flyhigh_flicker:
             static_detail_edge(Path(temp), args.method)
             raise SystemExit(0)

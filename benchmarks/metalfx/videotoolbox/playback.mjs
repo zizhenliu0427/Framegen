@@ -26,6 +26,7 @@ const checkRamp = process.env.FRAMEGEN_BENCH_HDR_RAMP === '1';
 const checkMotion = process.env.FRAMEGEN_BENCH_HDR_MOTION === '1';
 const sampleSeconds = Number(process.env.FRAMEGEN_BENCH_SECONDS || 10);
 const measureCapture = process.env.FRAMEGEN_BENCH_CAPTURE === '1';
+const saveTrace = process.env.FRAMEGEN_BENCH_TRACE === '1';
 const hdrTransfer = process.env.FRAMEGEN_BENCH_HDR || null;
 if (measureCapture && (!pure || rate !== 'hz')) throw Error('Capture timing requires FlyHigh or Flow with Match display');
 const hdrLevels = process.env.FRAMEGEN_BENCH_HDR_LEVELS?.split(',').map(Number);
@@ -35,9 +36,9 @@ if (hdrLevels && (!hdrTransfer || hdrLevels.length !== 2 || !hdrLevels.every(Num
 if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires flyhigh, flow, flowWebGL or videoToolbox and pq or hlg');
 if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
 const config = { token, checkAlternation:process.env.FRAMEGEN_BENCH_HDR_ALTERNATION === '1', expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
-  method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'hz' ? 'hz' : rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange };
+  method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'hz' ? 'hz' : rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange, saveTrace };
 
-async function measure({ token, expected, method, factor, res, canvas4k, sampleSeconds, measureCapture, checkMotion, checkRamp, checkAlternation, hdrTransfer, hdrLevels, levelsRange }) {
+async function measure({ token, expected, method, factor, res, canvas4k, sampleSeconds, measureCapture, checkMotion, checkRamp, checkAlternation, hdrTransfer, hdrLevels, levelsRange, saveTrace }) {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let serial = 0;
   function request(command, payload) {
@@ -58,7 +59,8 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       postMessage({ source: 'framegen-product-bench-fixture', id, command, payload, token }, location.origin);
     });
   }
-  const submit = value => fetch('/' + token, { method: 'POST', body: JSON.stringify(value) });
+  let trace;
+  const submit = value => fetch('/' + token, { method: 'POST', body: JSON.stringify({...value, trace}) });
   try {
     for (let i = 0; i < 20; i++) { try { await request('ping'); break; } catch {} }
     await document.querySelector('video').play();
@@ -97,6 +99,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     await sleep(sampleSeconds * 1000);
     clearInterval(timer);
     const last = await request('snapshot');
+    const seconds = (performance.now() - start) / 1000;
     if (measureCapture) {
       const times = (await request('captureTimes')).sort((a,b) => a-b);
       if (!times.length || last.errors.length || last.status.fgMethod !== method ||
@@ -106,6 +109,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       const presented = hdrTransfer ? last.stream.presentedHdrMids - first.stream.presentedHdrMids : count('presented_mids');
       const lastQuality = source.getVideoPlaybackQuality();
       const elapsed = (performance.now()-start)/1000, endMedia = source.currentTime;
+      if (saveTrace) trace = await request('trace');
       let alternation;
       if (checkAlternation) {
         await request('stop');
@@ -132,6 +136,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
         last.status.hdrVideo?.transfer !== hdrTransfer || !(last.status.hdrVideo.frames > first.status.hdrVideo?.frames))) {
       throw Error('HDR video track failed: ' + JSON.stringify({errors:last.errors, stream:last.stream, track:last.status.hdrVideo}));
     }
+    if (saveTrace) trace = await request('trace');
     const measured = hdrLevels ? await request('hdrLevels', {checkRamp, sourceFull:levelsRange === 'full'}) : null;
     const expectedCode = (code, full) => {
       const signal = levelsRange === 'full' ? code / 1023 : (code - 64) / 876;
@@ -143,7 +148,6 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     const chroma = (code, full) => 512 + (code-512)*(full ? 1023 : 896)/(levelsRange === 'full' ? 1023 : 896);
     if (checkRamp && measured.some(({ramp, fullRange}) => !ramp || ramp.distinct <= 256 || ramp.p95Error > 5 ||
         Math.abs(ramp.u-chroma(480,fullRange))>5 || Math.abs(ramp.v-chroma(552,fullRange))>5)) throw Error('10-bit ramp or chroma changed: '+JSON.stringify(measured));
-    const seconds = (performance.now() - start) / 1000;
     const mids = last.status.pacer.counters.presented_mids - first.status.pacer.counters.presented_mids;
     const motion = [];
     if (checkMotion) {
@@ -192,6 +196,9 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
         dropped_track_frames:last.status.hdrVideo.droppedFrames-first.status.hdrVideo.droppedFrames,
         presented_track_frames:last.status.hdrVideo.frames-first.status.hdrVideo.frames} : {}),
         presented_intermediates:hdrTransfer ? last.stream.presentedHdrMids-first.stream.presentedHdrMids : mids,
+        ...(last.stream.presentedHdrSources != null ? {submitted_hdr_sources:last.stream.presentedHdrSources-first.stream.presentedHdrSources,
+          repeated_hdr_sources:last.stream.repeatedHdrSources-first.stream.repeatedHdrSources} : {}),
+        accepted_sources:last.status.pacer.counters.sources-first.status.pacer.counters.sources,
         presented_sources:last.status.pacer.counters.presented_sources-first.status.pacer.counters.presented_sources,
         callback_hz:last.status.browserCallbackHz, pool:last.status.pool, counters:last.status.pacer.counters,
         ...(factor === 'hz' ? {plan:last.status.pacer.plan, sampledFactor:last.status.factor, source_hz:last.status.pacer.source_hz} : {})});
@@ -219,7 +226,7 @@ const server = createServer(async (req, res) => {
       let length = 0;
       for await (const chunk of req) {
         length += chunk.length;
-        if (length > 1024 * 1024) throw Error('Oversized report');
+        if (length > (config.saveTrace ? 32 : 1) * 1024 * 1024) throw Error('Oversized report');
         chunks.push(chunk);
       }
       finish(JSON.parse(Buffer.concat(chunks)));
