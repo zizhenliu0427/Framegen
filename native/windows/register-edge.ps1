@@ -15,6 +15,10 @@ if (!(Test-Path -LiteralPath "$folder/packages/PIL") -or !(Test-Path -LiteralPat
     & $PackagePython -m pip --python $runtime install --disable-pip-version-check --only-binary=:all: --target "$folder/packages" 'Pillow>=11,<14' 'opencv-python-headless==4.12.0.88' 'numpy==2.2.6'
     if ($LASTEXITCODE) { throw 'Installing JPEG and motion estimation libraries failed.' }
 }
+if (!(Test-Path -LiteralPath "$folder/packages/av")) {
+    & $PackagePython -m pip --python $runtime install --disable-pip-version-check --only-binary=:all: --no-deps --target "$folder/packages" 'av==17.1.0'
+    if ($LASTEXITCODE) { throw 'Installing the VFG video transport failed.' }
+}
 $launcher = Join-Path $folder 'framegen-windows.exe'
 $source = (Resolve-Path -LiteralPath "$PSScriptRoot/Launcher.cs").Path
 & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe /reference:System.Web.Extensions.dll "/out:$launcher" $source

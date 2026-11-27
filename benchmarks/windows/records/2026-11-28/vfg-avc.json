@@ -1,0 +1,361 @@
+{
+  "date": "2026-11-28",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "driver": "621.24",
+  "edge": "158.0.4370.45",
+  "method": "winVFG",
+  "transport": "vfg-avc",
+  "browser_codec": "avc1.42002a hardware, every frame a key frame",
+  "host_return": "h264_nvenc baseline constqp 16",
+  "quality": {
+    "fixture": "Beauty, Bosphorus, Jockey 1920x1080, 12 independent triplets each, 4x, middle phase vs ground truth",
+    "builds": {
+      "jpeg": {
+        "Beauty": {
+          "psnr": 33.21,
+          "motion_psnr": 25.91,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 40.62,
+          "motion_psnr": 34.44,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.22,
+          "motion_psnr": 25.82,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 34.02,
+          "motion_psnr": 28.72,
+          "triplets": 36
+        }
+      },
+      "avc_bitrate_limited_range": {
+        "Beauty": {
+          "psnr": 26.39,
+          "motion_psnr": 24.65,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 27.75,
+          "motion_psnr": 26.23,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 25.21,
+          "motion_psnr": 23.39,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 26.45,
+          "motion_psnr": 24.76,
+          "triplets": 36
+        }
+      },
+      "avc_bitrate_full_range": {
+        "Beauty": {
+          "psnr": 32.87,
+          "motion_psnr": 26.08,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 33.9,
+          "motion_psnr": 29.41,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 27.51,
+          "motion_psnr": 25.24,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 31.43,
+          "motion_psnr": 26.91,
+          "triplets": 36
+        }
+      },
+      "avc_qp16": {
+        "Beauty": {
+          "psnr": 33.3,
+          "motion_psnr": 25.92,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 39.95,
+          "motion_psnr": 33.98,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.18,
+          "motion_psnr": 25.76,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.81,
+          "motion_psnr": 28.55,
+          "triplets": 36
+        }
+      },
+      "avc_qp20": {
+        "Beauty": {
+          "psnr": 33.27,
+          "motion_psnr": 25.89,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 39.5,
+          "motion_psnr": 33.75,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.21,
+          "motion_psnr": 25.79,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.66,
+          "motion_psnr": 28.48,
+          "triplets": 36
+        }
+      },
+      "avc_qp24": {
+        "Beauty": {
+          "psnr": 33.4,
+          "motion_psnr": 26.08,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 38.83,
+          "motion_psnr": 33.35,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.16,
+          "motion_psnr": 25.74,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.46,
+          "motion_psnr": 28.39,
+          "triplets": 36
+        }
+      },
+      "avc_qp28": {
+        "Beauty": {
+          "psnr": 33.51,
+          "motion_psnr": 26.28,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 37.77,
+          "motion_psnr": 32.65,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.06,
+          "motion_psnr": 25.7,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.11,
+          "motion_psnr": 28.21,
+          "triplets": 36
+        }
+      },
+      "avc_adaptive": {
+        "Beauty": {
+          "psnr": 33.37,
+          "motion_psnr": 26.04,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 38.77,
+          "motion_psnr": 33.33,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.15,
+          "motion_psnr": 25.74,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.43,
+          "motion_psnr": 28.37,
+          "triplets": 36
+        }
+      },
+      "avc_adaptive_return_qp12": {
+        "Beauty": {
+          "psnr": 33.38,
+          "motion_psnr": 26.05,
+          "triplets": 12
+        },
+        "Bosphorus": {
+          "psnr": 38.9,
+          "motion_psnr": 33.42,
+          "triplets": 12
+        },
+        "Jockey": {
+          "psnr": 28.16,
+          "motion_psnr": 25.75,
+          "triplets": 12
+        },
+        "all": {
+          "psnr": 33.48,
+          "motion_psnr": 28.41,
+          "triplets": 36
+        }
+      }
+    }
+  },
+  "live": {
+    "fixture": ".bench/flow-compare/long-4k.mp4 (4K30 SDR), 1080p working size, fixed 4x, 240 Hz, visible fullscreen",
+    "runs": [
+      {
+        "build": "jpeg",
+        "seconds": 35.0,
+        "unique_sources_per_s": 30.0,
+        "repeated_sources_per_s": 70.4,
+        "intermediates_per_s": 19.57,
+        "mean_gpu_power_w": 105.0
+      },
+      {
+        "build": "avc_bitrate_limited_range",
+        "seconds": 32.0,
+        "unique_sources_per_s": 28.53,
+        "repeated_sources_per_s": 5.34,
+        "intermediates_per_s": 80.23,
+        "mean_gpu_power_w": 150.1
+      },
+      {
+        "build": "avc_qp16",
+        "seconds": 40.0,
+        "unique_sources_per_s": 29.97,
+        "repeated_sources_per_s": 33.05,
+        "intermediates_per_s": 56.92,
+        "mean_gpu_power_w": 149.7
+      },
+      {
+        "build": "avc_qp16",
+        "seconds": 30.0,
+        "unique_sources_per_s": 27.97,
+        "repeated_sources_per_s": 36.3,
+        "intermediates_per_s": 47.57,
+        "mean_gpu_power_w": 144.3,
+        "median_host_round_trip_ms": 49.5,
+        "median_input_base64_bytes": 438846,
+        "median_reply_base64_bytes": 609216
+      },
+      {
+        "build": "avc_qp20",
+        "seconds": 30.0,
+        "unique_sources_per_s": 28.13,
+        "repeated_sources_per_s": 20.13,
+        "intermediates_per_s": 64.36,
+        "mean_gpu_power_w": 151.0,
+        "median_host_round_trip_ms": 38.9,
+        "median_input_base64_bytes": 282266,
+        "median_reply_base64_bytes": 583864
+      },
+      {
+        "build": "avc_qp24",
+        "seconds": 30.0,
+        "unique_sources_per_s": 29.93,
+        "repeated_sources_per_s": 7.37,
+        "intermediates_per_s": 82.33,
+        "mean_gpu_power_w": 149.3,
+        "median_host_round_trip_ms": 32.8,
+        "median_input_base64_bytes": 197540,
+        "median_reply_base64_bytes": 579936
+      },
+      {
+        "build": "avc_qp24",
+        "seconds": 30.0,
+        "unique_sources_per_s": 28.2,
+        "repeated_sources_per_s": 13.3,
+        "intermediates_per_s": 71.33,
+        "mean_gpu_power_w": 150.7,
+        "final_qp": 24,
+        "median_host_round_trip_ms": 35.3,
+        "median_input_base64_bytes": 187110,
+        "median_reply_base64_bytes": 563084
+      },
+      {
+        "build": "avc_qp24",
+        "seconds": 30.0,
+        "unique_sources_per_s": 28.23,
+        "repeated_sources_per_s": 10.0,
+        "intermediates_per_s": 74.73,
+        "mean_gpu_power_w": 159.6,
+        "final_qp": 24,
+        "median_host_round_trip_ms": 34.7,
+        "median_input_base64_bytes": 186924,
+        "median_reply_base64_bytes": 563972
+      },
+      {
+        "build": "avc_qp28",
+        "seconds": 30.0,
+        "unique_sources_per_s": 29.93,
+        "repeated_sources_per_s": 9.0,
+        "intermediates_per_s": 80.69,
+        "mean_gpu_power_w": 152.4,
+        "median_host_round_trip_ms": 32.3,
+        "median_input_base64_bytes": 133196,
+        "median_reply_base64_bytes": 557640
+      },
+      {
+        "build": "avc_adaptive",
+        "seconds": 40.0,
+        "unique_sources_per_s": 29.99,
+        "repeated_sources_per_s": 23.54,
+        "intermediates_per_s": 66.33,
+        "mean_gpu_power_w": 157.5,
+        "final_qp": 26,
+        "median_host_round_trip_ms": 38.2,
+        "median_input_base64_bytes": 161142,
+        "median_reply_base64_bytes": 562040
+      },
+      {
+        "build": "avc_adaptive",
+        "seconds": 30.0,
+        "unique_sources_per_s": 29.93,
+        "repeated_sources_per_s": 18.2,
+        "intermediates_per_s": 71.53,
+        "mean_gpu_power_w": 163.8,
+        "final_qp": 26,
+        "median_host_round_trip_ms": 36.1,
+        "median_input_base64_bytes": 162400,
+        "median_reply_base64_bytes": 573244
+      },
+      {
+        "build": "avc_adaptive",
+        "seconds": 30.0,
+        "unique_sources_per_s": 29.97,
+        "repeated_sources_per_s": 12.93,
+        "intermediates_per_s": 77.0,
+        "mean_gpu_power_w": 164.4,
+        "final_qp": 26,
+        "median_host_round_trip_ms": 35.9,
+        "median_input_base64_bytes": 162038,
+        "median_reply_base64_bytes": 568550
+      }
+    ]
+  },
+  "host_offline_ms": {
+    "note": "Bosphorus 1080p, 4x, median of 35 pairs, NVENC-made input",
+    "qp16": {
+      "input_decode": 10.23,
+      "vfg_and_return_encode": 18.07,
+      "base64_and_write": 1.51,
+      "total": 30.12
+    },
+    "qp28": {
+      "input_decode": 8.71,
+      "vfg_and_return_encode": 18.65,
+      "base64_and_write": 1.42,
+      "total": 29.05
+    }
+  }
+}

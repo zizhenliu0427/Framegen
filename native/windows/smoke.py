@@ -4,6 +4,7 @@ import json
 import struct
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -37,37 +38,84 @@ def request(process, message):
         return reply
 
 
+class Avc:
+    def __init__(self, size):
+        import av
+        self.av = av
+        self.encoder = av.CodecContext.create("h264_nvenc", "w")
+        self.encoder.width, self.encoder.height = size
+        self.encoder.pix_fmt = "yuv420p"
+        self.encoder.time_base = Fraction(1, 60)
+        self.encoder.options = {"preset":"p2", "tune":"ull", "rc":"constqp", "qp":"18", "profile":"baseline",
+                                "bf":"0", "zerolatency":"1", "forced-idr":"1", "delay":"0"}
+        self.encoder.open()
+        self.serial = 0
+
+    def encode(self, image):
+        frame = self.av.VideoFrame.from_image(image).reformat(format="yuv420p", dst_colorspace="ITU709", dst_color_range="JPEG")
+        frame.pts, self.serial = self.serial, self.serial + 1
+        frame.pict_type = self.av.video.frame.PictureType.I
+        packets = self.encoder.encode(frame)
+        assert len(packets) == 1
+        return base64.b64encode(bytes(packets[0])).decode()
+
+    def decode(self, phases):
+        decoder = self.av.CodecContext.create("h264", "r")
+        decoder.flags = self.av.codec.context.Flags.low_delay
+        images = []
+        for packet in phases:
+            if packet is None:
+                images.append(None)
+                continue
+            frames = decoder.decode(self.av.Packet(base64.b64decode(packet)))
+            assert len(frames) == 1
+            frame = frames[0]
+            images.append(frame.reformat(format="rgb24", src_colorspace="ITU709", dst_color_range="JPEG",
+                                         src_color_range="JPEG" if frame.color_range == 2 else "MPEG").to_image())
+        return images
+
+
 def main():
     size = (640, 360)
     pixels = np.random.default_rng(42).normal(128, 24, (36, 64)).clip(0, 255).astype(np.uint8)
     texture = Image.fromarray(pixels).resize(size, Image.Resampling.BICUBIC).convert("RGB")
     def image(index):
         return ImageChops.offset(texture, 12 * index, 4 * index)
-    for method, factor in (("winVFG", 4), ("winDLSS", 4), ("winFSR", 2)):
+    for method, factor, encoding in (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winFSR", 2, "jpeg")):
         with subprocess.Popen([output / "framegen-windows.exe"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
             try:
                 probe = request(process, {"op": "probe", "provider": method})
                 assert factor in probe["factors"]
-                samples = []
+                if encoding == "vfg-avc":
+                    assert probe.get("vfgAvc")
+                    avc = Avc(size)
+                samples, spreads = [], []
                 for first in (0, 1, 2, 7):
                     def encode(index):
+                        if encoding == "vfg-avc":
+                            return avc.encode(image(index))
                         blob = io.BytesIO()
                         image(index).save(blob, "JPEG", quality=92)
                         return base64.b64encode(blob.getvalue()).decode()
-                    message = {"op": "mid", "encoding": "jpeg", "width": size[0], "height": size[1],
+                    message = {"op": "mid", "encoding": encoding, "width": size[0], "height": size[1],
                                "seconds": 1/30, "factor": factor, "from": str(first), "to": str(first+1),
                                "current": encode(first+1)}
+                    if encoding == "vfg-avc":
+                        message.update(jpegParts=True, fullRange=True)
                     if first in (0, 7):
                         message["previous"] = encode(first)
                     reply = request(process, message)
                     phases = [reply["jpeg"]] if factor == 2 else reply["phases"]
                     assert len(phases) == factor-1
+                    if encoding == "vfg-avc":
+                        frames = avc.decode(phases)
+                    else:
+                        frames = [Image.open(io.BytesIO(base64.b64decode(p))).convert("RGB") if p else None for p in phases]
                     closest = []
-                    for encoded in phases:
-                        if encoded is None:
+                    for frame in frames:
+                        if frame is None:
                             closest.append(-1)
                             continue
-                        frame = Image.open(io.BytesIO(base64.b64decode(encoded))).convert("RGB")
                         assert frame.size == size
                         scores = []
                         for index in range(factor+1):
@@ -75,9 +123,12 @@ def main():
                             diff = ImageChops.difference(frame, target).crop((24, 24, 616, 336))
                             scores.append(sum(ImageStat.Stat(diff).mean)/3)
                         closest.append(scores.index(min(scores)))
+                        spreads.append(ImageStat.Stat(frame.crop((24, 24, 616, 336))).stddev[1] / ImageStat.Stat(image(first).crop((24, 24, 616, 336))).stddev[1])
                     samples.append(closest)
-                print(method, "closest source-timeline slots", samples, flush=True)
+                spread = round(sum(spreads) / len(spreads), 3)
+                print(method, encoding, "closest source-timeline slots", samples, "contrast ratio", spread, flush=True)
                 assert samples == [list(range(1, factor))] * len(samples), "Incorrect or held interpolation phase"
+                assert 0.9 < spread < 1.06, "Interpolated frames changed the source range"
             finally:
                 process.stdin.close()
 

@@ -28,7 +28,7 @@ const nonce = randomUUID();
 const temp = await mkdtemp(join(tmpdir(), 'framegen-flow-'));
 const ext = join(temp, 'extension-test');
 for (const path of ['extension/engine', 'extension/src/engine.js', 'extension/src/native-methods.js', 'web/flyhigh_phase_bench.mjs', 'benchmarks/windows/ultra.mjs',
-  'extension/src/metalfx-player.js', 'extension/src/native-static-detail.js',
+  'extension/src/metalfx-player.js', 'extension/src/native-static-detail.js', 'extension/src/videotoolbox-hdr.js', 'extension/src/vfg-video.js',
   'benchmarks/optical-flow/compare.mjs', 'benchmarks/optical-flow/phases.mjs', 'extension/src/flow-shader.js', 'extension/src/flow-pyramid.js',
   'extension/src/flow-inpaint.js', 'extension/src/flow-refinement.js', 'extension/src/optical-flow.js',
   'extension/src/previous-flow-shader.js', 'extension/src/previous-flow-pyramid.js']) {

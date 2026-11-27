@@ -6,6 +6,7 @@ import math
 import os
 import struct
 import sys
+from importlib.util import find_spec
 from fractions import Fraction
 from pathlib import Path
 
@@ -43,27 +44,32 @@ def put_plane(frame, plane, data):
 
 
 class Graph:
-    def __init__(self, size, factor, seconds, method, folder):
+    def __init__(self, size, factor, seconds, method, folder, video=None):
         self.size, self.factor = size, factor
+        self.video = video
         self.index = 0
         self.last_id = None
         self.frames = {}
         rate = Fraction(1 / seconds).limit_denominator(1001)
         core = vs.core
         blank = core.std.BlankClip(width=size[0], height=size[1], length=1 << 24,
-                                   fpsnum=rate.numerator, fpsden=rate.denominator, format=vs.RGB24)
+                                   fpsnum=rate.numerator, fpsden=rate.denominator, format=vs.YUV420P8 if video else vs.RGB24)
         frames = self.frames
 
         def supply(n, f):
             result = f.copy()
-            for plane, data in enumerate(frames[n]):
-                put_plane(result, plane, data)
+            if video:
+                video.supply(result, frames[n])
+            else:
+                for plane, data in enumerate(frames[n]):
+                    put_plane(result, plane, data)
             return result
 
         source = core.std.ModifyFrame(blank, clips=blank, selector=supply)
-        yuv = core.resize.Point(source, format=vs.YUV444P8, matrix_s="709", range_s="limited")
-        self.output = core.resize.Point(interpolate(yuv, method, factor, folder),
-                                        format=vs.RGB24, matrix_in_s="709", range_in_s="limited")
+        yuv = source if video else core.resize.Point(source, format=vs.YUV444P8, matrix_s="709", range_s="limited")
+        self.output = interpolate(yuv, method, factor, folder)
+        if not video:
+            self.output = core.resize.Point(self.output, format=vs.RGB24, matrix_in_s="709", range_in_s="limited")
 
     def generate(self, previous, current, current_id):
         if previous is not None and self.last_id is not None:
@@ -71,16 +77,21 @@ class Graph:
             self.frames.clear()
         index = self.index
         if previous is not None:
-            self.frames[index] = [plane.tobytes() for plane in previous.split()]
-        self.frames[index + 1] = [plane.tobytes() for plane in current.split()]
+            self.frames[index] = previous if self.video else [plane.tobytes() for plane in previous.split()]
+        self.frames[index + 1] = current if self.video else [plane.tobytes() for plane in current.split()]
         images = []
+        key = True
         for offset in range(1, self.factor):
             with self.output.get_frame(index * self.factor + offset) as frame:
                 if frame.props.get("_DLSSGFallback", 0) or frame.props.get("_DLSSGSceneCut", 0):
                     images.append(None)
                     continue
-                planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
-                images.append(Image.merge("RGB", planes))
+                if self.video:
+                    images.append(self.video.packet(frame, key))
+                    key = False
+                else:
+                    planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
+                    images.append(Image.merge("RGB", planes))
         self.frames.pop(index - 1, None)
         self.index += 1
         self.last_id = current_id
@@ -112,9 +123,12 @@ def write_jpeg_parts(pipe, images):
     for phase, image in enumerate(images):
         if image is None:
             continue
-        buf = io.BytesIO()
-        image.save(buf, "JPEG", quality=94, subsampling=1)
-        data = base64.b64encode(buf.getbuffer()).decode("ascii")
+        if isinstance(image, bytes):
+            data = base64.b64encode(image).decode("ascii")
+        else:
+            buf = io.BytesIO()
+            image.save(buf, "JPEG", quality=94, subsampling=1)
+            data = base64.b64encode(buf.getbuffer()).decode("ascii")
         for i in range(0, len(data), 960000):
             write_message(pipe, {"phase":phase, "chunk":data[i:i+960000]})
     return {"parts":len(images)}
@@ -153,25 +167,41 @@ def serve():
                 graph = None
                 _, label, factors = PROVIDERS[method]
                 reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
+                if method == "winVFG" and find_spec("av"):
+                    reply["vfgAvc"] = True
             elif request.get("op") == "mid" and method:
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
                 encoding, seconds = request["encoding"], request["seconds"]
                 if (any(type(n) is not int for n in (width, height, factor)) or min(width, height) < 1
                     or max(width, height) > 1920 or width*height > 1920*1080 or factor not in PROVIDERS[method][2]
-                    or encoding not in ("jpeg", "rgba") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
+                    or encoding not in ("jpeg", "rgba", "vfg-avc") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
                     or (encoding == "rgba" and (width*height > 640*360 or factor != 2))):
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
+                avc = encoding == "vfg-avc"
+                full_range = request.get("fullRange")
+                if avc and (method != "winVFG" or not request.get("jpegParts") or width%2 or height%2
+                            or full_range not in (None, True, False)):
+                    raise ValueError("Unsupported VFG transport")
                 previous = None
-                rebuild = not graph or graph.size != size or graph.factor != factor
+                rebuild = (not graph or graph.size != size or graph.factor != factor or bool(getattr(graph, "video", None)) != avc
+                           or (avc and full_range is not None and graph.video.full_range != full_range))
                 if rebuild or graph.last_id != request["from"]:
-                    previous = input_image(request["previous"], encoding, size)
                     if rebuild:
                         graph = None
-                        graph = FsrPair(size, seconds) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"])
-                current = input_image(request["current"], encoding, size)
+                        codec = None
+                        if avc:
+                            try:
+                                from vfg_video import VfgVideo
+                                codec = VfgVideo(size, full_range)
+                            except (ImportError, RuntimeError, ValueError, OSError):
+                                write_message(native_out, {"vfgAvcUnavailable":True})
+                                continue
+                        graph = FsrPair(size, seconds) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
+                    previous = graph.video.input(request["previous"]) if avc else input_image(request["previous"], encoding, size)
+                current = graph.video.input(request["current"]) if avc else input_image(request["current"], encoding, size)
                 images = graph.generate(previous, current, request["to"])
-                if encoding == "jpeg":
+                if encoding != "rgba":
                     reply = write_jpeg_parts(native_out, images) if request.get("jpegParts") is True else jpeg_reply(images)
                 else:
                     reply = {"rgb": base64.b64encode(images[0].tobytes()).decode("ascii") if images[0] else None}

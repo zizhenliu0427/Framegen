@@ -3,6 +3,7 @@ import { CostSampler, pacerDefaults } from '../engine/adapters.js';
 import { isWindowsFG, WINDOWS_FG, maxNativeFactor } from './native-methods.js';
 import { nativeStaticDetail } from './native-static-detail.js';
 import { HdrFrameEncoder, readHdrPhase, supportsNativeHdrFrames } from './videotoolbox-hdr.js';
+import { VfgVideoTransport, vfgCodec } from './vfg-video.js';
 
 export function bridgeSize(w, h, quality = 480, maxQuality = 720) {
   const short = Math.min(maxQuality, quality), long = Math.round(short * 16 / 9);
@@ -86,7 +87,7 @@ class Connection {
           } else phase.push(reply.chunk);
           return;
         }
-        if (!reply.error) {
+        if (!reply.error && !reply.vfgAvcUnavailable) {
           if (reply.parts !== chunks.length) { this.close(new Error('Incomplete native image reply')); return; }
           const images = chunks.map(parts => parts.length ? parts.join('') : null);
           reply = this.pending.hdr ? {phases:images} : images.length === 1 ? {jpeg:images[0]} : {phases:images};
@@ -128,6 +129,8 @@ export class NativeStream {
   constructor(connection, {width, height, hdrTransfer}) {
     this.connection = connection;
     this.hdrTransfer = hdrTransfer;
+    this.vfgTransport = connection.vfgAvc && !hdrTransfer && !(width % 2 || height % 2)
+      ? new VfgVideoTransport(width, height) : null;
     this.hdrEncoder = hdrTransfer ? new HdrFrameEncoder(width, height) : null;
     this.raw = !hdrTransfer && !connection.jpegParts && width * height <= 640 * 360 && Math.max(width, height) <= 640;
     this.width = width;
@@ -153,6 +156,7 @@ export class NativeStream {
     this.acknowledged = null;
     this.generation = (this.generation || 0) + 1;
     this.hdrEncoder?.close();
+    this.vfgTransport?.close();
     if (this.hdrTransfer) {
       for (const output of this.outputs) output?.close();
       this.outputs.fill(null);
@@ -209,7 +213,14 @@ export class NativeStream {
     for (const image of input.mid?.images || []) image?.close?.();
     input.mid = null;
   }
-  encode(input, raw) {
+  encode(input, raw, video) {
+    if (video) {
+      if (input.vfgId !== input.id) {
+        input.vfgId = input.id;
+        input.vfgPacket = video.encode(input.canvas);
+      }
+      return input.vfgPacket;
+    }
     if (input.encoded?.raw === raw) return input.encoded.data;
     let data;
     if (this.hdrEncoder) {
@@ -226,7 +237,8 @@ export class NativeStream {
     return data;
   }
   preparePair(first, last, seconds, factor = 2) {
-    const limit = factor === 4 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    const video = this.vfgTransport;
+    const limit = video ? 3 : factor === 4 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
@@ -236,23 +248,39 @@ export class NativeStream {
     const color = to.color;
     const displayWidth = to.frame?.displayWidth, displayHeight = to.frame?.displayHeight;
     const generation = this.generation, raw = this.raw && factor === 2, start = performance.now();
-    const encoded = Promise.all([this.encode(from, raw), this.encode(to, raw)]);
+    const encoded = Promise.all([this.encode(from, raw, video), this.encode(to, raw, video)]);
     encoded.catch(() => {});
     const pair = {from:fromId, factor, images:[]};
     this.inFlight++;
     to.mid = pair;
     const transfer = this.connection.queue.then(async () => {
-      const [previous, current] = await encoded;
-      if (generation !== this.generation || to.mid !== pair) return null;
+      let previous, current;
+      try { [previous, current] = await encoded; }
+      catch (error) {
+        if (generation !== this.generation) return null;
+        if (!video) throw error;
+        this.disableVideo(video);
+        return null;
+      }
+      if (generation !== this.generation || to.mid !== pair || (video && video !== this.vfgTransport)) return null;
       const message = {op:'mid', encoding:raw ? 'rgba' : 'jpeg', width:this.width, height:this.height,
         from:fromId, to:toId, current, seconds, factor};
       if (this.hdrTransfer) Object.assign(message, {encoding:'vp9-hdr', transfer:this.hdrTransfer, fullRange:color.fullRange});
       if (this.connection.jpegParts && Math.max(this.width, this.height) > 1280) message.jpegParts = true;
-      if (this.acknowledged !== fromId || this.acknowledgedFactor !== factor) message.previous = previous;
+      if (video) {
+        Object.assign(message, {encoding:'vfg-avc', jpegParts:true});
+        if (typeof video.fullRange === 'boolean') message.fullRange = video.fullRange;
+      }
+      if (this.acknowledged !== fromId || this.acknowledgedFactor !== factor || this.acknowledgedEncoding !== message.encoding) message.previous = previous;
       const reply = await this.connection.send(message);
       if (generation !== this.generation) return null;
+      if (reply.vfgAvcUnavailable && video) {
+        this.disableVideo(video);
+        return null;
+      }
       this.acknowledged = toId;
       this.acknowledgedFactor = factor;
+      this.acknowledgedEncoding = message.encoding;
       return reply;
     });
     // The host owns one temporal history. Decode the reply while the next pair uses that history.
@@ -270,22 +298,35 @@ export class NativeStream {
       } else {
         const phases = this.hdrTransfer || factor === 4 ? reply.phases : [reply.jpeg];
         if (phases?.length !== factor - 1) throw new Error('Invalid native phase count');
-        const decoded = await Promise.allSettled(phases.map(async data => {
-          if (data === null) return null;
-          if (this.hdrTransfer) return readHdrPhase(data, this.width, this.height, color, displayWidth, displayHeight);
-          const blob = new Blob([Uint8Array.fromBase64(data)], {type:'image/jpeg'});
-          return createImageBitmap(blob);
-        }));
-        const failed = decoded.find(r => r.status === 'rejected');
-        const images = decoded.filter(r => r.status === 'fulfilled').map(r => r.value);
-        if (failed || generation !== this.generation || to.mid !== pair) {
+        let images;
+        if (video) {
+          try { images = await video.decode(phases); }
+          catch {
+            if (generation !== this.generation) return false;
+            this.disableVideo(video);
+            return false;
+          }
+        } else {
+          const decoded = await Promise.allSettled(phases.map(async data => {
+            if (data === null) return null;
+            if (this.hdrTransfer) return readHdrPhase(data, this.width, this.height, color, displayWidth, displayHeight);
+            const blob = new Blob([Uint8Array.fromBase64(data)], {type:'image/jpeg'});
+            return createImageBitmap(blob);
+          }));
+          images = decoded.filter(r => r.status === 'fulfilled').map(r => r.value);
+          const failed = decoded.find(r => r.status === 'rejected');
+          if (failed) {
+            for (const image of images) image?.close();
+            throw failed.reason;
+          }
+        }
+        if (generation !== this.generation || to.mid !== pair) {
           for (const image of images) image?.close();
-          if (failed) throw failed.reason;
           return false;
         }
         pair.images = images;
-        this.heldPhases += images.filter(image => !image).length;
-        if (!images.some(Boolean)) return false;
+        this.heldPhases += pair.images.filter(image => !image).length;
+        if (!pair.images.some(Boolean)) return false;
       }
       this.connection.cold = false;
       if (!this.returned) this.firstReplyAt = performance.now();
@@ -294,6 +335,12 @@ export class NativeStream {
       return true;
     }).finally(() => { this.inFlight--; });
     pair.ready.catch(error => { if (generation === this.generation) this.lastError = String(error.message || error); });
+  }
+  disableVideo(video) {
+    if (video !== this.vfgTransport) return;
+    this.vfgTransport = null;
+    this.acknowledged = null;
+    video.close();
   }
   async midpoint(request, out) {
     const input = this.inputs[request.current], pair = input?.mid;
@@ -321,7 +368,7 @@ export class NativeStream {
     return {
       inputs:this.inputs.length, outputs:this.outputs.length, returned:this.returned, skippedBusy:this.busyPairs,
       heldPhases:this.heldPhases, lastError:this.lastError,
-      staticDetail:!!this.detail,
+      staticDetail:!!this.detail, vfgAvc:!!this.vfgTransport, vfgQp:this.vfgTransport?.quantizer ? this.vfgTransport.qp : null,
       hdrTransfer:this.hdrTransfer || null,
       presentedPhases:[...this.presented], meanRoundTripMs:this.returned ? this.totalMs / this.returned : null,
     };
@@ -337,6 +384,8 @@ export async function openNativePlayer(kind) {
     const [reply] = await Promise.all([connection.send(windows ? {op:'probe', provider:kind} : {op:'probe'}), init()]);
     if (reply.version !== 2 || !reply.factors?.includes(maxNativeFactor(kind)) || !reply.device) throw new Error('Incompatible Framegen native host');
     connection.jpegParts = windows && reply.jpegParts === true;
+    connection.vfgAvc = kind === 'winVFG' && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
+      typeof VideoEncoder === 'function' && (await VideoDecoder.isConfigSupported({codec:vfgCodec, optimizeForLatency:true})).supported;
     const hdrFrames = kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames();
     return {
       kind, hdrFrames, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
