@@ -4,8 +4,11 @@ import io
 import json
 import math
 import os
+import queue
 import struct
 import sys
+import threading
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from importlib.util import find_spec
 from fractions import Fraction
 from pathlib import Path
@@ -18,6 +21,8 @@ sys.path.insert(0, str(CONFIG_DIR / "packages"))
 from PIL import Image
 import vapoursynth as vs
 from providers import PROVIDERS, interpolate, load_provider
+
+PACKETS = ThreadPoolExecutor(1)
 
 
 def input_image(encoded, encoding, size):
@@ -81,17 +86,23 @@ class Graph:
         self.frames[index + 1] = current if self.video else [plane.tobytes() for plane in current.split()]
         images = []
         key = True
-        for offset in range(1, self.factor):
-            with self.output.get_frame(index * self.factor + offset) as frame:
+        try:
+            for offset in range(1, self.factor):
+                frame = self.output.get_frame(index * self.factor + offset)
                 if frame.props.get("_DLSSGFallback", 0) or frame.props.get("_DLSSGSceneCut", 0):
+                    frame.close()
                     images.append(None)
-                    continue
-                if self.video:
-                    images.append(self.video.packet(frame, key))
+                elif self.video:
+                    images.append(PACKETS.submit(self.video.packet, frame, key))
                     key = False
                 else:
-                    planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
+                    with frame:
+                        planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
                     images.append(Image.merge("RGB", planes))
+        finally:
+            wait([image for image in images if isinstance(image, Future)])
+        if self.video:
+            images = [image and image.result() for image in images]
         self.frames.pop(index - 1, None)
         self.index += 1
         self.last_id = current_id
@@ -148,19 +159,46 @@ class FsrPair:
         return [Image.fromarray(frame).convert("RGB")]
 
 
+def read_requests(stdin, requests):
+    video = None
+    try:
+        while header := stdin.read(4):
+            if len(header) != 4:
+                break
+            length, = struct.unpack("<I", header)
+            if not 0 < length <= 12 * 1024 * 1024:
+                break
+            request = inputs = None
+            try:
+                request = json.loads(stdin.read(length))
+                if type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "vfg-avc":
+                    if video is None:
+                        from vfg_video import VfgInput
+                        video = VfgInput()
+                    inputs = video.decode(request)
+            except Exception as error:
+                inputs = error
+            requests.put((request, inputs))
+    finally:
+        requests.put(None)
+
+
 def serve():
     config = json.loads((CONFIG_DIR / "host-config.json").read_text(encoding="utf-8-sig"))
     graph = method = None
     native_out = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-    while header := sys.stdin.buffer.read(4):
-        if len(header) != 4:
-            break
-        length, = struct.unpack("<I", header)
-        if not 0 < length <= 12 * 1024 * 1024:
-            break
+    # A pending synchronous read on the standard input pipe blocks GetFileType on that handle, which the
+    # CRT start-up of a DLL loaded later (the FSR runtime) calls, so the reader owns a private copy.
+    native_in = os.fdopen(os.dup(sys.stdin.fileno()), "rb")
+    os.dup2(os.open(os.devnull, os.O_RDONLY), sys.stdin.fileno())
+    requests = queue.Queue(2)
+    threading.Thread(target=read_requests, args=(native_in, requests), daemon=True).start()
+    while (item := requests.get()) is not None:
+        request, inputs = item
         try:
-            request = json.loads(sys.stdin.buffer.read(length))
+            if request is None:
+                raise inputs
             if request.get("op") == "probe":
                 method = request["provider"]
                 load_provider(method, config["plugins"])
@@ -179,13 +217,19 @@ def serve():
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
                 avc = encoding == "vfg-avc"
-                full_range = request.get("fullRange")
                 if avc and (method != "winVFG" or not request.get("jpegParts") or width%2 or height%2
-                            or full_range not in (None, True, False)):
+                            or request.get("fullRange") not in (None, True, False)):
                     raise ValueError("Unsupported VFG transport")
+                if isinstance(inputs, ImportError):
+                    graph = None
+                    write_message(native_out, {"vfgAvcUnavailable":True})
+                    continue
+                if isinstance(inputs, Exception):
+                    raise inputs
+                (sent, current), full_range = inputs if avc else ((None, None), None)
                 previous = None
                 rebuild = (not graph or graph.size != size or graph.factor != factor or bool(getattr(graph, "video", None)) != avc
-                           or (avc and full_range is not None and graph.video.full_range != full_range))
+                           or (avc and graph.video.full_range != full_range))
                 if rebuild or graph.last_id != request["from"]:
                     if rebuild:
                         graph = None
@@ -198,8 +242,11 @@ def serve():
                                 write_message(native_out, {"vfgAvcUnavailable":True})
                                 continue
                         graph = FsrPair(size, seconds) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
-                    previous = graph.video.input(request["previous"]) if avc else input_image(request["previous"], encoding, size)
-                current = graph.video.input(request["current"]) if avc else input_image(request["current"], encoding, size)
+                    previous = sent if avc else input_image(request["previous"], encoding, size)
+                    if previous is None:
+                        raise ValueError("Missing previous VFG AVC input")
+                if not avc:
+                    current = input_image(request["current"], encoding, size)
                 images = graph.generate(previous, current, request["to"])
                 if encoding != "rgba":
                     reply = write_jpeg_parts(native_out, images) if request.get("jpegParts") is True else jpeg_reply(images)

@@ -75,11 +75,13 @@ export class NativeAutoRate {
 
 class Connection {
   constructor(portName) {
-    this.queue = Promise.resolve();
+    this.queue = this.replied = Promise.resolve();
+    this.pending = [];
     this.port = chrome.runtime.connect({ name: portName });
     this.port.onMessage.addListener(reply => {
-      if (this.pending?.chunks) {
-        const chunks = this.pending.chunks;
+      const pending = this.pending[0];
+      if (pending?.chunks) {
+        const chunks = pending.chunks;
         if (typeof reply.chunk === 'string') {
           const phase = chunks[reply.phase];
           if (!Array.isArray(phase) || phase.length >= 12 || reply.chunk.length > 960000) {
@@ -90,7 +92,7 @@ class Connection {
         if (!reply.error && !reply.vfgAvcUnavailable) {
           if (reply.parts !== chunks.length) { this.close(new Error('Incomplete native image reply')); return; }
           const images = chunks.map(parts => parts.length ? parts.join('') : null);
-          reply = this.pending.hdr ? {phases:images} : images.length === 1 ? {jpeg:images[0]} : {phases:images};
+          reply = pending.hdr ? {phases:images} : images.length === 1 ? {jpeg:images[0]} : {phases:images};
         }
       }
       if (reply.error) this.finish(new Error(reply.error));
@@ -98,29 +100,31 @@ class Connection {
     });
     this.port.onDisconnect.addListener(() => {
       this.closed = true;
-      this.finish(new Error(chrome.runtime.lastError?.message || 'Framegen host disconnected. Check the native host installation.'));
+      this.fail(new Error(chrome.runtime.lastError?.message || 'Framegen host disconnected. Check the native host installation.'));
     });
   }
   finish(error, reply) {
-    if (!this.pending) return;
-    const { resolve, reject, timer } = this.pending;
-    this.pending = null;
-    clearTimeout(timer);
-    if (error) reject(error); else resolve(reply);
+    const pending = this.pending.shift();
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    if (error) pending.reject(error); else pending.resolve(reply);
   }
-  send(message) {
-    if (this.closed || this.pending) return Promise.reject(new Error('Native host unavailable or busy'));
+  fail(reason) {
+    while (this.pending.length) this.finish(reason);
+  }
+  send(message, depth = 1) {
+    if (this.closed || this.pending.length >= depth) return Promise.reject(new Error('Native host unavailable or busy'));
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.close(new Error('Native host timed out')), this.cold ? 30000 : 5000);
       const hdr = message.encoding === 'vp9-hdr';
       const chunks = message.jpegParts || hdr ? Array.from({length:message.factor-1}, () => []) : null;
-      this.pending = { resolve, reject, timer, chunks, hdr };
+      this.pending.push({ resolve, reject, timer, chunks, hdr });
       try { this.port.postMessage(message); } catch (e) { this.close(e); }
     });
   }
   close(reason = new Error('Native session closed')) {
     this.closed = true;
-    this.finish(reason);
+    this.fail(reason);
     this.port.disconnect();
   }
 }
@@ -253,7 +257,8 @@ export class NativeStream {
     const pair = {from:fromId, factor, images:[]};
     this.inFlight++;
     to.mid = pair;
-    const transfer = this.connection.queue.then(async () => {
+    const prior = this.connection.replied;
+    const posted = this.connection.queue.then(async () => {
       let previous, current;
       try { [previous, current] = await encoded; }
       catch (error) {
@@ -272,19 +277,29 @@ export class NativeStream {
         if (typeof video.fullRange === 'boolean') message.fullRange = video.fullRange;
       }
       if (this.acknowledged !== fromId || this.acknowledgedFactor !== factor || this.acknowledgedEncoding !== message.encoding) message.previous = previous;
-      const reply = await this.connection.send(message);
+      const reply = this.connection.send(message, video ? 2 : 1);
+      reply.catch(() => {});
+      this.acknowledged = toId;
+      this.acknowledgedFactor = factor;
+      this.acknowledgedEncoding = message.encoding;
+      return {reply};
+    });
+    const transfer = posted.then(async sent => {
+      if (!sent) return null;
+      let reply;
+      try { reply = await sent.reply; }
+      catch (error) { this.acknowledged = null; throw error; }
       if (generation !== this.generation) return null;
       if (reply.vfgAvcUnavailable && video) {
         this.disableVideo(video);
         return null;
       }
-      this.acknowledged = toId;
-      this.acknowledgedFactor = factor;
-      this.acknowledgedEncoding = message.encoding;
       return reply;
     });
-    // The host owns one temporal history. Decode the reply while the next pair uses that history.
-    this.connection.queue = transfer.then(() => {}, () => { this.acknowledged = null; });
+    // The host owns one temporal history and answers in order, so VFG posts the next pair once this one is
+    // sent and the one before it has replied; the other transports wait for the reply.
+    this.connection.replied = transfer.then(() => {}, () => {});
+    this.connection.queue = (video ? Promise.all([posted, prior]) : transfer).then(() => {}, () => { this.acknowledged = null; });
     pair.ready = transfer.then(async reply => {
       if (!reply || to.mid !== pair) return false;
       if (raw && reply.rgb === null) { this.heldPhases++; return false; }

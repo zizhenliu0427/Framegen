@@ -4,6 +4,7 @@ import json
 import struct
 import subprocess
 import sys
+import threading
 from fractions import Fraction
 from pathlib import Path
 
@@ -14,11 +15,19 @@ from PIL import Image, ImageChops, ImageStat
 import numpy as np
 
 
-def request(process, message):
+def post(process, message):
     data = json.dumps(message).encode()
     process.stdin.write(struct.pack("<I", len(data)) + data)
     process.stdin.flush()
-    parts = [[] for _ in range(message.get("factor", 1)-1)]
+
+
+def request(process, message):
+    post(process, message)
+    return receive(process, message.get("factor", 1))
+
+
+def receive(process, factor):
+    parts = [[] for _ in range(factor-1)]
     while True:
         header = process.stdout.read(4)
         if len(header) != 4:
@@ -89,14 +98,14 @@ def main():
                 if encoding == "vfg-avc":
                     assert probe.get("vfgAvc")
                     avc = Avc(size)
-                samples, spreads = [], []
+                samples, spreads, messages = [], [], []
+                def encode(index):
+                    if encoding == "vfg-avc":
+                        return avc.encode(image(index))
+                    blob = io.BytesIO()
+                    image(index).save(blob, "JPEG", quality=92)
+                    return base64.b64encode(blob.getvalue()).decode()
                 for first in (0, 1, 2, 7):
-                    def encode(index):
-                        if encoding == "vfg-avc":
-                            return avc.encode(image(index))
-                        blob = io.BytesIO()
-                        image(index).save(blob, "JPEG", quality=92)
-                        return base64.b64encode(blob.getvalue()).decode()
                     message = {"op": "mid", "encoding": encoding, "width": size[0], "height": size[1],
                                "seconds": 1/30, "factor": factor, "from": str(first), "to": str(first+1),
                                "current": encode(first+1)}
@@ -104,7 +113,11 @@ def main():
                         message.update(jpegParts=True, fullRange=True)
                     if first in (0, 7):
                         message["previous"] = encode(first)
-                    reply = request(process, message)
+                    messages.append(message)
+                if encoding == "vfg-avc":
+                    threading.Thread(target=lambda: [post(process, message) for message in messages]).start()
+                for first, message in zip((0, 1, 2, 7), messages):
+                    reply = receive(process, factor) if encoding == "vfg-avc" else request(process, message)
                     phases = [reply["jpeg"]] if factor == 2 else reply["phases"]
                     assert len(phases) == factor-1
                     if encoding == "vfg-avc":

@@ -340,8 +340,35 @@
         "median_host_round_trip_ms": 35.9,
         "median_input_base64_bytes": 162038,
         "median_reply_base64_bytes": 568550
+      },
+      {
+        "build": "avc_adaptive_pipelined",
+        "seconds": 30.0,
+        "unique_sources_per_s": 30.0,
+        "repeated_sources_per_s": 2.57,
+        "intermediates_per_s": 87.33,
+        "mean_gpu_power_w": 164.5,
+        "final_qp": 26,
+        "median_host_round_trip_ms": 33.2,
+        "median_reply_decode_ms": 10.5,
+        "median_input_base64_bytes": 161786,
+        "median_reply_base64_bytes": 575704
+      },
+      {
+        "build": "avc_adaptive_pipelined",
+        "seconds": 30.0,
+        "unique_sources_per_s": 30.0,
+        "repeated_sources_per_s": 2.9,
+        "intermediates_per_s": 87.06,
+        "mean_gpu_power_w": 163.4,
+        "final_qp": 26,
+        "median_host_round_trip_ms": 33.2,
+        "median_reply_decode_ms": 9.9,
+        "median_input_base64_bytes": 161594,
+        "median_reply_base64_bytes": 575684
       }
-    ]
+    ],
+    "note_pipelined": "round trip counts from post to reply, so it includes the wait behind the pair already at the host"
   },
   "host_offline_ms": {
     "note": "Bosphorus 1080p, 4x, median of 35 pairs, NVENC-made input",
@@ -357,5 +384,32 @@
       "base64_and_write": 1.42,
       "total": 29.05
     }
+  },
+  "host_pipeline": {
+    "note": "Bosphorus, input QP 24, real stdin/stdout pipe, requests sent as fast as the host accepts them, pairs/s over 100 pairs",
+    "vvfg_per_phase_ms_720p_8x": {
+      "gpu_sync": 0.01,
+      "unpack": 1.89,
+      "pair_start": 2.34
+    },
+    "serial_ms_per_pair_before": {
+      "1080p_4x": 32.28,
+      "720p_8x": 34.13,
+      "1080p_8x": 54.1
+    },
+    "pairs_per_s": {
+      "1080p_4x": {
+        "one_in_flight": 35.5,
+        "two_in_flight": 50.8
+      },
+      "720p_8x": {
+        "one_in_flight": 31.9,
+        "two_in_flight": 40.6
+      },
+      "1080p_8x": {
+        "two_in_flight": 29.9
+      }
+    },
+    "eight_x_plugin": "vvfg 0.2.2 caps multi at 6; 8x measured with a local copy whose check was widened, phases 1-7 verified in order"
   }
 }
