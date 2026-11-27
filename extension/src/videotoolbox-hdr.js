@@ -1,8 +1,22 @@
-const codec = 'vp09.02.41.10';
-const config = (width, height) => ({
+export const VP9_HDR = 'vp09.02.41.10';
+export const AV1_HDR = 'av01.0.09M.10';
+const config = (width, height, codec = VP9_HDR) => ({
   codec, width, height, framerate:30, bitrate:Math.max(2000000, width * height * 24),
   latencyMode:'realtime',
 });
+
+// A 10-bit hardware AV1 encoder (NVENC on RTX 40/50, Arc, RDNA 3) reads the decoder's GPU frame directly and
+// is about six times faster than software VP9, and dav1d hands back I420P10 that copyTo can read.
+const hardwareAv1 = new Map();
+export function supportsHardwareAv1Hdr(width, height) {
+  if (typeof VideoEncoder !== 'function' || typeof VideoDecoder !== 'function') return Promise.resolve(false);
+  const key = `${width}x${height}`;
+  if (!hardwareAv1.has(key)) hardwareAv1.set(key, Promise.all([
+    VideoEncoder.isConfigSupported({...config(width, height, AV1_HDR), framerate:60, hardwareAcceleration:'prefer-hardware'}),
+    VideoDecoder.isConfigSupported({codec:AV1_HDR, hardwareAcceleration:'prefer-software'}),
+  ]).then(([encoder, decoder]) => !!(encoder.supported && decoder.supported), () => false));
+  return hardwareAv1.get(key);
+}
 
 export async function supportsNativeHdrFrames() {
   if (typeof VideoEncoder !== 'function' || typeof MediaStreamTrackGenerator !== 'function' ||
@@ -12,10 +26,12 @@ export async function supportsNativeHdrFrames() {
 }
 
 export class HdrFrameEncoder {
-  constructor(width, height, {keyframesOnly = true} = {}) {
+  constructor(width, height, {keyframesOnly = true, codec = VP9_HDR, hardwareAcceleration} = {}) {
     this.width = width;
     this.height = height;
     this.keyframesOnly = keyframesOnly;
+    this.codec = codec;
+    this.hardwareAcceleration = hardwareAcceleration;
     this.pending = new Map();
     this.timestamp = 0;
   }
@@ -46,8 +62,9 @@ export class HdrFrameEncoder {
         error:error => { if (this.encoder === encoder) this.close(error); },
       });
       this.encoder = encoder;
-      const settings = config(this.width, this.height);
+      const settings = config(this.width, this.height, this.codec);
       if (!this.keyframesOnly) settings.framerate = 60;
+      if (this.hardwareAcceleration) settings.hardwareAcceleration = this.hardwareAcceleration;
       encoder.configure(settings);
     }
     const keyFrame = this.keyframesOnly || !this.timestamp || this.transfer !== frame.colorSpace.transfer ||

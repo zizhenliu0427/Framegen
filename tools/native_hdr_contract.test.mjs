@@ -81,3 +81,47 @@ test('concurrent HDR references keep their timestamps across drops and resets', 
   assert.equal((await restarted).chunk.timestamp, next.timestamp);
   encoder.close();
 });
+
+test('FlyHigh HDR references use a hardware AV1 encoder when there is one and fall back to VP9', async t => {
+  const { ReadableHdrFrames } = await import('../extension/src/flyhigh-hdr.js');
+  const { AV1_HDR, VP9_HDR } = await import('../extension/src/videotoolbox-hdr.js');
+  const colorSpace = {primaries:'bt2020', matrix:'bt2020-ncl', transfer:'pq', fullRange:false};
+  const configured = [];
+  let hardwareAv1 = true, av1Fails = false;
+  class Encoder {
+    static isConfigSupported(c) { return Promise.resolve({supported:c.codec !== AV1_HDR || (hardwareAv1 && c.hardwareAcceleration === 'prefer-hardware')}); }
+    constructor({output, error}) { Object.assign(this, {output, error}); }
+    configure(c) { this.codec = c.codec; this.state = 'configured'; configured.push(c); }
+    encode(frame) {
+      queueMicrotask(() => av1Fails && this.codec === AV1_HDR ? this.error(Error('NVENC session limit'))
+        : this.output({type:'key', timestamp:frame.timestamp}, {decoderConfig:{codec:this.codec, colorSpace}}));
+    }
+    flush() { return Promise.resolve(); }
+    close() { this.state = 'closed'; }
+  }
+  class Decoder { static isConfigSupported() { return Promise.resolve({supported:true}); } }
+  class Frame { constructor(source, {timestamp}) { this.colorSpace = source.colorSpace; this.timestamp = timestamp; } close() {} }
+  for (const [key, value] of Object.entries({VideoEncoder:Encoder, VideoDecoder:Decoder, VideoFrame:Frame})) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, {configurable:true, value});
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
+  }
+  const source = {colorSpace};
+  const av1 = new ReadableHdrFrames(1920, 1080);
+  assert.equal((await av1.encodeChunk(source)).config.codec, AV1_HDR);
+  assert.equal(configured.at(-1).hardwareAcceleration, 'prefer-hardware');
+  av1.close();
+
+  av1Fails = true;
+  const failing = new ReadableHdrFrames(1920, 1080);
+  const both = await Promise.all([failing.encodeChunk(source), failing.encodeChunk(source)]);
+  assert.deepEqual(both.map(r => r.config.codec), [VP9_HDR, VP9_HDR], 'a failed AV1 encoder hands over to VP9 once');
+  assert.equal(configured.filter(c => c.codec === VP9_HDR).length, 1);
+  assert.equal(configured.at(-1).hardwareAcceleration, undefined, 'VP9 keeps the browser default');
+  failing.close();
+
+  hardwareAv1 = false;
+  const software = new ReadableHdrFrames(1280, 720);
+  assert.equal((await software.encodeChunk(source)).config.codec, VP9_HDR, 'no hardware AV1 (Apple silicon) keeps VP9');
+  software.close();
+});

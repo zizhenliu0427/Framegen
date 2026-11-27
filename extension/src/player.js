@@ -1345,7 +1345,7 @@ export class Player {
       `drop ${this.stats.drops} (${r.pressure.toFixed(1)}) · penalty ${r.penalty}+${r.strain_penalty}`,
       `cut ${r.counters.cuts} hold ${r.counters.holds} · motion ${r.motion_avg.toFixed(0)} · queue ${r.queued}`,
       `dedup ${this.cfg.duplicateFrames} · omitted ${this.cadence.omitted}`,
-      ...(this.stream instanceof FlyHighHdrStream ? [`HDR ${this.nativeSource?.toUpperCase()} · mids ${this.stream.midsPerSecond()}/s · mids sent ${this.stream.presented}`] : []),
+      ...(this.stream instanceof FlyHighHdrStream ? [`HDR ${this.nativeSource?.toUpperCase()} · ref ${this.stream.referenceCodec()} · mids ${this.stream.midsPerSecond()}/s · mids sent ${this.stream.presented}`] : []),
       ...(this.overlay?.hdrTrack ? [`track drop ${this.overlay.rtx?.output.getVideoPlaybackQuality?.().droppedVideoFrames ?? '…'}`] : []),
       ...(gap != null ? [`max gap ${gap.toFixed(1)}ms`] : []),
       `${this.backend.class} · pool ${this.spec?.width}x${this.spec?.height}${this.spec?.video ? ' video' : ''}`,

@@ -110,7 +110,7 @@ def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate):
     subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), 'flyhigh', str(report),
                     str(size), '4k' if w == 3840 else 'hd', rate], env=env, check=True)
     result = json.loads(report.read_text())
-    print(gamma, result['pool'], 'presented', result['presented_intermediates'], 'in', result['seconds'],
+    print(gamma, result.get('hdrCodec'), result['pool'], 'presented', result['presented_intermediates'], 'in', result['seconds'],
           'seconds, HDR gradient', result['measured'][0]['ramp'], flush=True)
 
 

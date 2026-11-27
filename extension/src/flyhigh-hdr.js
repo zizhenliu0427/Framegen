@@ -1,19 +1,37 @@
-import { HdrFrameEncoder } from './videotoolbox-hdr.js';
+import { AV1_HDR, VP9_HDR, HdrFrameEncoder, supportsHardwareAv1Hdr } from './videotoolbox-hdr.js';
 import { hdrPhaseShader } from './flyhigh-hdr-shader.js';
 
 const MAX_PENDING_REFERENCES = 3;
 
-class ReadableHdrFrames {
+export class ReadableHdrFrames {
   constructor(width, height) {
     this.width = width;
     this.height = height;
-    this.encoder = new HdrFrameEncoder(width, height, {keyframesOnly:false});
     this.pending = new Map();
+  }
+  get codec() { return this.encoder?.codec; }
+  async encodeChunk(frame) {
+    this.encoderReady ??= supportsHardwareAv1Hdr(this.width, this.height).then(av1 => {
+      this.encoder ??= new HdrFrameEncoder(this.width, this.height,
+        av1 ? {keyframesOnly:false, codec:AV1_HDR, hardwareAcceleration:'prefer-hardware'} : {keyframesOnly:false});
+    });
+    await this.encoderReady;
+    if (this.closed) throw Error('HDR stream closed');
+    const encoder = this.encoder;
+    try { return await encoder.encodeChunk(frame); }
+    catch (error) {
+      if (this.closed || encoder.codec !== AV1_HDR) throw error;
+      if (this.encoder === encoder) {
+        encoder.close(error);
+        this.encoder = new HdrFrameEncoder(this.width, this.height, {keyframesOnly:false});
+      }
+      return this.encoder.encodeChunk(frame);
+    }
   }
   async read(frame) {
     const {width, height} = this;
     if (frame.format === 'I420P10' && frame.visibleRect.width === width && frame.visibleRect.height === height) return frame.clone();
-    const {chunk, config} = await this.encoder.encodeChunk(frame);
+    const {chunk, config} = await this.encodeChunk(frame);
     if (this.closed) throw Error('HDR stream closed');
     if (!chunk) return null;
     if (!this.decoder) {
@@ -47,7 +65,7 @@ class ReadableHdrFrames {
   }
   close(error = Error('HDR stream closed')) {
     this.closed = true;
-    this.encoder.close(error);
+    this.encoder?.close(error);
     if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
     for (const request of this.pending.values()) request.reject(error);
     this.pending.clear();
@@ -83,7 +101,8 @@ export class FlyHighHdrStream {
   pushTimed(...args) { return this.engine.pushTimed(...args); }
   stats() { return this.engine.stats(); }
   warmUp() { this.engine.warmUp(); }
-  report() { return {...this.engine.report(), hdrTransfer:this.hdrTransfer, presentedHdrMids:this.presented}; }
+  report() { return {...this.engine.report(), hdrTransfer:this.hdrTransfer, hdrCodec:this.reader?.codec ?? null, presentedHdrMids:this.presented}; }
+  referenceCodec() { return {[AV1_HDR]:'AV1', [VP9_HDR]:'VP9'}[this.reader?.codec] ?? '…'; }
   inputTexture(slot) { return this.inputs[slot]?.anchor; }
   outputTexture(slot) { return this.outputs[slot]; }
   didPresentOutput() {

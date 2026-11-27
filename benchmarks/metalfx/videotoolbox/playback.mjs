@@ -115,7 +115,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
         alternation = {factor:2, ...await request('hdrAlternation')};
       }
       await request('stop');
-      await submit({device, res, factor, pool:last.status.pool, hdrTransfer, seconds:elapsed, media_time_start:startMedia, media_time_end:endMedia,
+      await submit({device, res, factor, pool:last.status.pool, hdrTransfer, hdrCodec:last.stream?.hdrCodec ?? null, seconds:elapsed, media_time_start:startMedia, media_time_end:endMedia,
         waits, visibility_changes:visibilityChanges, visibility:document.visibilityState, alternation,
         callback_hz:last.status.browserCallbackHz, hud_fps:last.status.fps, estimated_source_hz:last.status.pacer.source_hz,
         capture_count:times.length, capture_median_ms:times[Math.floor(times.length/2)],
@@ -188,7 +188,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       if ((hdrTransfer && !(last.stream.presentedHdrMids > first.stream.presentedHdrMids)) || mids <= 0 || last.errors.length || last.status.res !== res || last.status.fgMethod !== method) {
         throw Error('Incomplete FlyHigh sample: ' + JSON.stringify(last.status));
       }
-      await submit({device, res, canvas4k, factor, seconds, ...(hdrTransfer ? {hdrVideo:last.status.hdrVideo, measured, motion,
+      await submit({device, res, canvas4k, factor, seconds, ...(hdrTransfer ? {hdrVideo:last.status.hdrVideo, hdrCodec:last.stream.hdrCodec, measured, motion,
         dropped_track_frames:last.status.hdrVideo.droppedFrames-first.status.hdrVideo.droppedFrames,
         presented_track_frames:last.status.hdrVideo.frames-first.status.hdrVideo.frames} : {}),
         presented_intermediates:hdrTransfer ? last.stream.presentedHdrMids-first.stream.presentedHdrMids : mids,
@@ -252,7 +252,9 @@ try {
   }
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
   edge = spawn(process.env.EDGE_PATH || (onWindows ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
-    [...(visible ? [] : ['--headless=new','--fake-vsync-rate=120']), '--enable-gpu', onWindows ? '--use-angle=d3d11' : '--use-angle=metal', '--force-device-scale-factor=1',
+    [...(visible ? [] : ['--headless=new','--fake-vsync-rate=120']),
+      ...(visible && process.env.FRAMEGEN_BENCH_POSITION ? ['--window-position=' + process.env.FRAMEGEN_BENCH_POSITION, '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion'] : []), '--mute-audio', '--enable-gpu', onWindows ? '--use-angle=d3d11' : '--use-angle=metal', '--force-device-scale-factor=1',
       visible ? '--window-size=1440,900' : '--window-size=3880,2250', '--no-first-run', '--disable-sync', '--disable-background-networking', '--autoplay-policy=no-user-gesture-required',
       '--user-data-dir=' + profile, '--disable-extensions-except=' + ext, '--load-extension=' + ext,
       `http://127.0.0.1:${server.address().port}/?framegenProductBench=1&framegenBenchToken=${token}`], { stdio: 'ignore' });
