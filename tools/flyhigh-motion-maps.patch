@@ -1,0 +1,134 @@
+diff --git a/crates/flyhigh-engine/src/gen_tex.rs b/crates/flyhigh-engine/src/gen_tex.rs
+index 00406e1..43124f4 100644
+--- a/crates/flyhigh-engine/src/gen_tex.rs
++++ b/crates/flyhigh-engine/src/gen_tex.rs
+@@ -557,6 +557,17 @@ impl GenTex {
+     }
+     /// Synthesise phase `t` of the current interval into output slot `out`. Returns false when nothing was written
+     /// (t == 0 without cadence re-timing: the host presents its own source frame).
++    pub fn prepare_motion_maps(&mut self, gpu: &Gpu, previous: usize, current: usize) -> bool {
++        if !self.opts.linear_t || !self.sess[0].is_fast() || !self.slots.ends_with(&[previous, current]) {
++            return false;
++        }
++        if !self.half_done {
++            self.sess[0].mid_maps_half(gpu);
++            self.half_done = true;
++        }
++        true
++    }
++
+     pub fn generate(&mut self, gpu: &Gpu, t: f32, out: usize) -> Result<bool> {
+         self.generate_ex(gpu, t, out, false).map(|(written, _)| written)
+     }
+diff --git a/crates/flyhigh-engine/src/stream/classify.rs b/crates/flyhigh-engine/src/stream/classify.rs
+index 81d3a7e..1df958b 100644
+--- a/crates/flyhigh-engine/src/stream/classify.rs
++++ b/crates/flyhigh-engine/src/stream/classify.rs
+@@ -140,7 +140,7 @@ impl Classifier {
+         let params = gpu.buffer_init(&wgpu::util::BufferInitDescriptor {
+             label: Some("fh_classify_params"),
+             contents: bytemuck::bytes_of(&ClassifyParams { gw: GRID.0, gh: GRID.1, _a: 0, _b: 0 }),
+-            usage: wgpu::BufferUsages::UNIFORM,
++            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+         });
+         let stages = (0..IN_FLIGHT)
+             .map(|_| {
+@@ -165,6 +165,10 @@ impl Classifier {
+         }
+     }
+ 
++    pub fn enable_stratified_sampling(&self, gpu: &Gpu) {
++        gpu.queue.write_buffer(&self.params, 8, bytemuck::bytes_of(&1u32));
++    }
++
+     pub fn thresholds(&self) -> &Thresholds {
+         &self.thresholds
+     }
+diff --git a/crates/flyhigh-engine/src/stream/mod.rs b/crates/flyhigh-engine/src/stream/mod.rs
+index fa5b932..4c31d16 100644
+--- a/crates/flyhigh-engine/src/stream/mod.rs
++++ b/crates/flyhigh-engine/src/stream/mod.rs
+@@ -349,6 +349,12 @@ impl Stream {
+         None
+     }
+ 
++    pub fn enable_stratified_sampling(&self, gpu: &Gpu) {
++        if let Some(classifier) = &self.classifier {
++            classifier.enable_stratified_sampling(gpu);
++        }
++    }
++
+     /// Classifies the pair (`previous`, `slot`) before it is pushed: the kind the Pacer wants with the frame. None
+     /// when the Stream has no classifier or every readback is in flight; the host then takes the pair as motion.
+     pub fn classify(&mut self, gpu: &Gpu, previous: usize, slot: usize) -> Option<Readback<Classification>> {
+diff --git a/crates/flyhigh-web/src/core.rs b/crates/flyhigh-web/src/core.rs
+index 6a2aa8f..a3bc5d4 100644
+--- a/crates/flyhigh-web/src/core.rs
++++ b/crates/flyhigh-web/src/core.rs
+@@ -592,6 +592,39 @@ impl FhStream {
+ 
+     /// `push` with the pair's GPU time: the same object plus `cost`, a promise of milliseconds (`null` without
+     /// timestamp queries, or when no pair ran). The Pacer's `costSample(now, 'pair', ms)` takes it.
++    #[wasm_bindgen(js_name = prepareMotionMaps)]
++    pub fn prepare_motion_maps(&self, previous: u32, current: u32) -> bool {
++        self.inner.borrow_mut().gen_mut().prepare_motion_maps(&self.gpu, previous as usize, current as usize)
++    }
++
++    #[wasm_bindgen(js_name = enableStratifiedSampling)]
++    pub fn enable_stratified_sampling(&self) {
++        self.inner.borrow().enable_stratified_sampling(&self.gpu);
++    }
++
++    #[wasm_bindgen(js_name = motionMaps)]
++    pub fn motion_maps(&self) -> Result<JsValue, JsValue> {
++        let stream = self.inner.borrow();
++        let session = &stream.gen().sess[0];
++        let flow = session.env.get("fast:ftq").ok_or_else(|| err("fast render required"))?;
++        let visibility = &session.env["fast:vtq"];
++        let result = js_sys::Object::new();
++        for (key, map) in [("flow", flow), ("visibility", visibility)] {
++            let buffer = map.buf.as_webgpu().ok_or_else(|| err("WebGPU buffer required"))?;
++            js_sys::Reflect::set(&result, &key.into(), buffer.as_ref())?;
++        }
++        let i = stream.tex_options();
++        for (key, value) in [("width", flow.w as f32), ("height", flow.h as f32),
++            ("paddedWidth", session.wp as f32), ("paddedHeight", session.hp as f32),
++            ("flowChannel", flow.c0 as f32), ("visibilityChannel", visibility.c0 as f32),
++            ("flowX", flow.scale * session.wp as f32 / (i.iw.div_ceil(32) * 32) as f32),
++            ("flowY", flow.scale * session.hp as f32 / (i.ih.div_ceil(32) * 32) as f32),
++            ("visibilityScale", visibility.scale)] {
++            js_sys::Reflect::set(&result, &key.into(), &value.into())?;
++        }
++        Ok(result.into())
++    }
++
+     #[wasm_bindgen(js_name = pushTimed)]
+     pub fn push_timed(&self, slot: u32, pts: f64) -> Result<JsValue, JsValue> {
+         let (p, run) = self.inner.borrow_mut().push_timed(&self.gpu, slot as usize, pts).map_err(err)?;
+diff --git a/shaders/classify.wgsl b/shaders/classify.wgsl
+index b4c6fc7..5af76fd 100644
+--- a/shaders/classify.wgsl
++++ b/shaders/classify.wgsl
+@@ -1,7 +1,7 @@
+ // Pair classification for the Stream (stream/classify.rs): the two source frames sampled on a gw x gh grid (one
+ // bilinear sample at each cell centre), the sum over cells of the rgb absolute difference in 1/255 steps (0..765 per
+ // cell), its maximum, and the strongest coherent brightness change in an 8 x 9 tile.
+-struct Par { gw: u32, gh: u32, _a: u32, _b: u32 };
++struct Par { gw: u32, gh: u32, stratified: u32, _b: u32 };
+ @group(0) @binding(0) var tex_a: texture_2d<f32>;
+ @group(0) @binding(1) var tex_b: texture_2d<f32>;
+ @group(0) @binding(2) var samp: sampler;
+@@ -14,7 +14,12 @@ var<workgroup> luma_change: array<f32, 72>;
+ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation_index) i: u32) {
+     var luma = 0.0;
+     if (gid.x < pp.gw && gid.y < pp.gh) {
+-        let uv = (vec2<f32>(gid.xy) + 0.5) / vec2<f32>(f32(pp.gw), f32(pp.gh));
++        var offset = vec2f(0.5);
++        if (pp.stratified != 0u) {
++            let sample = vec2u(gid.x * 17u + gid.y * 11u, gid.x * 7u + gid.y * 23u) % vec2u(31u);
++            offset = (vec2f(sample) + 0.5) / 31.0;
++        }
++        let uv = (vec2<f32>(gid.xy) + offset) / vec2<f32>(f32(pp.gw), f32(pp.gh));
+         let a = textureSampleLevel(tex_a, samp, uv, 0.0).rgb;
+         let b = textureSampleLevel(tex_b, samp, uv, 0.0).rgb;
+         let delta = b - a;

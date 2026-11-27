@@ -65,6 +65,42 @@ test('RTX frames respect backpressure and release the track and original video o
   assert.deepEqual(source.inline(), ['0.9', 'important']);
 });
 
+test('HDR rate excludes dropped frames and repeated submissions of the same held picture', async t => {
+  const { createRtxOutput } = await import('../extension/src/rtx-video.js');
+  const quality = {totalVideoFrames:400, droppedVideoFrames:10};
+  let writes = 0;
+  const globals = {
+    MediaStreamTrackGenerator:class {
+      writable = {getWriter:() => ({write:async () => { writes++; }, releaseLock() {}})};
+      stop() {}
+    },
+    MediaStream:class {},
+    VideoFrame:class { close() {} },
+    document:{createElement:() => ({style:{}, readyState:2, remove() {},
+      getVideoPlaybackQuality:() => quality, attachShadow:() => ({appendChild() {}})})},
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, {configurable:true, writable:true, value});
+    t.after(() => original ? Object.defineProperty(globalThis,key,original) : delete globalThis[key]);
+  }
+  const sink = createRtxOutput({style:{}}, () => {}, () => {}, true);
+  sink.host.style.opacity = '1';
+  try {
+    const frame = new VideoFrame();
+    assert.equal(sink.present(frame), true);
+    await Promise.resolve();
+    assert.equal(sink.present(frame), false);
+    assert.equal(writes, 1);
+    assert.equal(sink.frameRate(100), null);
+    quality.totalVideoFrames += 120;
+    quality.droppedVideoFrames += 22;
+    assert.equal(sink.frameRate(1100), 98);
+    assert.equal(sink.frameRate(2100), 0);
+    assert.equal(sink.frameRate(5000), null);
+  } finally { sink.close(); }
+});
+
 test('RTX yields native HDR rendering to the extended-range presenter and bypasses TinySR for SDR', async () => {
   globalThis.chrome = { runtime: { getURL: p => p } };
   const { Player } = await import('../extension/src/player.js');

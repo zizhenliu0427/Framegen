@@ -60,13 +60,15 @@ export class Overlay {
   }
 
   // Returns whether the fit, its support or the source size changed: frames queued for the old geometry are stale.
-  position(video, rectIn, { needsCanvas, debug, canvas4k, macHdr, rtx, unblock }) {
+  position(video, rectIn, { needsCanvas, debug, canvas4k, macHdr, rtx, unblock, hdrTrack = false }) {
     if (!this.canvas || !video?.isConnected || !video.parentElement) return false;
-    if (rtx && needsCanvas && !this.rtx && !this.rtxFailed) {
-      try { this.rtx = createRtxOutput(this.canvas, el => this.bindPointer(el), this.log); }
+    if (this.rtx && this.hdrTrack !== hdrTrack) this.closeOutput();
+    this.hdrTrack = hdrTrack;
+    if ((rtx || hdrTrack) && needsCanvas && !this.rtx && !this.rtxFailed) {
+      try { this.rtx = createRtxOutput(this.canvas, el => this.bindPointer(el), this.log, hdrTrack); }
       catch (e) { this.rtxFailed = true; this.log('RTX output', e); }
       if (this.rtx) { this.rtx.host.style.opacity = '0'; this.canvas.remove(); }
-    } else if ((!rtx || !needsCanvas) && this.rtx) {
+    } else if ((!(rtx || hdrTrack) || !needsCanvas) && this.rtx) {
       this.rtx.close();
       this.rtx = null;
       this.canvas.style.opacity = '0';
@@ -168,13 +170,16 @@ export class Overlay {
 
   // Revealed only once pixels exist, so there is no black flash, and at once: the first frame drawn is the one the
   // video shows, while a fade would blend the video (ahead by the presentation delay) with the frames under way.
-  reveal() {
+  reveal(frame, compare, split) {
     const c = this.view;
-    if (this.rtx && !this.rtx.present()) return;
-    if (!c || c.style.opacity === '1') return;
+    if (this.hdrTrack && !this.rtx) return false;
+    if (this.rtx && !this.rtx.present(frame, compare, split)) return false;
+    if (!c) return false;
+    if (c.style.opacity === '1') return true;
     c.style.transition = 'none';
     c.style.visibility = 'visible';
     c.style.opacity = '1';
+    return true;
   }
 
   // No fade: a fade would blend the previous stream's last frame over the new one for 250 ms.
@@ -211,6 +216,7 @@ export class Overlay {
     syncHdrAnchor(null, false);
     this.rtx?.close();
     this.rtx = null;
+    this.hdrTrack = false;
     this.rtxFailed = false;
   }
 

@@ -39,11 +39,8 @@ based on the v2.1.2 FlyHigh browser engine, with additional playback and display
 - **Auto-enable** per-site allowlist ([#2](https://github.com/MONZikWasTaken/Framegen/issues/2)): FG turns on by itself for a large, playing video on sites you opted in.
   Hover previews / mini windows and YouTube ads are skipped unless *Auto: small players* / *Auto: during ads* are on; picture-in-picture never qualifies.
   A manual off sticks for the current page.
-- **HDR video** option for native HDR sources (PQ/HLG) on an HDR display ([#15](https://github.com/MONZikWasTaken/Framegen/issues/15)).
-  Chrome only hands extensions a grey, SDR-tonemapped frame, which looks overexposed next to the native HDR video.
-  - *Show original* (default): leave native HDR video alone
-  - *Gentle HDR* / *Real HDR* (experimental): measure Chrome's curve with a bundled PQ/HLG ramp, then map back to nits.
-    Colors won't fully match the original, and dense bright detail can flicker while interpolating.
+- **HDR video** defaults to *Show original*. On a readable BT.2020 PQ or HLG video in Edge, select *Picture → Interpolation method → FlyHigh*, choose *HDR video → Real HDR (experimental)* and turn on *FG*. FlyHigh estimates motion and blends 10-bit video planes inside the extension. The HDR track presents source and generated pictures at the same working resolution, capped by the quality setting (up to 1080p). This keeps fine detail stable between frames. *Show original* plays the source at its native resolution. The HDR FPS counter uses the output video's frame count after dropped frames. VideoToolbox also supports HDR on a Mac with the native host registered.
+  *Gentle HDR* uses the calibrated display curve. The 10-bit interpolation path carries base PQ/HLG color information. Dolby Vision and HDR10+ dynamic metadata are outside its tested scope.
 
 Install: `chrome://extensions` → Developer mode → Load unpacked → select the `extension` folder.
 

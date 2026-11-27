@@ -22,7 +22,7 @@ export FRAMEGEN_METALFX_FILTER="$out/framegen-$backend.dylib"
 if [[ -z ${VSSCRIPT_PATH:-} ]] && command -v vapoursynth >/dev/null; then
     export VSSCRIPT_PATH=$(vapoursynth get-vsscript)
 fi
-if [[ ${FRAMEGEN_METALFX_FACTOR:-auto} == auto ]]; then
+if [[ ${FRAMEGEN_METALFX_FACTOR:-auto} == auto || $backend == videotoolbox ]]; then
     export FRAMEGEN_MPV_SCRIPT="$root/native/metalfx/mpv.vpy"
     export FRAMEGEN_MPV_WORK_HEIGHT="${FRAMEGEN_METALFX_WORK_HEIGHT:-1080}"
     if [[ $backend == videotoolbox && $FRAMEGEN_MPV_WORK_HEIGHT == 0 ]]; then

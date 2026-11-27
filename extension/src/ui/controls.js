@@ -759,7 +759,10 @@ export class Controls {
     const panel = this.panel;
     if (!panel) return;
     const cfg = this.settings.cfg;
-    const basicPicture = cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod));
+    const transfer = this.host.transfer();
+    const hdrSource = transfer === 'pq' || transfer === 'hlg';
+    const flyHighHdr = cfg.fg && cfg.fgMethod === 'flyhigh' && hdrSource && cfg.nativeHdr === 'real';
+    const basicPicture = flyHighHdr || (cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod)));
     for (const look of panel.querySelectorAll('.fc-look')) {
       look.disabled = basicPicture;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
@@ -796,9 +799,8 @@ export class Controls {
     q('#fcAuto').checked = this.host.autoSiteEnabled();
     q('#fcAutoSmall').disabled = q('#fcAutoAds').disabled = !q('#fcAuto').checked;
     q('#fcMacHdr').disabled = !/Mac/.test(navigator.userAgentData?.platform || navigator.platform);
-    const transfer = this.host.transfer();
-    const native = this.host.hdrSupported() && (transfer === 'pq' || transfer === 'hlg');
-    const calibrated = native && ['fix', 'real'].includes(cfg.nativeHdr);
+    const native = hdrSource && (this.host.hdrSupported() || ['videoToolbox', 'flyhigh'].includes(cfg.fgMethod));
+    const calibrated = native && !flyHighHdr && cfg.fgMethod !== 'videoToolbox' && ['fix', 'real'].includes(cfg.nativeHdr);
     hdr.disabled = basicPicture || !this.host.hdrSupported() || (rtx && !calibrated);
     q('#fcSR').disabled = basicPicture || (rtx && !calibrated);
     for (const [id, value, enabled] of [['#fcNativeHdr', cfg.nativeHdr, native], ['#fcNativeHdrGain', cfg.nativeHdrGain, calibrated]]) {

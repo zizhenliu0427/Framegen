@@ -18,7 +18,7 @@ private enum Page: String, CaseIterable, Identifiable {
 
 private struct ContentView: View {
     @State private var page: Page? = .local
-    @AppStorage("backend") private var backend = Backend.videotoolbox.supported ? Backend.videotoolbox : .metalfx
+    @AppStorage("backend") private var backend = Backend.videotoolbox.supportsLocalPlayback ? Backend.videotoolbox : .metalfx
     @AppStorage("factor") private var factor = "auto"
     @AppStorage("workSize") private var workSize = "1080p"
     @AppStorage("extensionDirectory") private var directory = Client.checkoutExtension.path
@@ -79,7 +79,9 @@ private struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(MTLCreateSystemDefaultDevice()?.name ?? "未检测到 Metal GPU", systemImage: "gpu")
                 .font(.headline)
-            Text(backend.supported ? "支持 \(backend.title) 插帧 · 逐行 8 位 SDR" : "此设备无法使用 \(backend.title) 插帧。")
+            let formats = [backend.supported ? "8 位 SDR" : nil, backend.supportsHDR ? "HDR10（PQ）、HLG" : nil]
+                .compactMap { $0 }.joined(separator: "、")
+            Text(backend.supportsLocalPlayback ? "\(backend.title) · 逐行 \(formats)" : "此设备无法使用 \(backend.title) 插帧。")
                 .foregroundStyle(.secondary)
         }
         VStack(alignment: .leading, spacing: 18) {
@@ -105,7 +107,7 @@ private struct ContentView: View {
 
         Button { chooseVideo() } label: { Label("选择视频，用 mpv 播放", systemImage: "play.fill") }
             .buttonStyle(.glassProminent).controlSize(.large)
-            .disabled(playing != nil || !backend.supported || !Client.hasMPV)
+            .disabled(playing != nil || !backend.supportsLocalPlayback || !Client.hasMPV)
         if !Client.hasMPV { Text("请安装支持 VapourSynth 的 mpv。").foregroundStyle(.secondary) }
         if let playing { Text("正在播放  \(playing)") }
         if !playbackMessage.isEmpty { Text(playbackMessage).textSelection(.enabled) }
@@ -141,7 +143,7 @@ private struct ContentView: View {
                 }
                 if ["missing", "stale"].contains(registration) {
                     Button("注册 \(backend.title)") { register() }
-                        .buttonStyle(.borderedProminent).disabled(!backend.supported)
+                        .buttonStyle(.borderedProminent).disabled(!backend.supportsLocalPlayback)
                 }
             }
         }

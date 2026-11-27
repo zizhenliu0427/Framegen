@@ -1,4 +1,8 @@
 #import "FramePair.h"
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+#import "HDRBridge.h"
+#import <VideoToolbox/VideoToolbox.h>
+#endif
 #import <ImageIO/ImageIO.h>
 #import <CoreGraphics/CoreGraphics.h>
 #include <initializer_list>
@@ -76,12 +80,24 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
     FramePair *pair;
     NSUInteger width, height;
     NSString *lastFrame;
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+    FGHDRBridge *bridge;
+    NSString *transfer;
+    BOOL fullRange;
+#endif
 }
 - (NSDictionary *)handle:(NSDictionary *)request {
     if ([request[@"op"] isEqual:@"probe"]) {
         NSString *device = [FramePair deviceName];
-        return device ? @{@"device" : device, @"version" : @2, @"factors" : @[ @2, @4 ]}
-                      : reject(@"Native frame interpolation is unavailable");
+        NSMutableDictionary *reply = [@{@"version" : @2, @"factors" : @[ @2, @4 ]} mutableCopy];
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+        BOOL frc = [VTFrameRateConversionConfiguration isSupported];
+        reply[@"hdrVP9"] = @(frc);
+        if (!device && frc) device = @"VideoToolbox FRC";
+#endif
+        if (!device) return reject(@"Native frame interpolation is unavailable");
+        reply[@"device"] = device;
+        return reply;
     }
     if (![request[@"op"] isEqual:@"mid"])
         return reject(@"Unknown request");
@@ -95,28 +111,52 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
     NSUInteger w = [request[@"width"] unsignedIntegerValue], h = [request[@"height"] unsignedIntegerValue];
     float dt = [request[@"seconds"] floatValue];
     BOOL jpeg = [request[@"encoding"] isEqual:@"jpeg"];
+    BOOL hdr = NO, change = NO;
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+    hdr = [request[@"encoding"] isEqual:@"vp9-hdr"];
+    NSString *curve = request[@"transfer"];
+    BOOL full = [request[@"fullRange"] isEqual:@YES];
+    if (hdr && ((![curve isEqual:@"pq"] && ![curve isEqual:@"hlg"]) ||
+                ![request[@"fullRange"] isKindOfClass:NSNumber.class] || ((w | h) & 1)))
+        return reject(@"Invalid HDR color or dimensions");
+    change = hdr ? !bridge || ![transfer isEqual:curve] || fullRange != full : bridge != nil;
+#endif
     NSNumber *requested = request[@"factor"] ?: @2;
     if (![requested isEqual:@2] && ![requested isEqual:@4])
         return reject(@"Unsupported factor");
     NSUInteger factor = requested.unsignedIntegerValue;
-    if (factor == 4 && !jpeg)
+    if (factor == 4 && !jpeg && !hdr)
         return reject(@"4× requires JPEG transport");
-    NSUInteger side = jpeg ? 1280 : 640, area = jpeg ? 1280 * 720 : 640 * 360;
+    NSUInteger side = jpeg || hdr ? 1280 : 640, area = jpeg || hdr ? 1280 * 720 : 640 * 360;
     if (!w || !h || w > side || h > side || w * h > area || !(dt > 0 && dt <= 1))
         return reject(@"Invalid frame dimensions or duration");
-    BOOL reuse = pair && width == w && height == h && [lastFrame isEqual:request[@"from"]];
-    auto decode = [&](id text) { return jpeg ? decodeJPEG(text, w, h) : pixels(text, w * h * 4); };
-    NSData *prev = reuse ? nil : decode(request[@"previous"]), *cur = decode(request[@"current"]);
-    if (!cur || (!reuse && !prev))
-        return reject(@"Missing or invalid input frame");
     NSError *error = nil;
-    if (!pair || width != w || height != h) {
+    if (!pair || width != w || height != h || change) {
+        lastFrame = nil;
         width = w;
         height = h;
-        pair = [[FramePair alloc] initWithWidth:w height:h error:&error];
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+        bridge = nil;
+        if (hdr) {
+            transfer = [curve copy];
+            fullRange = full;
+            bridge = [[FGHDRBridge alloc] initWithWidth:(int)w height:(int)h hlg:[curve isEqual:@"hlg"] fullRange:full];
+            pair = bridge ? [[FramePair alloc] initWithHDRWidth:w height:h error:&error] : nil;
+        } else
+#endif
+            pair = [[FramePair alloc] initWithWidth:w height:h error:&error];
         if (!pair)
             return reject(error.localizedDescription ?: @"Unable to initialize interpolation");
     }
+    BOOL reuse = [lastFrame isEqual:request[@"from"]];
+    auto decode = [&](id text) -> NSData * {
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+        if (hdr) return [bridge decodeKeyframe:text];
+#endif
+        return jpeg ? decodeJPEG(text, w, h) : pixels(text, w * h * 4);
+    };
+    NSData *prev = reuse ? nil : decode(request[@"previous"]), *cur = decode(request[@"current"]);
+    if (!cur || (!reuse && !prev)) return reject(@"Missing or invalid input frame");
     NSArray<NSData *> *frames = [pair framesFrom:(const uint8_t *)prev.bytes
                                               to:(const uint8_t *)cur.bytes
                                           factor:factor
@@ -126,6 +166,17 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
     lastFrame = frames ? request[@"to"] : nil;
     if (!frames)
         return reject(error.localizedDescription ?: @"Frame interpolation failed");
+#ifdef FRAMEGEN_VIDEOTOOLBOX
+    if (hdr) {
+        NSMutableArray *phases = [NSMutableArray new];
+        for (NSData *frame in frames) {
+            NSData *data = [bridge encodePhase:frame];
+            if (!data) return reject(@"Unable to return HDR phase");
+            [phases addObject:[data base64EncodedStringWithOptions:0]];
+        }
+        return @{@"hdrPhases": phases};
+    }
+#endif
     if (jpeg) {
         NSMutableArray *images = [NSMutableArray arrayWithCapacity:frames.count];
         NSUInteger budget = 760000 / frames.count;
@@ -155,6 +206,12 @@ static NSData *encodeJPEG(NSData *rgba, NSUInteger w, NSUInteger h, double quali
 }
 @end
 
+static bool writeReply(NSDictionary *reply) {
+    NSData *json = [NSJSONSerialization dataWithJSONObject:reply options:0 error:nil];
+    uint32_t length = (uint32_t)json.length;
+    return length && length < 1024 * 1024 && fwrite(&length, 1, 4, stdout) == 4 &&
+           fwrite(json.bytes, 1, length, stdout) == length && fflush(stdout) == 0;
+}
 int main() {
     @autoreleasepool {
         Host *host = [Host new];
@@ -172,11 +229,18 @@ int main() {
                 id req = [NSJSONSerialization JSONObjectWithData:payload options:0 error:nil];
                 NSDictionary *reply =
                     [req isKindOfClass:NSDictionary.class] ? [host handle:req] : reject(@"Expected an object");
-                NSData *json = [NSJSONSerialization dataWithJSONObject:reply options:0 error:nil];
-                length = (uint32_t)json.length;
-                if (!length || length >= 1024 * 1024 || fwrite(&length, 1, 4, stdout) != 4 ||
-                    fwrite(json.bytes, 1, length, stdout) != length || fflush(stdout))
-                    return 1;
+                NSArray<NSString *> *phases = reply[@"hdrPhases"];
+                if (phases) {
+                    for (NSUInteger index = 0; index < phases.count; ++index) {
+                        NSString *phase = phases[index];
+                        for (NSUInteger offset = 0; offset < phase.length; offset += 900000) {
+                            NSRange range = NSMakeRange(offset, MIN(phase.length - offset, 900000));
+                            if (!writeReply(@{@"phase": @(index), @"chunk": [phase substringWithRange:range]})) return 1;
+                        }
+                    }
+                    reply = @{@"parts": @(phases.count)};
+                }
+                if (!writeReply(reply)) return 1;
             }
         }
     }

@@ -10,6 +10,7 @@ extern "C" {
     VTFrameProcessor *processor;
     CVPixelBufferRef input[2], output[3];
     SwsContext *toNV12, *fromNV12;
+    BOOL hdr;
     int width, height, paddedWidth, paddedHeight, slot;
     double time;
 }
@@ -74,6 +75,52 @@ extern "C" {
     sws_setColorspaceDetails(fromNV12, coeff, 0, coeff, 1, 0, 1 << 16, 1 << 16);
     return self;
 }
+- (instancetype)initWithHDRWidth:(NSUInteger)w height:(NSUInteger)h error:(NSError **)error {
+    if (!(self = [super init]))
+        return nil;
+    if (!w || !h || w > 8192 || h > 4320 || ![VTFrameRateConversionConfiguration isSupported]) {
+        if (error) *error = [NSError errorWithDomain:@"Framegen.VideoToolbox.HDR" code:1
+            userInfo:@{NSLocalizedDescriptionKey: @"HDR VideoToolbox frame-rate conversion is unavailable for this size"}];
+        return nil;
+    }
+    hdr = YES;
+    width = (int)w;
+    height = (int)h;
+    VTFrameRateConversionConfiguration *configuration =
+        [[VTFrameRateConversionConfiguration alloc] initWithFrameWidth:width
+                                                            frameHeight:height
+                                                     usePrecomputedFlow:NO
+                                              qualityPrioritization:VTFrameRateConversionConfigurationQualityPrioritizationNormal
+                                                               revision:VTFrameRateConversionConfiguration.defaultRevision];
+    if (!configuration || ![configuration.frameSupportedPixelFormats containsObject:@(kCVPixelFormatType_64RGBAHalf)]) {
+        if (error) *error = [NSError errorWithDomain:@"Framegen.VideoToolbox.HDR" code:2
+            userInfo:@{NSLocalizedDescriptionKey: @"This VideoToolbox device does not accept RGBA half-float HDR frames"}];
+        return nil;
+    }
+    processor = [VTFrameProcessor new];
+    if (![processor startSessionWithConfiguration:configuration error:error])
+        return nil;
+    NSDictionary *attributes = @{
+        (id)kCVPixelBufferIOSurfacePropertiesKey: @{},
+        (id)kCVPixelBufferMetalCompatibilityKey: @YES,
+        (id)kCVPixelBufferBytesPerRowAlignmentKey: @64,
+    };
+    for (int i = 0; i < 5; ++i) {
+        CVPixelBufferRef *destination = i < 2 ? &input[i] : &output[i - 2];
+        if (CVPixelBufferCreate(NULL, width, height, kCVPixelFormatType_64RGBAHalf,
+                                (__bridge CFDictionaryRef)attributes, destination)) {
+            if (error) *error = [NSError errorWithDomain:@"Framegen.VideoToolbox.HDR" code:3
+                userInfo:@{NSLocalizedDescriptionKey: @"Unable to allocate HDR frame surfaces"}];
+            return nil;
+        }
+        CVBufferSetAttachment(*destination, kCVImageBufferColorPrimariesKey, kCVImageBufferColorPrimaries_ITU_R_2020,
+                              kCVAttachmentMode_ShouldPropagate);
+        CVBufferSetAttachment(*destination, kCVImageBufferTransferFunctionKey, kCVImageBufferTransferFunction_Linear,
+                              kCVAttachmentMode_ShouldPropagate);
+    }
+    return self;
+}
+
 - (void)dealloc {
     [processor endSession];
     for (auto b : input)
@@ -85,8 +132,15 @@ extern "C" {
     sws_free_context(&toNV12);
     sws_free_context(&fromNV12);
 }
-- (void)convert:(const uint8_t *)pixels to:(CVPixelBufferRef)b {
-    CVPixelBufferLockBaseAddress(b, 0);
+- (BOOL)convert:(const uint8_t *)pixels to:(CVPixelBufferRef)b {
+    if (CVPixelBufferLockBaseAddress(b, 0) != kCVReturnSuccess) return NO;
+    if (hdr) {
+        auto *dst = static_cast<uint8_t *>(CVPixelBufferGetBaseAddress(b));
+        const size_t pitch = CVPixelBufferGetBytesPerRow(b), row = size_t(width) * 8;
+        for (int y = 0; y < height; ++y) memcpy(dst + y * pitch, pixels + y * row, row);
+        CVPixelBufferUnlockBaseAddress(b, 0);
+        return YES;
+    }
     const uint8_t *src[4] = {pixels};
     int srcPitch[4] = {width * 4};
     uint8_t *dst[4] = {};
@@ -97,6 +151,7 @@ extern "C" {
     }
     sws_scale(toNV12, src, srcPitch, 0, height, dst, pitch);
     CVPixelBufferUnlockBaseAddress(b, 0);
+    return YES;
 }
 - (NSArray<NSData *> *)framesFrom:(const uint8_t *)previous
                                to:(const uint8_t *)current
@@ -104,9 +159,8 @@ extern "C" {
                       consecutive:(BOOL)consecutive
                           seconds:(float)seconds
                             error:(NSError **)err {
-    if (!consecutive)
-        [self convert:previous to:input[slot]];
-    [self convert:current to:input[1 - slot]];
+    if ((!consecutive && ![self convert:previous to:input[slot]]) || ![self convert:current to:input[1 - slot]])
+        return nil;
     auto frame = [&](CVPixelBufferRef b, double fraction) {
         return [[VTFrameProcessorFrame alloc]
                    initWithBuffer:b
@@ -122,11 +176,16 @@ extern "C" {
     auto left = frame(input[slot], 0);
     auto right = frame(input[1-slot], 1);
     if (!left || !right) return nil;
-    auto params =
-        [[VTLowLatencyFrameInterpolationParameters alloc] initWithSourceFrame:right
-                                                                previousFrame:left
-                                                           interpolationPhase:phases
-                                                            destinationFrames:dst];
+    id<VTFrameProcessorParameters> params;
+    if (hdr) {
+        auto mode = consecutive ? VTFrameRateConversionParametersSubmissionModeSequential
+                                : VTFrameRateConversionParametersSubmissionModeRandom;
+        params = [[VTFrameRateConversionParameters alloc] initWithSourceFrame:left nextFrame:right opticalFlow:nil
+            interpolationPhase:phases submissionMode:mode destinationFrames:dst];
+    } else {
+        params = [[VTLowLatencyFrameInterpolationParameters alloc] initWithSourceFrame:right previousFrame:left
+            interpolationPhase:phases destinationFrames:dst];
+    }
     if (!params || ![processor processWithParameters:params error:err])
         return nil;
     time += seconds;
@@ -134,7 +193,17 @@ extern "C" {
     NSMutableArray *images = [NSMutableArray new];
     for (NSUInteger i = 0; i < phases.count; i++) {
         auto b = output[i];
-        CVPixelBufferLockBaseAddress(b, kCVPixelBufferLock_ReadOnly);
+        if (CVPixelBufferLockBaseAddress(b, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) return nil;
+        if (hdr) {
+            const auto *src = static_cast<const uint8_t *>(CVPixelBufferGetBaseAddress(b));
+            const size_t pitch = CVPixelBufferGetBytesPerRow(b), row = size_t(width) * 8;
+            NSMutableData *rgba = [NSMutableData dataWithLength:row * height];
+            for (int y = 0; y < height; ++y)
+                memcpy((uint8_t *)rgba.mutableBytes + y * row, src + y * pitch, row);
+            CVPixelBufferUnlockBaseAddress(b, kCVPixelBufferLock_ReadOnly);
+            [images addObject:rgba];
+            continue;
+        }
         const uint8_t *src[4] = {};
         int pitch[4] = {};
         for (int j = 0; j < 2; j++) {

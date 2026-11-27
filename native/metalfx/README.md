@@ -4,18 +4,20 @@ MetalFX 的 Edge 主机和 VapourSynth 滤镜共用 `FramePair.mm`。输入是�
 
 ## 图形客户端与 VideoToolbox
 
-运行下列命令构建并打开本机的 SwiftUI 客户端。桌面应用会随包携带两个 Edge 主机、两个 VapourSynth 滤镜和 mpv 脚本。编译使用 Xcode 26 或更高版本、Homebrew 的 FFmpeg、jpeg-turbo 和 VapourSynth，播放还需要支持 VapourSynth 的 mpv。VideoToolbox 动态链接本机的 FFmpeg 与 jpeg-turbo；在另一台 Mac 上应使用该机的依赖重新构建。
+运行下列命令构建并打开本机的 SwiftUI 客户端。桌面应用会随包携带两个 Edge 主机、两个 VapourSynth 滤镜和 mpv 脚本。编译使用 Xcode 26 或更高版本、Homebrew 的 FFmpeg、jpeg-turbo、zimg 和 VapourSynth，播放还需要支持 VapourSynth 的 mpv。在另一台 Mac 上请使用该机的依赖重新构建。
 
 ```sh
 native/metalfx/desktop/build.sh
 open output/metalfx/Framegen.app
 ```
 
-**本地视频**页可以选择 VideoToolbox 或 MetalFX，指定自动、2× 或 4× 以及插帧工作尺寸，再用文件选择器打开 8 位 SDR 视频。帧率自适应、字幕和音频使用现有 mpv 路径。支持 VideoToolbox 的 Mac 首次使用时默认选中它。
+**本地视频**页可以选择 VideoToolbox 或 MetalFX，指定自动、2× 或 4× 以及插帧工作尺寸，再用文件选择器打开视频。VideoToolbox 的本地路径支持逐行 8 位 SDR、10 位以上 BT.2020 PQ（HDR10）和 HLG。帧率自适应、字幕和音频使用现有 mpv 路径。支持 VideoToolbox 的 Mac 首次使用时默认选中它。
 
 **浏览器扩展**页选择 Edge 已加载的 `extension/` 目录及所需后端，可检查或注册对应本机主机。Edge 和 mpv 的设置独立。重新加载扩展并刷新网页后，在 Picture → Interpolation method 中选择 **VideoToolbox (Mac · 2×/4× preview)** 或 **MetalFX (Mac · 2×/4× preview)**。移动 App 后，可在这里重新注册已失效的主机路径。
 
-VideoToolbox 使用 Apple 的低延迟插帧接口，对同一对原帧直接请求 ½ 或 ¼、½、¾ 相位。网页 JPEG 通道采用 TurboJPEG，插帧使用 8 位 BT.709 NV12。可单独通过命令行构建和使用。[画质、开销与慢放](../../benchmarks/metalfx/README.md)
+VideoToolbox 的 SDR 路径使用低延迟插帧接口和 8 位 NV12。Edge 和 mpv 的 HDR 路径使用 `VTFrameRateConversionConfiguration`，在线性 BT.2020 半精度浮点 RGB 上插帧，再按片源的 PQ 或 HLG 传递函数写回。已解码的原帧直接交给播放器。mpv 检测到 Dolby Vision 或 HDR10+ 动态元数据时切回原片。[画质、开销与慢放](../../benchmarks/metalfx/README.md)
+
+**在 Edge 测 HDR。** 重新加载扩展并刷新视频页，播放可读取的 BT.2020 PQ 或 HLG 视频。在 Picture 中选择 **VideoToolbox (Mac · 2×/4× preview)**，把 **HDR video** 选为 **Real HDR (experimental)**，再开启 FG。默认 **Show original** 会继续播放原片。HDR 模式用 VP9 Profile 2 传入缩小的 10 位参考帧，用无损压缩传回 10 位插帧。扩展通过网页视频轨显示原帧和插帧，显示器和浏览器负责最终映射。网页模式保留基础 PQ/HLG 色彩信息，需要逐帧动态元数据的片源可用 **Show original**。480p 工作尺寸是本机验证过的 720p30 → 60 设置。
 
 ```sh
 native/metalfx/build.sh --with-videotoolbox --with-vapoursynth
@@ -38,7 +40,9 @@ native/metalfx/play-mpv.sh --4x --1080p /path/to/video.mp4
 
 **画质设置**控制送入本机的分辨率。2× 模式的 288p 和 360p 档使用无损像素传输，更高分辨率和 4× 模式使用 JPEG，最高 720p。原帧保留在浏览器，以播放器的实际画布尺寸呈现。`4K canvas` 控制这块画布的上限。网页继续负责音频、字幕和交互，逾期的插帧由播放器使用原帧补位。当前浏览器通道需要支持 `VideoFrame` 和 `Uint8Array.toBase64/fromBase64` 的 Edge，以及可读取的普通视频。
 
-**mpv** 处理逐行 8 位 SDR 视频。启动脚本默认使用 `--auto`，根据片源标称帧率、播放速度和显示刷新率选倍率。读取不到显示刷新率时按 60 Hz 处理。Auto 的工作尺寸默认上限为短边 1080 像素，`--720p`、`--1080p` 或 `--native` 可更改上限。持续掉帧或播放进度落后时，先降低工作尺寸，再降倍率。回到 1× 时移除插帧滤镜，播放稳定后再试高档。手动 `--2x` 或 `--4x` 固定倍率，默认按原尺寸插帧，也可指定工作尺寸。原始 YUV 帧直接交给播放器。音频和字幕由 mpv 处理。其他 VapourSynth 4 宿主可用 `core.framegenfx.Interpolate4x(rgb24)` 获取完整的四倍速率帧序列，也可用 `core.framegenfx.Midpoint(rgb24)` 获取单独的中点序列。
+**mpv** 启动脚本默认使用 `--auto`，根据片源标称帧率、播放速度和显示刷新率选倍率。读取不到显示刷新率时按 60 Hz 处理。VideoToolbox 的工作尺寸可选 `--720p`、`--1080p`，以 1920×1080 横屏或等效竖屏大小为上限，原片可为 4K。PQ/HLG 使用 mpv 默认显示设置时会请求对应的 BT.2100 显示层。持续掉帧或播放进度落后时，Auto 先降低工作尺寸，再降倍率。回到 1× 时移除插帧滤镜，播放稳定后再试高档。手动 `--2x` 或 `--4x` 固定倍率，音频和字幕由 mpv 处理。其他 VapourSynth 4 宿主可通过 `core.framegenvt.Midpoint` 或 `core.framegenvt.Interpolate4x` 传入标记为线性 BT.2020 的 RGBH 帧。
+
+HDR 回归使用 `python3 benchmarks/metalfx/videotoolbox/check-hdr.py`。它生成 PQ 和 HLG 的 10 位运动片，检查 2×/4× 输出的时间戳、片尾停留时长、原帧哈希、运动相位及高光和色度码值。附加 `--edge` 会启动隔离的 Edge 配置，加载当前扩展并检查输出视频轨和插帧的高光。默认 FFV1 导出只用来核对像素和时序。播放色彩标记另外从 mpv 输出日志和 Edge 视频轨读取。
 
 ## M4 Pro 验证
 

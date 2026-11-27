@@ -5,7 +5,7 @@ export function rtxSupported(info = {}) {
     && !/fermi|kepler|maxwell|pascal|volta/i.test(info.architecture || '');
 }
 
-export function createRtxOutput(canvas, bindPointer, log) {
+export function createRtxOutput(canvas, bindPointer, log, direct = false) {
   const host = document.createElement('framegen-video');
   host.style.cssText = canvas.style.cssText;
   host.style.display = 'block';
@@ -13,12 +13,25 @@ export function createRtxOutput(canvas, bindPointer, log) {
   output.muted = output.autoplay = output.playsInline = true;
   output.disablePictureInPicture = output.disableRemotePlayback = true;
   output.style.cssText = 'display:block;width:100%;height:100%';
-  host.attachShadow({ mode: 'closed' }).appendChild(output);
+  const shadow = host.attachShadow({ mode: 'closed' });
+  shadow.appendChild(output);
   bindPointer(host);
   const track = new MediaStreamTrackGenerator({ kind: 'video' });
   const writer = track.writable.getWriter();
   output.srcObject = new MediaStream([track]);
-  let inflight = 0, videoEl, closed = false;
+  let inflight = 0, videoEl, closed = false, comparison, outputError;
+  let lastSubmitted;
+  const rateSamples = [];
+  let timingCallback = null, previousDisplay;
+  const gaps = [];
+  function sampleDisplay(now, meta) {
+    if (previousDisplay && meta.presentedFrames === previousDisplay.presentedFrames+1) {
+      gaps.push({at:now, ms:meta.expectedDisplayTime-previousDisplay.expectedDisplayTime});
+    }
+    while (gaps.length && gaps[0].at <= now-1000) gaps.shift();
+    previousDisplay = meta;
+    timingCallback = output.requestVideoFrameCallback(sampleDisplay);
+  }
   let sourceVeil = null; // { el, value, priority }: the site <video> and its inline opacity
 
   function veilSource(on) {
@@ -39,31 +52,83 @@ export function createRtxOutput(canvas, bindPointer, log) {
   }
   return {
     host, output,
+    displayGap(enabled, now = performance.now()) {
+      if (enabled && direct && timingCallback === null && output.requestVideoFrameCallback) {
+        timingCallback = output.requestVideoFrameCallback(sampleDisplay);
+      } else if (!enabled && timingCallback !== null) {
+        output.cancelVideoFrameCallback(timingCallback);
+        timingCallback = previousDisplay = null;
+        gaps.length = 0;
+      }
+      const recent = gaps.filter(gap => gap.at > now-1000);
+      return recent.length ? Math.max(...recent.map(gap => gap.ms)) : null;
+    },
+    frameRate(now = performance.now()) {
+      if (!direct || !output.getVideoPlaybackQuality) return null;
+      const quality = output.getVideoPlaybackQuality();
+      const displayed = quality.totalVideoFrames - quality.droppedVideoFrames;
+      const last = rateSamples.at(-1);
+      if (last && (displayed < last.displayed || now-last.at > 2000)) rateSamples.length = 0;
+      if (!rateSamples.length || now-rateSamples.at(-1).at >= 150) rateSamples.push({at:now, displayed});
+      while (rateSamples.length > 1 && rateSamples[1].at <= now-1000) rateSamples.shift();
+      const first = rateSamples[0];
+      return now-first.at >= 500 ? Math.round((displayed-first.displayed)*1000/(now-first.at)) : null;
+    },
     status() {
       const quality = output.getVideoPlaybackQuality?.();
-      return { width: output.videoWidth, height: output.videoHeight, frames: quality?.totalVideoFrames ?? null };
+      let transfer;
+      if (direct && output.readyState >= 2) {
+        try { const frame = new VideoFrame(output); transfer = frame.colorSpace.transfer; frame.close(); } catch {}
+      }
+      return { width: output.videoWidth, height: output.videoHeight, frames: quality?.totalVideoFrames ?? null,
+        ...(direct ? {transfer, droppedFrames:quality?.droppedVideoFrames ?? null} : {}) };
     },
     setSource(source) {
       if (videoEl !== source) veilSource(false);
       videoEl = source;
     },
-    present() {
+    present(source = canvas, compare = null, split = 0) {
+      if (outputError) throw outputError;
+      if (direct && !(source instanceof VideoFrame)) return false;
+      if (direct && inflight >= 2) return false;
+      if (direct && compare instanceof VideoFrame && split > 0) {
+        if (!comparison) {
+          comparison = createRtxOutput(canvas, () => {}, log, true);
+          comparison.host.style.cssText = 'position:absolute;inset:0;display:block;pointer-events:none';
+          shadow.appendChild(comparison.host);
+        }
+        comparison.output.style.objectFit = output.style.objectFit;
+        comparison.output.style.objectPosition = output.style.objectPosition;
+        comparison.host.style.clipPath = `inset(0 ${(1 - split) * 100}% 0 0)`;
+        comparison.host.style.visibility = comparison.present(compare) ? 'visible' : 'hidden';
+      } else if (comparison) {
+        comparison.close();
+        comparison = null;
+      }
+      if (direct && lastSubmitted === source && host.style.opacity === '1') return false;
       if (inflight < 2) {
         let frame;
         try {
-          frame = new VideoFrame(canvas, { timestamp: Math.round(performance.now() * 1000) });
+          frame = new VideoFrame(source, { timestamp: Math.round(performance.now() * 1000) });
           inflight++;
-          writer.write(frame).catch(e => { if (!closed) log('RTX frame', e); }).finally(() => { inflight--; frame.close(); });
-        } catch (e) { if (frame) { frame.close(); inflight--; } }
+          writer.write(frame).catch(e => {
+            if (closed) return;
+            if (direct) { outputError = e; veilSource(false); host.style.opacity = '0'; }
+            else log('RTX frame', e);
+          }).finally(() => { inflight--; frame.close(); });
+          if (direct) lastSubmitted = source;
+        } catch (e) { if (frame) { frame.close(); inflight--; } if (direct) throw e; }
       }
       if (output.paused) output.play().catch(() => {});
       if (output.readyState < 2) return false;
-      veilSource(true);
+      if (!direct) veilSource(true);
       return true;
     },
     hide() { veilSource(false); },
     close() {
       closed = true;
+      if (timingCallback !== null) output.cancelVideoFrameCallback(timingCallback);
+      comparison?.close();
       veilSource(false);
       output.srcObject = null;
       track.stop();

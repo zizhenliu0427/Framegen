@@ -38,6 +38,10 @@ function Assert-ExactFiles {
 
 if ($EngineRepo) {
     $engine = (Resolve-Path $EngineRepo).Path
+    $module = Get-Content -Raw -LiteralPath (Join-Path $engine 'examples/web/pkg/flyhigh_web.js')
+    if ($module -notmatch 'prepareMotionMaps' -or $module -notmatch 'motionMaps\(' -or $module -notmatch 'enableStratifiedSampling') {
+        throw 'FlyHigh HDR requires tools/flyhigh-motion-maps.patch. Apply it to the engine checkout and rebuild with tools/build_web.sh.'
+    }
     $copies = @(
         @{ From = 'examples/web/pkg/flyhigh_web.js'; To = 'flyhigh_web.js' },
         @{ From = 'examples/web/pkg/flyhigh_web_bg.wasm'; To = 'flyhigh_web_bg.wasm' },

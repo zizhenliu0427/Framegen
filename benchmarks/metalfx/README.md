@@ -30,6 +30,8 @@ out=output/metalfx-research
 node "$bench/playback.mjs" /path/to/4k30.mp4 turbo "$out/playback.json" 720 4k
 ```
 
+**macOS HDR 播放。** 从仓库根目录运行 `native/metalfx/build.sh --with-vapoursynth --with-videotoolbox` 和 `python3 benchmarks/metalfx/videotoolbox/check-hdr.py --edge`。脚本生成 10 位 PQ 和 HLG 运动片，通过 mpv 核对完整输出的源帧哈希、时长、相位和高光，再通过 Edge 扩展检查原网页输出轨、实际送到轨道的合成帧和插帧高光。指定自己的 PQ 片时可运行 `FRAMEGEN_BENCH_HDR=pq node benchmarks/metalfx/videotoolbox/playback.mjs clip.mp4 videoToolbox report.json 480 4k fixed`。
+
 **画质和慢放。** 从 UVG 下载 Jockey、ReadySetGo 的 3840×2160 8-bit HEVC 版本，命名为 `Jockey.hevc`、`ReadySetGo.hevc`，并把 `clips` 指向下载目录。两个测试使用从零起算的第 20 到 56 张原帧。浏览器用逐帧图片驱动扩展的 Flow 和 NativeStream，测试服务器经本机管道传递同样的 JPEG 消息；上面的播放测试覆盖实际 Native Messaging 和播放器调度。亮度评分脚本从 HEVC 解码，使用 NV12 原生接口，给出另一组独立结果。
 
 ```sh

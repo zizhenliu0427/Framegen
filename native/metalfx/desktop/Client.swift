@@ -7,6 +7,8 @@ enum Backend: String, CaseIterable, Identifiable {
     case videotoolbox, metalfx
     var id: Self { self }
     var title: String { self == .videotoolbox ? "VideoToolbox" : "MetalFX" }
+    var supportsHDR: Bool { self == .videotoolbox && VTFrameRateConversionConfiguration.isSupported }
+    var supportsLocalPlayback: Bool { supported || supportsHDR }
     var supported: Bool {
         switch self {
         case .videotoolbox: return VTLowLatencyFrameInterpolationConfiguration.isSupported

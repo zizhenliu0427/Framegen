@@ -29,12 +29,14 @@ fi
 if (( vt )); then
     ffmpeg=$(brew --prefix ffmpeg)
     jpeg=$(brew --prefix jpeg-turbo)
+    zimg=$(brew --prefix zimg)
     vt_flags=(-std=c++17 -O2 -fobjc-arc -mmacosx-version-min=26.0 -I. -I../videotoolbox
         -DFramePair=FGVideoToolboxFramePair -DFRAMEGEN_VIDEOTOOLBOX
         -I"$ffmpeg/include" -L"$ffmpeg/lib" -lswscale -lavutil
         -framework Foundation -framework CoreMedia -framework CoreVideo -framework Metal -framework VideoToolbox)
     xcrun clang++ "${vt_flags[@]}" -DFRAMEGEN_TURBOJPEG -I"$jpeg/include" -L"$jpeg/lib" -lturbojpeg \
-        ../videotoolbox/VTFramePair.mm host.mm -o "$out/framegen-videotoolbox"
+        -I"$zimg/include" -L"$zimg/lib" -lzimg -lavcodec -lz \
+        ../videotoolbox/VTFramePair.mm ../videotoolbox/HDRBridge.mm host.mm -o "$out/framegen-videotoolbox"
     if (( vs )); then
         xcrun clang++ "${vt_flags[@]}" -I"$include" -dynamiclib ../videotoolbox/VTFramePair.mm vs.mm \
             -o "$out/framegen-videotoolbox.dylib"
