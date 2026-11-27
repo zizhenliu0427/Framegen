@@ -72,14 +72,14 @@ async function measureHdrAlternation(player) {
 }
 
 async function measurePresentedMotion(stream) {
-  if (!stream?.maps) throw Error('FlyHigh HDR stream required');
+  if (!stream?.hdrTransfer) throw Error('10-bit HDR stream required');
   const pending = new Map();
   const width = stream.width, row = Math.floor(stream.height / 4) * 2;
   const midpoint = stream.midpoint, didPresent = stream.didPresentOutput;
   let timer, resolveSample, captured = false, generated = 0, shown = 0, lastEdges;
   const sample = new Promise((resolve, reject) => {
     resolveSample = resolve;
-    timer = setTimeout(() => reject(Error('No moving FlyHigh HDR phase presented: '+JSON.stringify({generated, shown, lastEdges}))), 4000);
+    timer = setTimeout(() => reject(Error('No moving HDR phase presented: '+JSON.stringify({generated, shown, lastEdges}))), 4000);
   });
   stream.midpoint = async function(request, slot) {
     pending.delete(slot);

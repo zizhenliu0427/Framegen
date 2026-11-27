@@ -1,6 +1,6 @@
 export const flowTileStride = 4;
 
-export const flowShader = `
+const flowCommon = `
 @group(0) @binding(0) var first: texture_2d<f32>;
 @group(0) @binding(1) var last: texture_2d<f32>;
 @group(0) @binding(2) var linearSampler: sampler;
@@ -359,7 +359,7 @@ fn trajectoryColor(pixel: vec2f, vector: vec2f, size: vec2f) -> vec3f {
                textureSampleLevel(last, linearSampler, (start + vector) / size, 0).rgb, phase);
 }
 
-fn foregroundCandidate(pixel: vec2f, vector: vec2f, direction: u32, size: vec2f, projection: f32) -> vec4f {
+fn foregroundConfidence(pixel: vec2f, vector: vec2f, direction: u32, size: vec2f, projection: f32) -> f32 {
     let start = pixel - phase * vector;
     let end = start + vector;
     let src = select(start, end, direction != 0u);
@@ -367,10 +367,19 @@ fn foregroundCandidate(pixel: vec2f, vector: vec2f, direction: u32, size: vec2f,
     let landingError = length(atSource - vector) * select(phase, 1.0 - phase, direction != 0u);
     let posConfidence = 1.0 - smoothstep(0.8, 3.5, landingError);
     let colorError = trajectoryError(pixel, vector, size);
-    let confidence = posConfidence * (1.0 - smoothstep(0.035,0.19,colorError)) * projection;
-    return vec4f(trajectoryColor(pixel, vector, size), confidence);
+    return posConfidence * (1.0 - smoothstep(0.035,0.19,colorError)) * projection;
 }
+`;
 
+const guideAt = (texture, at) => `textureSampleLevel(${texture}, linearSampler, ${at} / size, 0).rgb`;
+
+function interpolateKernel(hdr) {
+  const color = hdr ? (texture, at) => `planes(${at}, ${texture === 'last'})` : guideAt;
+  const trajectory = hdr ? 'trajectoryPlanes' : 'trajectoryColor';
+  const head = hdr ? `
+fn synthesize(p: vec2f) -> vec3f {
+    let size = vec2f(textureDimensions(first));
+    if (fadeStrength > 0.90) { return vec3f(mix(planes(p, false), planes(p, true), phase), 1.0); }` : `
 @compute @workgroup_size(8, 8)
 fn interpolate(@builtin(global_invocation_id) id: vec3u) {
     if (any(id.xy >= textureDimensions(output))) { return; }
@@ -381,18 +390,19 @@ fn interpolate(@builtin(global_invocation_id) id: vec3u) {
         let directB = textureLoad(last, id.xy, 0).rgb;
         textureStore(output, id.xy, vec4f(mix(directA, directB, phase), 1.0));
         return;
-    }
+    }`;
+  return `${head}
     let forward = vectorAt(p - phase * vectorAt(p, 0u), 0u);
     let backward = vectorAt(p - (1.0 - phase) * vectorAt(p, 1u), 1u);
     let a = p - phase * forward;
     let b = p - (1.0 - phase) * backward;
-    let colorA = textureSampleLevel(first, linearSampler, a / size, 0).rgb;
-    let colorB = textureSampleLevel(last, linearSampler, b / size, 0).rgb;
+    let colorA = ${color('first', 'a')};
+    let colorB = ${color('last', 'b')};
     var coverage = 1.0;
     let endA = a + forward;
     let endB = b + backward;
-    let errorA = length(colorA - textureSampleLevel(last, linearSampler, endA / size, 0).rgb);
-    let errorB = length(colorB - textureSampleLevel(first, linearSampler, endB / size, 0).rgb);
+    let errorA = length(${hdr ? guideAt('first', 'a') : 'colorA'} - ${guideAt('last', 'endA')});
+    let errorB = length(${hdr ? guideAt('last', 'b') : 'colorB'} - ${guideAt('first', 'endB')});
     let cycleA = length(forward + vectorAt(endA, 1u));
     let cycleB = length(backward + vectorAt(endB, 0u));
     let trustA = 1.0 / (1.0 + 8.0 * errorA + 0.25 * cycleA);
@@ -438,30 +448,139 @@ fn interpolate(@builtin(global_invocation_id) id: vec3u) {
         let staticCost = trajectoryError(p, vec2f(0), size) + 0.015;
         if (staticCost < cost) { best = vec2f(0); cost = staticCost; }
         let confidence = 1.0 - smoothstep(0.03, 0.20, cost);
-        rgb = mix(rgb, trajectoryColor(p, best, size), confidence);
+        rgb = mix(rgb, ${trajectory}(p, best, size), confidence);
         if (min(projectedA.z, projectedB.z) > 0.0) {
             let guided = (projectedA.xy * projectedA.z - projectedB.xy * projectedB.z) / (projectedA.z + projectedB.z);
             let guideError = trajectoryError(p, guided, size);
             let consistent = 1.0 / (1.0 + 0.18 * length(projectedA.xy + projectedB.xy));
             let support = consistent * clamp((cost + 0.025) / (guideError + 0.025), 0.0, 1.0);
-            rgb = mix(rgb, trajectoryColor(p, guided, size), support);
+            rgb = mix(rgb, ${trajectory}(p, guided, size), support);
         }
         if (projectedA.z == 0.0 && projectedB.z > 0.0) {
-            let only = textureSampleLevel(last, linearSampler, (p - (1.0 - phase) * projectedB.xy) / size, 0).rgb;
+            let only = ${color('last', '(p - (1.0 - phase) * projectedB.xy)')};
             rgb = mix(rgb, only, smoothstep(0.0, 0.15, phase) * projectedB.z);
         } else if (projectedB.z == 0.0 && projectedA.z > 0.0) {
-            let only = textureSampleLevel(first, linearSampler, (p - phase * projectedA.xy) / size, 0).rgb;
+            let only = ${color('first', '(p - phase * projectedA.xy)')};
             rgb = mix(rgb, only, smoothstep(0.0, 0.15, 1.0 - phase) * projectedA.z);
         }
         if (crossing) {
-            let frontA = foregroundCandidate(p, projectedA.xy, 0u, size, smoothstep(0.15,0.65,projectedA.z));
-            let frontB = foregroundCandidate(p, -projectedB.xy, 1u, size, smoothstep(0.15,0.65,projectedB.z));
-            let movingA = frontA.a * smoothstep(0.45,0.9,length(projectedA.xy) / projectedSpeed);
-            let movingB = frontB.a * smoothstep(0.45,0.9,length(projectedB.xy) / projectedSpeed);
-            let combined = (movingA * frontA.rgb + movingB * frontB.rgb) / max(0.00001,movingA+movingB);
+            let movingA = foregroundConfidence(p, projectedA.xy, 0u, size, smoothstep(0.15,0.65,projectedA.z)) *
+                smoothstep(0.45,0.9,length(projectedA.xy) / projectedSpeed);
+            let movingB = foregroundConfidence(p, -projectedB.xy, 1u, size, smoothstep(0.15,0.65,projectedB.z)) *
+                smoothstep(0.45,0.9,length(projectedB.xy) / projectedSpeed);
+            let combined = (movingA * ${trajectory}(p, projectedA.xy, size) + movingB * ${trajectory}(p, -projectedB.xy, size)) /
+                max(0.00001,movingA+movingB);
             rgb = mix(rgb, combined, max(movingA,movingB));
         }
     }
-    textureStore(output, id.xy, vec4f(rgb, coverage));
+    ${hdr ? 'return vec3f(rgb, coverage);' : 'textureStore(output, id.xy, vec4f(rgb, coverage));'}
 }
 `;
+}
+
+export const flowShader = flowCommon + interpolateKernel(false);
+
+// 10-bit I420 output for an HDR source: every decision stays on the 8-bit guide, and the same positions and weights
+// are applied to the decoded planes (two codes per u32, Y then U then V, chroma sited at the centre of its 2x2 block).
+const hdrKernels = `
+@group(0) @binding(15) var<storage, read> previousPlanes: array<u32>;
+@group(0) @binding(16) var<storage, read> currentPlanes: array<u32>;
+@group(0) @binding(17) var lumaOut: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(18) var chromaOut: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(19) var lumaFilled: texture_2d<f32>;
+@group(0) @binding(20) var chromaFilled: texture_2d<f32>;
+@group(0) @binding(21) var<storage, read_write> packed: array<u32>;
+
+var<private> chromaPass: bool;
+
+fn planeCode(index: u32, second: bool) -> f32 {
+    var word: u32;
+    if (second) { word = currentPlanes[index / 2u]; } else { word = previousPlanes[index / 2u]; }
+    return f32((word >> ((index % 2u) * 16u)) & 1023u);
+}
+
+fn planeSample(at: vec2f, dims: vec2u, base: u32, second: bool) -> f32 {
+    let q = clamp(at, vec2f(0), vec2f(dims - 1u));
+    let f = fract(q);
+    let lo = vec2u(floor(q));
+    let hi = min(lo + 1u, dims - 1u);
+    let row0 = base + lo.y * dims.x;
+    let row1 = base + hi.y * dims.x;
+    return mix(mix(planeCode(row0 + lo.x, second), planeCode(row0 + hi.x, second), f.x),
+               mix(planeCode(row1 + lo.x, second), planeCode(row1 + hi.x, second), f.x), f.y);
+}
+
+fn planes(pos: vec2f, second: bool) -> vec2f {
+    let size = textureDimensions(lumaOut);
+    if (chromaPass) {
+        let at = pos * 0.5 - 0.5;
+        let area = size.x * size.y;
+        return vec2f(planeSample(at, size / 2u, area, second), planeSample(at, size / 2u, area + area / 4u, second)) / 1023.0;
+    }
+    return vec2f(planeSample(pos - 0.5, size, 0u, second) / 1023.0, 0.0);
+}
+
+fn trajectoryPlanes(pixel: vec2f, vector: vec2f, size: vec2f) -> vec2f {
+    let start = pixel - phase * vector;
+    return mix(planes(start, false), planes(start + vector, true), phase);
+}
+${interpolateKernel(true)}
+@compute @workgroup_size(8, 8)
+fn interpolateHdr(@builtin(global_invocation_id) id: vec3u) {
+    chromaPass = id.z != 0u;
+    let dims = select(textureDimensions(lumaOut), textureDimensions(chromaOut), chromaPass);
+    if (any(id.xy >= dims)) { return; }
+    let result = synthesize((vec2f(id.xy) + 0.5) * select(1.0, 2.0, chromaPass));
+    if (chromaPass) { textureStore(chromaOut, id.xy, vec4f(result.xy, 0.0, result.z)); }
+    else { textureStore(lumaOut, id.xy, vec4f(result.x, 0.0, 0.0, result.z)); }
+}
+
+fn stationaryDetail(pixel: vec2u, size: vec2u) -> bool {
+    var low = 1023.0;
+    var high = 0.0;
+    for (var tap = 0u; tap < 5u; tap++) {
+        let offset = array<vec2i,5>(vec2i(0),vec2i(-3,0),vec2i(3,0),vec2i(0,-3),vec2i(0,3))[tap];
+        let coord = vec2u(clamp(vec2i(pixel) + offset, vec2i(0), vec2i(size) - 1));
+        let index = coord.y * size.x + coord.x;
+        let before = planeCode(index, false);
+        if (abs(before - planeCode(index, true)) > 5.0) { return false; }
+        low = min(low, before);
+        high = max(high, before);
+    }
+    return high - low > 12.0;
+}
+
+fn packCode(pixel: vec2u, dims: vec2u, base: u32, step: u32, value: f32, size: vec2u) -> u32 {
+    let synthesized = clamp(value * 1023.0, 0.0, 1023.0);
+    let index = base + pixel.y * dims.x + pixel.x;
+    let before = planeCode(index, false);
+    let after = planeCode(index, true);
+    let anchor = mix(before, after, phase);
+    if (abs(before - after) <= 5.0 && abs(synthesized - anchor) > 1.0 && stationaryDetail(pixel * step, size)) {
+        return u32(round(anchor));
+    }
+    return u32(round(synthesized));
+}
+
+@compute @workgroup_size(8, 8)
+fn packHdr(@builtin(global_invocation_id) id: vec3u) {
+    let size = textureDimensions(lumaFilled);
+    let chroma = id.z != 0u;
+    let dims = select(size, size / 2u, chroma);
+    let pixel = vec2u(id.x * 2u, id.y);
+    if (any(pixel >= dims)) { return; }
+    let area = size.x * size.y;
+    let base = select(0u, area + select(0u, area / 4u, id.z == 2u), chroma);
+    let channel = select(0u, id.z - 1u, chroma);
+    var codes = vec2u(0);
+    for (var k = 0u; k < 2u; k++) {
+        let at = pixel + vec2u(k, 0u);
+        var texel: vec4f;
+        if (chroma) { texel = textureLoad(chromaFilled, at, 0); } else { texel = textureLoad(lumaFilled, at, 0); }
+        codes[k] = packCode(at, dims, base, select(1u, 2u, chroma), texel[channel], size);
+    }
+    packed[(base + pixel.y * dims.x + pixel.x) / 2u] = codes.x | (codes.y << 16u);
+}
+`;
+
+export const flowHdrShader = flowCommon + hdrKernels;

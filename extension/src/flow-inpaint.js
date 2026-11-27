@@ -1,6 +1,6 @@
-const shader = `
+const shader = format => `
 @group(0) @binding(0) var colors: texture_2d<f32>;
-@group(0) @binding(1) var reduced: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(1) var reduced: texture_storage_2d<${format}, write>;
 @group(0) @binding(2) var pyramid: texture_2d<f32>;
 
 @compute @workgroup_size(8,8)
@@ -55,15 +55,17 @@ fn fill(@builtin(global_invocation_id) id: vec3u) {
 const kernels = new WeakMap();
 
 export class FlowInpaint {
-  constructor(device, width, height) {
+  constructor(device, width, height, format = 'rgba8unorm') {
     this.device = device;
-    if (!kernels.has(device)) {
-      const module = device.createShaderModule({ code: shader });
-      kernels.set(device, ['reduce', 'fill'].map(entryPoint =>
+    if (!kernels.has(device)) kernels.set(device, new Map());
+    const compiled = kernels.get(device);
+    if (!compiled.has(format)) {
+      const module = device.createShaderModule({ code: shader(format) });
+      compiled.set(format, ['reduce', 'fill'].map(entryPoint =>
         device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint } })));
     }
-    [this.reduce, this.fill] = kernels.get(device);
-    const descriptor = { format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING };
+    [this.reduce, this.fill] = compiled.get(format);
+    const descriptor = { format, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING };
     this.color = device.createTexture({ ...descriptor, size: [width, height] });
     this.view = this.color.createView();
     width = Math.max(1, Math.floor(width / 2));

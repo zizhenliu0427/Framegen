@@ -83,7 +83,7 @@ test('concurrent HDR references keep their timestamps across drops and resets', 
 });
 
 test('FlyHigh HDR references use a hardware AV1 encoder when there is one and fall back to VP9', async t => {
-  const { ReadableHdrFrames } = await import('../extension/src/flyhigh-hdr.js');
+  const { ReadableHdrFrames } = await import('../extension/src/hdr-stream.js');
   const { AV1_HDR, VP9_HDR } = await import('../extension/src/videotoolbox-hdr.js');
   const colorSpace = {primaries:'bt2020', matrix:'bt2020-ncl', transfer:'pq', fullRange:false};
   const configured = [];
@@ -124,4 +124,52 @@ test('FlyHigh HDR references use a hardware AV1 encoder when there is one and fa
   const software = new ReadableHdrFrames(1280, 720);
   assert.equal((await software.encodeChunk(source)).config.codec, VP9_HDR, 'no hardware AV1 (Apple silicon) keeps VP9');
   software.close();
+});
+
+test('Flow HDR makes the SDR decisions and applies them to the 10-bit planes', async () => {
+  const { flowShader, flowHdrShader } = await import('../extension/src/flow-shader.js');
+  const { isEngineHdrMethod } = await import('../extension/src/native-methods.js');
+  const body = (code, start) => code.slice(code.indexOf(start), code.indexOf('\n}\n', code.indexOf(start)));
+  const count = (text, call) => text.split(call).length - 1;
+  const sdr = body(flowShader, 'fn interpolate('), hdr = body(flowHdrShader, 'fn synthesize(');
+  for (const call of ['trajectoryError(', 'lookupProjection(', 'projectedAt(', 'foregroundConfidence(', 'cleanFlow[', 'mix(rgb'])
+    assert.equal(count(hdr, call), count(sdr, call), call);
+  assert.equal(count(hdr, 'trajectoryPlanes('), count(sdr, 'trajectoryColor('));
+  assert.doesNotMatch(flowShader, /planes\(|interpolateHdr|packHdr/);
+  assert.match(flowHdrShader, /fn interpolateHdr\(/);
+  assert.match(flowHdrShader, /fn packHdr\(/);
+  assert.deepEqual(['flyhigh', 'flow', 'flowLegacy', 'flowWebGL', 'videoToolbox'].map(isEngineHdrMethod), [true, true, false, false, false]);
+});
+
+test('Flow HDR serves the estimated pair and shares one snapshot per pair', async t => {
+  const { FlowHdrStream } = await import('../extension/src/flow-hdr.js');
+  for (const [key, value] of Object.entries({GPUBufferUsage:{STORAGE:1, COPY_DST:2}, GPUTextureUsage:{TEXTURE_BINDING:1, COPY_DST:2}})) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, {configurable:true, value});
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
+  }
+  const copies = [];
+  const stream = Object.create(FlowHdrStream.prototype);
+  Object.assign(stream, {snapshots:[], pushes:1, generation:0, flow:{previous:0, latest:1}, device:{
+    createBuffer:({size}) => ({size}),
+    createTexture:({size, format}) => ({width:size[0], height:size[1], format, createView:() => ({})}),
+    createCommandEncoder:() => ({copyTextureToTexture:() => copies.push('field'), copyBufferToBuffer:() => copies.push('buffer'), finish:() => ({})}),
+    queue:{submit() {}},
+  }});
+  const input = {pending:Promise.resolve(), description:{colorSpace:{fullRange:false}}};
+  stream.inputs = [input, input, input];
+  assert.equal(await stream.midpoint({previous:1, current:2, t:0.5}, 0), false, 'a pair the flow has not estimated');
+  const state = {fieldTexture:{width:8, height:4, format:'rgba16float'}, cleanFlow:{size:64}, exposure:{size:16}};
+  const first = stream.snapshot(state), again = stream.snapshot(state);
+  assert.equal(first, again);
+  assert.equal(first.users, 2);
+  assert.equal(copies.length, 3, 'one copy of the field, the vectors and the exposure');
+  stream.pushes = 2;
+  const busy = stream.snapshot(state);
+  assert.notEqual(busy, first, 'a snapshot in use is never overwritten');
+  first.users = 0;
+  stream.pushes = 3;
+  assert.equal(stream.snapshot(state), first, 'a released snapshot is reused');
+  assert.equal(first.key, 3);
+  assert.equal(stream.snapshots.length, 2);
 });

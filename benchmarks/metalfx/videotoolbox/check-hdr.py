@@ -97,7 +97,7 @@ def check(folder, transfer, gamma, full, w, h, size, factor, edge):
                         'fixed' if factor == 4 else '2'], env=env, check=True)
 
 
-def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate):
+def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate, method):
     src = folder / (gamma + '.mkv')
     clip = folder / (gamma + '.mp4')
     fixture(src, transfer, full, w, h, ramp=True)
@@ -107,14 +107,14 @@ def flyhigh_edge(folder, transfer, gamma, full, w, h, size, rate):
                FRAMEGEN_BENCH_HDR_LEVELS='720,880', FRAMEGEN_BENCH_HDR_RANGE='full' if full else 'limited',
                FRAMEGEN_BENCH_VISIBLE='1', FRAMEGEN_BENCH_SECONDS='8')
     report = folder / (gamma + '.json')
-    subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), 'flyhigh', str(report),
+    subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), method, str(report),
                     str(size), '4k' if w == 3840 else 'hd', rate], env=env, check=True)
     result = json.loads(report.read_text())
     print(gamma, result.get('hdrCodec'), result['pool'], 'presented', result['presented_intermediates'], 'in', result['seconds'],
           'seconds, HDR gradient', result['measured'][0]['ramp'], flush=True)
 
 
-def static_detail_edge(folder):
+def static_detail_edge(folder, method):
     width, height = 3840, 2160
     short, clip, report = (folder / ('detail' + suffix) for suffix in ('-1s.mp4', '.mp4', '.json'))
     params = 'lossless=1:log-level=error:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:range=limited'
@@ -136,7 +136,7 @@ def static_detail_edge(folder):
                     '-movflags', 'faststart', '-tag:v', 'hvc1', str(clip)], check=True)
     env = dict(os.environ, FRAMEGEN_BENCH_CAPTURE='1', FRAMEGEN_BENCH_HDR_ALTERNATION='1',
                FRAMEGEN_BENCH_VISIBLE='1', FRAMEGEN_BENCH_HDR='pq', FRAMEGEN_BENCH_SECONDS='8')
-    subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), 'flyhigh',
+    subprocess.run(['node', str(Path(__file__).with_name('playback.mjs')), str(clip), method,
                     str(report), '720', 'hd', 'hz'], env=env, check=True)
     result = json.loads(report.read_text())
     sample = result['alternation']
@@ -150,16 +150,18 @@ def static_detail_edge(folder):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--edge', action='store_true', help='also run the extension and check returned 10-bit highlights')
-    parser.add_argument('--flyhigh-edge', action='store_true', help='check FlyHigh PQ and HLG in visible Edge windows')
+    parser.add_argument('--flyhigh-edge', action='store_true', help='check PQ and HLG interpolation in visible Edge windows')
     parser.add_argument('--flyhigh-flicker', action='store_true', help='measure a stationary HDR pattern during 4K60 motion')
+    parser.add_argument('--method', choices=['flyhigh', 'flow'], default='flyhigh',
+                        help='extension engine for --flyhigh-edge and --flyhigh-flicker')
     args = parser.parse_args()
     with TemporaryDirectory() as temp:
         if args.flyhigh_flicker:
-            static_detail_edge(Path(temp))
+            static_detail_edge(Path(temp), args.method)
             raise SystemExit(0)
         if args.flyhigh_edge:
-            flyhigh_edge(Path(temp), 'arib-std-b67', 'hlg', True, 1280, 720, 480, '2')
-            flyhigh_edge(Path(temp), 'smpte2084', 'pq', False, 3840, 2160, 1080, 'fixed')
+            flyhigh_edge(Path(temp), 'arib-std-b67', 'hlg', True, 1280, 720, 480, '2', args.method)
+            flyhigh_edge(Path(temp), 'smpte2084', 'pq', False, 3840, 2160, 1080, 'fixed', args.method)
             raise SystemExit(0)
         check(Path(temp), 'smpte2084', 'pq', False, 3840, 2160, 1080, 4, args.edge)
         check(Path(temp), 'arib-std-b67', 'hlg', True, 1280, 720, 720, 2, args.edge)

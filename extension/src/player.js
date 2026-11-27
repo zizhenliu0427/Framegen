@@ -4,11 +4,13 @@
 // the backend's device: the stream's slots, the canvas, the upscaler.
 import { log } from './log.js';
 import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
+import { HdrStream } from './hdr-stream.js';
 import { FlyHighHdrStream } from './flyhigh-hdr.js';
+import { FlowHdrStream } from './flow-hdr.js';
 import { OpticalFlowStream } from './optical-flow.js';
 import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
 import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
-import { isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor } from './native-methods.js';
+import { isEngineHdrMethod, isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor } from './native-methods.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -130,15 +132,16 @@ export class Player {
   }
   isRunning() { return this.running; }
 
-  get flyHighHdrMethod() { return this.cfg.fg && this.cfg.fgMethod === 'flyhigh'; }
-  get detectsHdr() { return this.sys.hdrOk || this.flyHighHdrMethod || this.backend?.kind === 'videoToolbox'; }
+  get engineHdrMethod() { return this.cfg.fg && isEngineHdrMethod(this.cfg.fgMethod); }
+  get detectsHdr() { return this.sys.hdrOk || this.engineHdrMethod || this.backend?.kind === 'videoToolbox'; }
   get nativeMode() {
     return this.nativeSource && this.detectsHdr ? this.cfg.nativeHdr : 'off';
   }
   get nativeHdrTrack() {
     if (!this.nativeSource || !this.cfg.fg || this.cfg.nativeHdr !== 'real') return false;
     if (this.backend?.hdrFrames) return true;
-    return this.flyHighHdrMethod && this.backend?.kind === 'engine' && this.backend.device.features.has('shader-f16') &&
+    return this.engineHdrMethod && this.backend?.kind === 'engine' &&
+      (this.cfg.fgMethod === 'flow' || this.backend.device.features.has('shader-f16')) &&
       typeof MediaStreamTrackGenerator === 'function' && typeof VideoDecoder === 'function' && typeof VideoEncoder === 'function';
   }
 
@@ -287,7 +290,7 @@ export class Player {
     if (spec.fgMethod === 'flowWebGL') spec.webglMotion720 = !!c.webglMotion720;
     if (this.nativeHdrTrack) {
       spec.hdrTransfer = this.nativeSource;
-      if (this.flyHighHdrMethod) spec.video = false;
+      if (this.engineHdrMethod) spec.video = false;
     }
     if (!isFlowMethod(spec.fgMethod)) spec.tune = tuneStore.get(this.backend.tuneKey(spec));
     return spec;
@@ -336,7 +339,7 @@ export class Player {
     const native = isNativeBackend(this.backend?.kind);
     const nativeFactor = native ? this.nativeFactor() : 1;
     let delayFloorMs = nativeFactor === 4 ? 100 : 0;
-    if (this.flyHighHdrMethod && this.nativeHdrTrack) delayFloorMs = 100;
+    if (this.engineHdrMethod && this.nativeHdrTrack) delayFloorMs = 100;
     if (nativeFactor > 1 && this.nativeHdrTrack) delayFloorMs = nativeFactor === 4 ? 160 : 150;
     if (nativeFactor > 1 && isWindowsFG(this.backend?.kind)) {
       delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor === 4 ? 160 : 125) : (nativeFactor === 4 ? 100 : 75);
@@ -397,8 +400,8 @@ export class Player {
     const now = performance.now();
     this.freeStream();
     const inputStream = this.backend.openStream(spec);
-    if (spec.fgMethod === 'flyhigh' && spec.hdrTransfer) {
-      try { this.stream = new FlyHighHdrStream(this.backend, inputStream, spec); }
+    if (spec.hdrTransfer && isEngineHdrMethod(spec.fgMethod)) {
+      try { this.stream = new (spec.fgMethod === 'flow' ? FlowHdrStream : FlyHighHdrStream)(this.backend, inputStream, spec); }
       catch (e) { inputStream.free(); throw e; }
     } else if (spec.fgMethod === 'flow' || spec.fgMethod === 'flowLegacy') {
       try { this.stream = new OpticalFlowStream(this.backend.device, inputStream, spec); }
@@ -406,7 +409,7 @@ export class Player {
     } else {
       this.stream = inputStream;
     }
-    this.source = this.stream instanceof FlyHighHdrStream || isNativeBackend(this.backend.kind) || this.backend.kind === 'webgl2' ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
+    this.source = this.stream instanceof HdrStream || isNativeBackend(this.backend.kind) || this.backend.kind === 'webgl2' ? this.stream : new this.backend.adapters.VideoSource(this.backend.device, this.stream);
     this.spec = spec;
     this.streamKey = key;
     this.warmedUp = false;
@@ -538,7 +541,7 @@ export class Player {
   // or a scrollbar nudge it by a few pixels every tick, and a rebuilt stream is a visible freeze.
   poolDimsNow() {
     const dims = this.wantedPoolDims();
-    if (this.flyHighHdrMethod && this.nativeHdrTrack) {
+    if (this.engineHdrMethod && this.nativeHdrTrack) {
       const scale = Math.min(1, this.video.videoWidth / dims[0], this.video.videoHeight / dims[1]);
       const [w,h] = bridgeSize(dims[0]*scale, dims[1]*scale, this.cfg.res, 1080);
       return [Math.max(4,w-w%4), Math.max(2,h-h%2)];
@@ -615,7 +618,7 @@ export class Player {
 
   present(texture, now, { source = -1 } = {}) {
     if (!this.presenter || !this.overlay.fitSupported) return;
-    if (this.stream instanceof FlyHighHdrStream) {
+    if (this.stream instanceof HdrStream) {
       if (now < this.hdrRetryAt) return;
       if (texture) this.hdrMissingSince = null;
       else if (source >= 0 && this.overlay.visible) {
@@ -705,7 +708,7 @@ export class Player {
   updateNativeHdr() {
     if (!this.detectsHdr || !this.video) return;
     if (this.nativeSource === undefined) this.nativeSource = sourceTransfer(this.video);
-    if (this.flyHighHdrMethod && this.cfg.nativeHdr === 'real') { this.nativeCalibrationFailed = !this.nativeHdrTrack; return; }
+    if (this.engineHdrMethod && this.cfg.nativeHdr === 'real') { this.nativeCalibrationFailed = !this.nativeHdrTrack; return; }
     if (this.backend?.kind === 'webgl2' || isNativeBackend(this.backend?.kind)) { this.nativeCalibrationFailed = !!this.nativeSource; return; }
     if (!['fix', 'real'].includes(this.nativeMode) || this.hdrRequest === this.nativeSource) return;
     const transfer = this.nativeSource, video = this.video, epoch = this.epoch;
@@ -1001,7 +1004,7 @@ export class Player {
 
   generate(now, requests) {
     if (!requests || !requests.length) return;
-    if (this.stream instanceof FlyHighHdrStream || isNativeBackend(this.backend?.kind)) {
+    if (this.stream instanceof HdrStream || isNativeBackend(this.backend?.kind)) {
       for (const request of requests) this.generateNative(now, request);
       return;
     }
@@ -1040,7 +1043,7 @@ export class Player {
   async generateNative(now, request) {
     const stream = this.stream, pacer = this.pacer, slots = this.outputSlots;
     const phases = this.nativeFactor() === 4 ? [0.25, 0.5, 0.75] : [0.5];
-    if (request.retime || (this.stream instanceof FlyHighHdrStream ? !(request.t > 0 && request.t < 1) : !phases.includes(request.t))) { pacer.skipped(request.id); return; }
+    if (request.retime || (this.stream instanceof HdrStream ? !(request.t > 0 && request.t < 1) : !phases.includes(request.t))) { pacer.skipped(request.id); return; }
     const out = this.acquireOutput(now, request);
     if (out < 0) { pacer.skipped(request.id); return; }
     const slot = slots[out];
@@ -1132,7 +1135,7 @@ export class Player {
     if (changed.has('factor') || changed.has('res')) this.metalAutoRate = this.metalAutoFactor = undefined;
     const has = keys => keys.some(k => changed.has(k));
     const restartHdr = !!this.nativeSource && (changed.has('fgMethod') || changed.has('nativeHdr') || changed.has('fg')) &&
-      (this.stream instanceof FlyHighHdrStream || this.flyHighHdrMethod);
+      (this.stream instanceof HdrStream || this.engineHdrMethod);
     const switchBackend = (changed.has('fgMethod') || changed.has('fg')) &&
       (this.backend ? (this.backend.kind || 'engine') : this.loadingKind) !== this.requestedBackend;
     if ((switchBackend || restartHdr) && (this.running || this.isPreparing)) {
@@ -1188,7 +1191,7 @@ export class Player {
       const slot = this.stream.nextInput(this.inUse());
       if (slot < 0) return;
       if (this.nativeHdrTrack) {
-        if (this.stream instanceof FlyHighHdrStream) {
+        if (this.stream instanceof HdrStream) {
           const stream = this.stream;
           return stream.write(slot, this.video)?.then(() => {
             if (epoch === this.epoch && this.stream === stream && this.video?.paused) {
@@ -1345,7 +1348,7 @@ export class Player {
       `drop ${this.stats.drops} (${r.pressure.toFixed(1)}) · penalty ${r.penalty}+${r.strain_penalty}`,
       `cut ${r.counters.cuts} hold ${r.counters.holds} · motion ${r.motion_avg.toFixed(0)} · queue ${r.queued}`,
       `dedup ${this.cfg.duplicateFrames} · omitted ${this.cadence.omitted}`,
-      ...(this.stream instanceof FlyHighHdrStream ? [`HDR ${this.nativeSource?.toUpperCase()} · ref ${this.stream.referenceCodec()} · mids ${this.stream.midsPerSecond()}/s · mids sent ${this.stream.presented}`] : []),
+      ...(this.stream instanceof HdrStream ? [`HDR ${this.nativeSource?.toUpperCase()} · ref ${this.stream.referenceCodec()} · mids ${this.stream.midsPerSecond()}/s · mids sent ${this.stream.presented}`] : []),
       ...(this.overlay?.hdrTrack ? [`track drop ${this.overlay.rtx?.output.getVideoPlaybackQuality?.().droppedVideoFrames ?? '…'}`] : []),
       ...(gap != null ? [`max gap ${gap.toFixed(1)}ms`] : []),
       `${this.backend.class} · pool ${this.spec?.width}x${this.spec?.height}${this.spec?.video ? ' video' : ''}`,
@@ -1366,7 +1369,7 @@ export class Player {
     }
     const engine = this.backend?.class || (this.blocked
       ? `unavailable (${tEnglish('blocked_wasm')})` : 'not loaded');
-    const hdr = this.nativeHdrTrack ? `10-bit ${this.nativeSource.toUpperCase()} · ${this.cfg.fgMethod === 'flyhigh' ? 'FlyHigh' : 'VideoToolbox'}` : !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
+    const hdr = this.nativeHdrTrack ? `10-bit ${this.nativeSource.toUpperCase()} · ${{ flyhigh: 'FlyHigh', flow: 'WebGPU Flow' }[this.cfg.fgMethod] || 'VideoToolbox'}` : !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
       `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,
@@ -1405,7 +1408,7 @@ export class Player {
       presentationMode: this.nativeHdrTrack && this.overlay?.hdrTrack ? 'hdr-video' : this.overlay?.rtx && this.needsCanvas() ? 'rtx-video' : this.needsCanvas() ? 'canvas' : 'native',
       rtxVideo: this.overlay?.rtx && !this.overlay.hdrTrack ? this.overlay.rtx.status() : null,
       hdrVideo: this.overlay?.hdrTrack && this.overlay.rtx ? { ...this.overlay.rtx.status(),
-        ...(this.stream instanceof FlyHighHdrStream ? {presentedMids:this.stream.presented} : {}) } : null,
+        ...(this.stream instanceof HdrStream ? {presentedMids:this.stream.presented} : {}) } : null,
       pool: frameSize ? { width: frameSize.width, height: frameSize.height, video: !!frameSize.video } : null,
       pacer: r,
     };

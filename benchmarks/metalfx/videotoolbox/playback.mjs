@@ -11,7 +11,7 @@ import { WINDOWS_FG, isWindowsFG, maxNativeFactor } from '../../../extension/src
 
 const [clip, backend, report, resolution = '720', canvas = '4k', rate = 'fixed'] = process.argv.slice(2);
 const binaries = { videoToolbox: 'metalfx/framegen-videotoolbox', metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
-const pure = backend === 'flyhigh', windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
+const pure = backend === 'flyhigh' || backend === 'flow', windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
 if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !['288', '360', '480', '720', ...(pure || windows ? ['1080'] : [])].includes(resolution) || !['4k', 'hd'].includes(canvas) || !['fixed','auto','2', ...(pure ? ['hz'] : [])].includes(rate)) {
   throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2|hz]');
 }
@@ -27,12 +27,12 @@ const checkMotion = process.env.FRAMEGEN_BENCH_HDR_MOTION === '1';
 const sampleSeconds = Number(process.env.FRAMEGEN_BENCH_SECONDS || 10);
 const measureCapture = process.env.FRAMEGEN_BENCH_CAPTURE === '1';
 const hdrTransfer = process.env.FRAMEGEN_BENCH_HDR || null;
-if (measureCapture && (!pure || rate !== 'hz')) throw Error('Capture timing requires FlyHigh with Match display');
+if (measureCapture && (!pure || rate !== 'hz')) throw Error('Capture timing requires FlyHigh or Flow with Match display');
 const hdrLevels = process.env.FRAMEGEN_BENCH_HDR_LEVELS?.split(',').map(Number);
 const levelsRange = process.env.FRAMEGEN_BENCH_HDR_RANGE || 'limited';
 if (!['full','limited'].includes(levelsRange)) throw Error('Expected full or limited HDR fixture range');
 if (hdrLevels && (!hdrTransfer || hdrLevels.length !== 2 || !hdrLevels.every(Number.isFinite))) throw Error('Expected two HDR luma codes');
-if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires videoToolbox and pq or hlg');
+if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires flyhigh, flow or videoToolbox and pq or hlg');
 if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
 const config = { token, checkAlternation:process.env.FRAMEGEN_BENCH_HDR_ALTERNATION === '1', expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
   method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'hz' ? 'hz' : rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange };
@@ -156,7 +156,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     }
     const completed = last.stream.returned - first.stream.returned;
     const phases = last.stream.presentedPhases?.map((n, i) => n - first.stream.presentedPhases[i]);
-    if (method !== 'flyhigh' && (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
+    if (!['flyhigh', 'flow'].includes(method) && (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
       (completed <= 0 || mids <= 0 || (!hdrTransfer && phases.reduce((a,b) => a + b, 0) !== mids) ||
        (hdrTransfer && !phases.some(Boolean)))) ||
         [first, last].some(s => (factor !== 'auto' && Math.abs(s.status.pool.height-res)>1) || s.status.fgMethod !== method))) {
@@ -184,9 +184,9 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       const original = await request('start');
       if (original.running || document.querySelector('framegen-video')) throw Error('Keep original did not restore source playback');
     }
-    if (method === 'flyhigh') {
+    if (['flyhigh', 'flow'].includes(method)) {
       if ((hdrTransfer && !(last.stream.presentedHdrMids > first.stream.presentedHdrMids)) || mids <= 0 || last.errors.length || last.status.res !== res || last.status.fgMethod !== method) {
-        throw Error('Incomplete FlyHigh sample: ' + JSON.stringify(last.status));
+        throw Error(`Incomplete ${method} sample: ` + JSON.stringify(last.status));
       }
       await submit({device, res, canvas4k, factor, seconds, ...(hdrTransfer ? {hdrVideo:last.status.hdrVideo, hdrCodec:last.stream.hdrCodec, measured, motion,
         dropped_track_frames:last.status.hdrVideo.droppedFrames-first.status.hdrVideo.droppedFrames,
@@ -265,7 +265,7 @@ try {
   const data = await result;
   if (data.error) throw Error(data.error);
   await writeFile(report, JSON.stringify(data, null, 2) + '\n');
-  console.log(pure ? `${data.presented_intermediates} FlyHigh intermediate presentations` : data.factor === 'auto' ? `${data.samples.length} Auto samples` :
+  console.log(pure ? `${data.presented_intermediates} ${backend} intermediate presentations` : data.factor === 'auto' ? `${data.samples.length} Auto samples` :
     `${data.completed_pairs_per_second.toFixed(2)} pairs/s, ${data.presented_intermediates} intermediate presentations`);
 } finally {
   clearTimeout(timeout);

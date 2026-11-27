@@ -37,7 +37,7 @@ export class OpticalFlowStream {
     this.groups = [half, tiles, tiles, ...(legacy ? [] : [half, half]), this.size].map(([w, h], i) =>
       [Math.ceil(w / 8), Math.ceil(h / 8), [1, 2, 4].includes(i) ? 2 : 1]);
     this.firstRenderStage = legacy ? 3 : 4;
-    const storage = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE });
+    const storage = size => device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     this.buffers = [storage(half[0] * half[1] * 8), storage(tiles[0] * tiles[1] * 16),
       storage(tiles[0] * tiles[1] * 16)];
     this.phase = device.createBuffer({ size: 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -51,13 +51,14 @@ export class OpticalFlowStream {
       this.inpaint = new FlowInpaint(device, width, height);
       this.refine = new FlowRefinement(device, half);
       const fieldDescriptor = { size: half, format: 'rgba16float',
-        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING };
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC };
       this.dense = device.createTexture(fieldDescriptor);
       this.history = device.createTexture(fieldDescriptor);
       this.historyScale = device.createBuffer({ size: 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       this.exposure = storage(16);
       const view = this.dense.createView();
       const historyView = this.history.createView();
+      this.fields = new Map([[view, this.dense], [historyView, this.history]]);
       this.pyramid = new FlowPyramid(device, half, this.buffers[0], [view, historyView], this.historyScale);
       this.projected = device.createBuffer({ size: half[0] * half[1] * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
       this.resources.push({ buffer: this.pyramid.seed }, view, view, { buffer: this.projected },
@@ -169,6 +170,10 @@ export class OpticalFlowStream {
     const cost = this.dispatch(this.firstRenderStage, renderStage, timed, output);
     this.generated++;
     return { written: true, cost };
+  }
+  motionState() {
+    return { first: this.resources[0], last: this.resources[1], field: this.resources[10],
+      fieldTexture: this.fields.get(this.resources[10]), cleanFlow: this.buffers[2], exposure: this.exposure };
   }
   generate(t, out) { return this.render(t, out, false).written; }
   generateTimed(t, out) { return this.render(t, out, true); }

@@ -2,7 +2,7 @@ import { uiLayer } from './layer.js';
 // The in-player controls: the stage clipped to the video box with the FG and settings buttons on its rail, and the quick
 // settings panel that morphs out of it. Settings changes go through the settings object; the host reacts to them.
 import { Profiles } from '../profiles.js';
-import { isNativeMethod, maxNativeFactor } from '../native-methods.js';
+import { isEngineHdrMethod, isNativeMethod, maxNativeFactor } from '../native-methods.js';
 import { PICTURE_MODES, PICTURE_SWATCH_FILTERS } from '../picture-modes.js';
 import { svgIcon, GITHUB_PATH, framegenMark } from './icons.js';
 import { getLanguage, t, translate } from '../i18n.js';
@@ -761,8 +761,8 @@ export class Controls {
     const cfg = this.settings.cfg;
     const transfer = this.host.transfer();
     const hdrSource = transfer === 'pq' || transfer === 'hlg';
-    const flyHighHdr = cfg.fg && cfg.fgMethod === 'flyhigh' && hdrSource && cfg.nativeHdr === 'real';
-    const basicPicture = flyHighHdr || (cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod)));
+    const engineHdr = cfg.fg && isEngineHdrMethod(cfg.fgMethod) && hdrSource && cfg.nativeHdr === 'real';
+    const basicPicture = engineHdr || (cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod)));
     for (const look of panel.querySelectorAll('.fc-look')) {
       look.disabled = basicPicture;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
@@ -799,8 +799,8 @@ export class Controls {
     q('#fcAuto').checked = this.host.autoSiteEnabled();
     q('#fcAutoSmall').disabled = q('#fcAutoAds').disabled = !q('#fcAuto').checked;
     q('#fcMacHdr').disabled = !/Mac/.test(navigator.userAgentData?.platform || navigator.platform);
-    const native = hdrSource && (this.host.hdrSupported() || ['videoToolbox', 'flyhigh'].includes(cfg.fgMethod));
-    const calibrated = native && !flyHighHdr && cfg.fgMethod !== 'videoToolbox' && ['fix', 'real'].includes(cfg.nativeHdr);
+    const native = hdrSource && (this.host.hdrSupported() || cfg.fgMethod === 'videoToolbox' || isEngineHdrMethod(cfg.fgMethod));
+    const calibrated = native && !engineHdr && cfg.fgMethod !== 'videoToolbox' && ['fix', 'real'].includes(cfg.nativeHdr);
     hdr.disabled = basicPicture || !this.host.hdrSupported() || (rtx && !calibrated);
     q('#fcSR').disabled = basicPicture || (rtx && !calibrated);
     for (const [id, value, enabled] of [['#fcNativeHdr', cfg.nativeHdr, native], ['#fcNativeHdrGain', cfg.nativeHdrGain, calibrated]]) {
