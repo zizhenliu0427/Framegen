@@ -636,6 +636,7 @@ export class Controls {
           <option value="2" data-i18n="factor_2">2× source</option><option value="3" data-i18n="factor_3">3× source</option>
           <option value="4" data-i18n="factor_4">4× source</option><option value="5" data-i18n="factor_5">5× source</option>
           <option value="6" data-i18n="factor_6">6× source</option>
+          <option value="8" data-i18n="factor_8">8× source</option>
         </select></div>
       <label class="fc-target-control">
         <span class="fc-target-head"><span><span id="fcRateSliderTitle" data-i18n="fps_limit">FPS limit</span>
@@ -774,8 +775,8 @@ export class Controls {
     const factor = panel.querySelector('#fcFactor');
     const resolution = panel.querySelector('#fcRes');
     const nativeMetal = cfg.fg && isNativeMethod(cfg.fgMethod);
-    const factors = ['auto', '2', String(maxNativeFactor(cfg.fgMethod))];
-    for (const option of factor.options) option.disabled = nativeMetal && !factors.includes(option.value);
+    const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(cfg.fgMethod)).map(String)];
+    for (const option of factor.options) option.disabled = nativeMetal ? !factors.includes(option.value) : option.value === '8';
     factor.value = nativeMetal && !factors.includes(String(cfg.factor)) ? '2' : String(cfg.factor);
     this.syncCustomSelect(factor);
     this.syncRateSlider();

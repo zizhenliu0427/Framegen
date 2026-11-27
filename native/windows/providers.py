@@ -9,6 +9,7 @@ PROVIDERS = {
     "winVFG": ("vvfg", "NVIDIA VFG", (2, 4)),
     "winFSR": (None, "FSR 3.1", (2,)),
 }
+EXPERIMENTAL_FACTORS = {"winVFG": (8,)}
 
 
 def load_provider(method, folder):
@@ -24,8 +25,20 @@ def load_provider(method, folder):
     return getattr(core, namespace).FrameGen
 
 
+def supported_factors(method, folder):
+    provider = load_provider(method, folder)
+    factors = PROVIDERS[method][2]
+    for factor in EXPERIMENTAL_FACTORS.get(method, ()):
+        try:
+            provider(vs.core.std.BlankClip(format=vs.YUV420P8, width=64, height=64, length=2), multi=factor)
+        except vs.Error:
+            continue
+        factors += (factor,)
+    return factors
+
+
 def interpolate(clip, method, factor, folder=None):
-    if method not in PROVIDERS or factor not in PROVIDERS[method][2]:
+    if method not in PROVIDERS or factor not in PROVIDERS[method][2] + EXPERIMENTAL_FACTORS.get(method, ()):
         raise ValueError(f"Unsupported interpolation setting: {method} {factor}x")
     if clip.format is None:
         raise ValueError("A constant source format is required")

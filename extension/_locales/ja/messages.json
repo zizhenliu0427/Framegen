@@ -725,6 +725,9 @@
   "factor_6": {
     "message": "元動画の6倍"
   },
+  "factor_8": {
+    "message": "元動画の8倍"
+  },
   "quality_low_power": {
     "message": "省電力 · 288p"
   },

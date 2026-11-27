@@ -725,6 +725,9 @@
   "factor_6": {
     "message": "6× source"
   },
+  "factor_8": {
+    "message": "8× source"
+  },
   "quality_low_power": {
     "message": "Low power · 288p"
   },

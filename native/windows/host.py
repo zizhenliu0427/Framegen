@@ -20,7 +20,7 @@ sys.path.insert(0, str(SOURCE))
 sys.path.insert(0, str(CONFIG_DIR / "packages"))
 from PIL import Image
 import vapoursynth as vs
-from providers import PROVIDERS, interpolate, load_provider
+from providers import PROVIDERS, interpolate, supported_factors
 
 PACKETS = ThreadPoolExecutor(1)
 
@@ -185,7 +185,7 @@ def read_requests(stdin, requests):
 
 def serve():
     config = json.loads((CONFIG_DIR / "host-config.json").read_text(encoding="utf-8-sig"))
-    graph = method = None
+    graph = method = factors = None
     native_out = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     # A pending synchronous read on the standard input pipe blocks GetFileType on that handle, which the
@@ -200,10 +200,10 @@ def serve():
             if request is None:
                 raise inputs
             if request.get("op") == "probe":
+                method = factors = graph = None
+                factors = supported_factors(request["provider"], config["plugins"])
                 method = request["provider"]
-                load_provider(method, config["plugins"])
-                graph = None
-                _, label, factors = PROVIDERS[method]
+                label = PROVIDERS[method][1]
                 reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
                 if method == "winVFG" and find_spec("av"):
                     reply["vfgAvc"] = True
@@ -211,7 +211,7 @@ def serve():
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
                 encoding, seconds = request["encoding"], request["seconds"]
                 if (any(type(n) is not int for n in (width, height, factor)) or min(width, height) < 1
-                    or max(width, height) > 1920 or width*height > 1920*1080 or factor not in PROVIDERS[method][2]
+                    or max(width, height) > 1920 or width*height > 1920*1080 or factor not in factors
                     or encoding not in ("jpeg", "rgba", "vfg-avc") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
                     or (encoding == "rgba" and (width*height > 640*360 or factor != 2))):
                     raise ValueError("Unsupported frame specification")

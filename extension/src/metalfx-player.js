@@ -13,7 +13,7 @@ export function bridgeSize(w, h, quality = 480, maxQuality = 720) {
 
 export function nativeDisplayLimit(displayHz, sourceHz, previous = 2) {
   if (!(displayHz > 0 && sourceHz > 0)) return previous;
-  for (const factor of [4, 2]) {
+  for (const factor of [8, 4, 2]) {
     const tolerance = previous >= factor ? 0.95 : 0.98;
     if (displayHz >= sourceHz * factor * tolerance) return factor;
   }
@@ -145,7 +145,7 @@ export class NativeStream {
     this.inputs = [];
     this.outputs = [];
     this.phases = [];
-    this.presented = [0, 0, 0];
+    this.presented = Array(Math.max(4, connection.maxFactor ?? 4) - 1).fill(0);
     this.session = crypto.randomUUID();
     this.serial = 0;
     this.returned = this.busyPairs = 0;
@@ -242,7 +242,7 @@ export class NativeStream {
   }
   preparePair(first, last, seconds, factor = 2) {
     const video = this.vfgTransport;
-    const limit = video ? 3 : factor === 4 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    const limit = video ? 3 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
@@ -311,7 +311,7 @@ export class NativeStream {
         }
         pair.images = [image];
       } else {
-        const phases = this.hdrTransfer || factor === 4 ? reply.phases : [reply.jpeg];
+        const phases = this.hdrTransfer || factor > 2 ? reply.phases : [reply.jpeg];
         if (phases?.length !== factor - 1) throw new Error('Invalid native phase count');
         let images;
         if (video) {
@@ -378,7 +378,7 @@ export class NativeStream {
     this.phases[out] = request.t;
     return true;
   }
-  didPresentOutput(out) { this.presented[this.phases[out] * 4 - 1]++; }
+  didPresentOutput(out) { this.presented[this.phases[out] * (this.presented.length + 1) - 1]++; }
   report() {
     return {
       inputs:this.inputs.length, outputs:this.outputs.length, returned:this.returned, skippedBusy:this.busyPairs,
@@ -391,19 +391,25 @@ export class NativeStream {
   free() { this.reset(); this.detail?.free(); }
 }
 
+function pacerAccepts(factor) {
+  try { new FhPacer({mode:{factor}}).free(); return true; } catch { return false; }
+}
+
 export async function openNativePlayer(kind) {
   const windows = isWindowsFG(kind);
   const connection = new Connection(windows ? 'framegen-windows' : kind === 'videoToolbox' ? 'framegen-vt' : 'framegen-metal');
   connection.cold = windows;
   try {
     const [reply] = await Promise.all([connection.send(windows ? {op:'probe', provider:kind} : {op:'probe'}), init()]);
-    if (reply.version !== 2 || !reply.factors?.includes(maxNativeFactor(kind)) || !reply.device) throw new Error('Incompatible Framegen native host');
+    const maxFactor = [8, 4, 2].find(factor => factor <= maxNativeFactor(kind) && reply.factors?.includes(factor) && pacerAccepts(factor));
+    if (reply.version !== 2 || !(maxFactor >= Math.min(4, maxNativeFactor(kind))) || !reply.device) throw new Error('Incompatible Framegen native host');
+    connection.maxFactor = maxFactor;
     connection.jpegParts = windows && reply.jpegParts === true;
     connection.vfgAvc = kind === 'winVFG' && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
       typeof VideoEncoder === 'function' && (await VideoDecoder.isConfigSupported({codec:vfgCodec, optimizeForLatency:true})).supported;
     const hdrFrames = kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames();
     return {
-      kind, hdrFrames, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
+      kind, hdrFrames, maxFactor, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
       class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),

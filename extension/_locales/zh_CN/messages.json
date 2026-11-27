@@ -725,6 +725,9 @@
   "factor_6": {
     "message": "源帧率的 6 倍"
   },
+  "factor_8": {
+    "message": "源帧率的 8 倍"
+  },
   "quality_low_power": {
     "message": "低功耗 · 288p"
   },

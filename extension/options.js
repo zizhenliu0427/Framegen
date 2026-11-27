@@ -203,9 +203,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     $('webglMotion720Row').hidden = $('fgMethod').value !== 'flowWebGL';
     const method = $('fgMethod').value;
     const native = $('fg').checked && isNativeMethod(method);
-    const factors = ['auto', '2', String(maxNativeFactor(method))];
+    const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(method)).map(String)];
     const factor = $('factor'), quality = $('res');
-    for (const option of factor.options) option.disabled = native && !factors.includes(option.value);
+    for (const option of factor.options) option.disabled = native ? !factors.includes(option.value) : option.value === '8';
     quality.querySelector('option[value="1080"]').disabled = native;
     if (native && !factors.includes(factor.value)) factor.value = '2';
     if (native && quality.value === '1080') quality.value = '720';

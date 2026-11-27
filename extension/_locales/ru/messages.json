@@ -725,6 +725,9 @@
   "factor_6": {
     "message": "6× от исходной"
   },
+  "factor_8": {
+    "message": "8× от исходной"
+  },
   "quality_low_power": {
     "message": "Экономия · 288p"
   },

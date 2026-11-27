@@ -313,10 +313,12 @@ export class Player {
     return spec;
   }
 
+  nativeMaxFactor() { return Math.min(maxNativeFactor(this.cfg.fgMethod), this.backend?.maxFactor ?? 4); }
+
   nativeFactor() {
-    const max = maxNativeFactor(this.cfg.fgMethod);
+    const max = this.nativeMaxFactor();
     if (this.cfg.factor === 'auto') return Math.min(max, this.metalAutoFactor ?? 2);
-    const requested = this.cfg.factor === 4 ? max : 2;
+    const requested = this.cfg.factor === 4 || this.cfg.factor === 8 ? Math.min(max, this.cfg.factor) : 2;
     return this.cfg.limitToDisplay === false ? requested : Math.min(requested, this.metalDisplayLimit ?? 2);
   }
 
@@ -331,9 +333,10 @@ export class Player {
     }
     if (automatic) {
       const cap = this.cfg.fpsLimit;
-      let ceiling = Math.min(maxNativeFactor(this.cfg.fgMethod), this.cfg.limitToDisplay === false ? 4 : (this.metalDisplayLimit ?? 2));
+      const max = this.nativeMaxFactor();
+      let ceiling = Math.min(max, this.cfg.limitToDisplay === false ? max : (this.metalDisplayLimit ?? 2));
       if (cap > 0) {
-        for (const factor of [4, 2]) {
+        for (const factor of [8, 4, 2]) {
           if (ceiling === factor && report.source_hz * factor > cap + 0.01) ceiling /= 2;
         }
       }
@@ -351,15 +354,15 @@ export class Player {
   pacerOptions() {
     const c = this.cfg;
     const mode = c.factor === 'auto' ? 'auto' : c.factor === 'hz' ? 'display_hz'
-      : c.factor === 'target' ? { target: c.targetFps } : { factor: Number(c.factor) };
+      : c.factor === 'target' ? { target: c.targetFps } : { factor: Math.min(6, Number(c.factor)) };
     const w = this.spec?.width || 848, h = this.spec?.height || 480;
     const native = isNativeBackend(this.backend?.kind);
     const nativeFactor = native ? this.nativeFactor() : 1;
-    let delayFloorMs = nativeFactor === 4 ? 100 : 0;
+    let delayFloorMs = nativeFactor >= 4 ? 100 : 0;
     if (this.engineHdrMethod && this.nativeHdrTrack) delayFloorMs = HDR_DELAY_MS;
-    if (nativeFactor > 1 && this.nativeHdrTrack) delayFloorMs = nativeFactor === 4 ? 160 : 150;
+    if (nativeFactor > 1 && this.nativeHdrTrack) delayFloorMs = nativeFactor >= 4 ? 160 : 150;
     if (nativeFactor > 1 && isWindowsFG(this.backend?.kind)) {
-      delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor === 4 ? 160 : 125) : (nativeFactor === 4 ? 100 : 75);
+      delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor >= 4 ? 160 : 125) : (nativeFactor >= 4 ? 100 : 75);
     }
     return {
       mode: native ? {factor:nativeFactor} : mode,
@@ -991,7 +994,9 @@ export class Player {
       // media time as it is: the Pacer has the playback rate. Dividing here as well made a 60 fps video at 1.5x read as
       // 135 fps, and Auto stopped generating
       if (stream.preparePair && this.stats.factor >= 2 && this.prev >= 0 && kind === 'motion' && !skipped) {
-        stream.preparePair(this.prev, slot, this.sourceIntervalMs / 1000, this.nativeFactor() === 4 && this.stats.factor > 2 ? 4 : 2);
+        let factor = 2;
+        while (factor < this.nativeFactor() && factor < this.stats.factor) factor *= 2;
+        stream.preparePair(this.prev, slot, this.sourceIntervalMs / 1000, factor);
       }
       const flush = this.pacer.sourceFrame(t, { id: slot, ptsMs: sourcePts, kind, motion, skipped });
       this.recordSourceAnchor(slot, sourcePts);
@@ -1114,8 +1119,8 @@ export class Player {
 
   async generateNative(now, request) {
     const stream = this.stream, pacer = this.pacer, slots = this.outputSlots;
-    const phases = this.nativeFactor() === 4 ? [0.25, 0.5, 0.75] : [0.5];
-    if (request.retime || (this.stream instanceof HdrStream ? !(request.t > 0 && request.t < 1) : !phases.includes(request.t))) { pacer.skipped(request.id); return; }
+    const factor = this.nativeFactor(), phase = request.t * factor;
+    if (request.retime || (this.stream instanceof HdrStream ? !(request.t > 0 && request.t < 1) : !(Number.isInteger(phase) && phase > 0 && phase < factor))) { pacer.skipped(request.id); return; }
     const out = this.acquireOutput(now, request);
     if (out < 0) { pacer.skipped(request.id); return; }
     const slot = slots[out];

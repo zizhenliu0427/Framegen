@@ -411,5 +411,77 @@
       }
     },
     "eight_x_plugin": "vvfg 0.2.2 caps multi at 6; 8x measured with a local copy whose check was widened, phases 1-7 verified in order"
+  },
+  "live_8x": {
+    "note": "4K30 SDR long-4k.mp4 (30/1 fps), 240 Hz, Edge, fixed 8x, local vvfg copy with multi 8 allowed. The shipped FlyHigh pacer rejects {factor:8} (option range 1..=6), so these runs drive it with {target:240} and snap each requested phase to the nearest k/8 in a bench-only copy; 7776-7835 phases snapped, none outside 0.25 of a step. Rates are per second over the sampled window.",
+    "runs": [
+      {
+        "work": "720p",
+        "seconds": 30,
+        "pairs_returned": 25.96,
+        "busy_skips": 3.97,
+        "mids": 167.76,
+        "sources_presented": 67.23,
+        "unique_sources": 29.93,
+        "late_fallbacks": 8.53,
+        "host_rtt_ms_p50_p90": [
+          37.7,
+          41.8
+        ],
+        "browser_decode_ms_p50_p90": [
+          12.05,
+          24.0
+        ],
+        "power_w": 199.6
+      },
+      {
+        "work": "720p",
+        "seconds": 30,
+        "pairs_returned": 25.3,
+        "busy_skips": 4.53,
+        "mids": 156.69,
+        "sources_presented": 72.3,
+        "unique_sources": 29.73,
+        "late_fallbacks": 10.63,
+        "host_rtt_ms_p50_p90": [
+          38.1,
+          51.6
+        ],
+        "browser_decode_ms_p50_p90": [
+          12.1,
+          20.9
+        ],
+        "power_w": 197.9
+      },
+      {
+        "work": "1080p",
+        "seconds": 20,
+        "pacer_factor": 5,
+        "pairs_returned": 17.09,
+        "busy_skips": 12.74,
+        "mids": 46.42,
+        "sources_presented": 103.39,
+        "unique_sources": 29.93,
+        "late_fallbacks": 4.85,
+        "host_rtt_ms_p50_p90": [
+          84.7,
+          100.4
+        ],
+        "browser_decode_ms_p50_p90": [
+          20.6,
+          29.9
+        ],
+        "power_w": 176.6
+      }
+    ],
+    "fallback_check": {
+      "work": "720p",
+      "seconds": 12,
+      "plugin": "local copy",
+      "pacer": "shipped",
+      "factor": 4,
+      "mids": 88.05,
+      "errors": 0
+    }
   }
 }

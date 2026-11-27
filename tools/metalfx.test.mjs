@@ -113,6 +113,9 @@ test('native display matching uses realizable factors across 60 Hz and 120 Hz cl
   assert.equal(nativeDisplayLimit(119.88, 30), 4);
   assert.equal(nativeDisplayLimit(59.94, 15), 4);
   assert.equal(nativeDisplayLimit(60, 60), 1);
+  assert.equal(nativeDisplayLimit(240, 30), 8);
+  assert.equal(nativeDisplayLimit(239.76, 30, 8), 8);
+  assert.equal(nativeDisplayLimit(165, 30), 4);
 });
 
 function measureAuto(maxQuality) {

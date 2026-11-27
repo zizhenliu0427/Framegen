@@ -121,7 +121,7 @@ function sanitizeFactor(value) {
   if (value === 'auto' || value === 'hz' || value === 'target') return value;
   if (value === 'fps60' || value === 'fps120') return 'target';
   const numeric = Number(value);
-  return Number.isInteger(numeric) && numeric >= 2 && numeric <= 6
+  return Number.isInteger(numeric) && numeric >= 2 && (numeric <= 6 || numeric === 8)
     ? numeric
     : DEFAULT_SETTINGS.factor;
 }
