@@ -773,6 +773,9 @@
   "original_hdr": {
     "message": "元の映像を表示"
   },
+  "hdr_too_slow": {
+    "message": "Framegen：この GPU では HDR 映像の読み取りが追いつかないため、元の映像を表示しています"
+  },
   "gentle_hdr": {
     "message": "ソフト HDR（実験的）"
   },

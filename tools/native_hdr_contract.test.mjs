@@ -231,3 +231,76 @@ test('WebGL Flow HDR serves the estimated pair and shares one snapshot per pair'
   assert.deepEqual(formats(), ['RGBA32UI'], 'the integer field keeps its bits');
   assert.ok(!calls.some(([call, , , value]) => call === 'texParameteri' && value === 'LINEAR'));
 });
+
+test('HDR references count as missed when skipped, unfinished or later than the pacer delay', async t => {
+  const { HdrStream, HDR_DELAY_MS } = await import('../extension/src/hdr-stream.js');
+  const colorSpace = {primaries:'bt2020', matrix:'bt2020-ncl', transfer:'pq', fullRange:false, toJSON() { return this; }};
+  class Frame { constructor() { Object.assign(this, {colorSpace, displayWidth:8, displayHeight:4, timestamp:0}); } close() {} }
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'VideoFrame');
+  Object.defineProperty(globalThis, 'VideoFrame', {configurable:true, value:Frame});
+  t.after(() => original ? Object.defineProperty(globalThis, 'VideoFrame', original) : delete globalThis.VideoFrame);
+  let clock = 0;
+  t.mock.method(performance, 'now', () => clock);
+  const stream = new HdrStream(null, {write() {}}, {width:8, height:4, hdrTransfer:'pq'});
+  const finish = [];
+  stream.readReference = () => new Promise(resolve => finish.push(resolve));
+  const pending = [0, 1, 2].map(slot => stream.write(slot, {}));
+  assert.equal(stream.write(3, {}), undefined, 'a fourth reference in flight is skipped');
+  assert.deepEqual(stream.referenceStats, {written:4, ready:0, missed:1, deadlineMs:HDR_DELAY_MS});
+  finish[0](true);
+  await pending[0];
+  clock = HDR_DELAY_MS + 1;
+  finish[1](true);
+  finish[2](undefined);
+  await Promise.all(pending);
+  assert.deepEqual(stream.referenceStats, {written:4, ready:2, missed:3, deadlineMs:HDR_DELAY_MS});
+  stream.referenceStats.deadlineMs = 150;
+  stream.write(0, {});
+  finish[3](true);
+  await stream.inputs[0].pending;
+  assert.equal(stream.referenceStats.missed, 3, 'a longer pacer delay still has room for the reference');
+});
+
+test('HDR playback hands back to the original when the 10-bit references keep missing', async () => {
+  globalThis.chrome ??= {runtime:{getURL:path => path}};
+  const { Player } = await import('../extension/src/player.js');
+  const { HDR_DELAY_MS } = await import('../extension/src/hdr-stream.js');
+  let delay = HDR_DELAY_MS, gaveUp = 0;
+  const player = Object.assign(Object.create(Player.prototype), {running:true, epoch:1, pacer:{delayMs:() => delay}});
+  player.showSlowHdr = () => gaveUp++;
+  const open = () => { player.stream = {referenceStats:{written:0, ready:0, missed:0}}; player.resetSlots(); };
+  const play = async (from, seconds, miss, fps = 30) => {
+    const references = player.stream.referenceStats;
+    for (let i = 0; i < seconds * fps; i++) {
+      references.written++;
+      if (miss(i)) references.missed++;
+      else references.ready++;
+      player.checkHdrReferences(from + i * 1000 / fps);
+    }
+    await new Promise(queueMicrotask);
+  };
+  open();
+  delay = 140;
+  await play(0, 5, () => true);
+  assert.equal(player.stream.referenceStats.deadlineMs, 140, 'lateness is judged against the live pacer delay');
+  await play(5000, 8, () => false);
+  await play(13000, 4, i => i % 10 === 0);
+  await play(17000, 6, i => i % 2 === 0);
+  assert.equal(gaveUp, 0, 'a slow start, healthy playback and an overloaded rate that drops half keep the stream');
+  await play(23000, 20, () => true, 5);
+  assert.equal(gaveUp, 0, 'too few frames to judge (paused or stalled)');
+  open();
+  await play(40000, 0.1, () => false);
+  await play(40100, 4.2, i => i % 20 !== 0);
+  assert.equal(gaveUp, 1, 'two windows that miss nearly every reference show the original');
+  open();
+  await play(50000, 0.1, () => false);
+  const references = player.stream.referenceStats;
+  for (let i = 1; i <= 140; i++) {
+    references.written++; references.missed++;
+    player.checkHdrReferences(50100 + i * 33);
+  }
+  player.epoch++;
+  await new Promise(queueMicrotask);
+  assert.equal(gaveUp, 1, 'a stream restarted in the meantime is left alone');
+});

@@ -773,6 +773,9 @@
   "original_hdr": {
     "message": "显示原片"
   },
+  "hdr_too_slow": {
+    "message": "Framegen：这块 GPU 读取 HDR 画面太慢，已改为显示原片"
+  },
   "gentle_hdr": {
     "message": "柔和 HDR（实验性）"
   },

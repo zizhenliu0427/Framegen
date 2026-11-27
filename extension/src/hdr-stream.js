@@ -1,6 +1,9 @@
 import { AV1_HDR, VP9_HDR, HdrFrameEncoder, supportsHardwareAv1Hdr } from './videotoolbox-hdr.js';
 
 const MAX_PENDING_REFERENCES = 3;
+// The engine HDR pacer holds each source at least this long; a 10-bit reference that takes longer than the
+// pacer's delay misses its frame.
+export const HDR_DELAY_MS = 100;
 
 export class ReadableHdrFrames {
   constructor(width, height) {
@@ -86,8 +89,12 @@ export class HdrStream {
     this.inputs = [];
     this.outputs = [];
     this.targets = [];
+    this.referenceStats = {written:0, ready:0, missed:0, deadlineMs:HDR_DELAY_MS};
   }
-  hdrReport() { return {hdrTransfer:this.hdrTransfer, hdrCodec:this.reader?.codec ?? null, presentedHdrMids:this.presented}; }
+  hdrReport() {
+    const {written, ready, missed} = this.referenceStats;
+    return {hdrTransfer:this.hdrTransfer, hdrCodec:this.reader?.codec ?? null, presentedHdrMids:this.presented, references:{written, ready, missed}};
+  }
   referenceCodec() { return {[AV1_HDR]:'AV1', [VP9_HDR]:'VP9'}[this.reader?.codec] ?? '…'; }
   inputTexture(slot) { return this.inputs[slot]?.anchor; }
   outputTexture(slot) { return this.outputs[slot]; }
@@ -122,10 +129,15 @@ export class HdrStream {
       timestamp:frame.timestamp, colorSpace:space.toJSON()};
     input.ready = false;
     input.pending = null;
-    if (this.reading.size >= MAX_PENDING_REFERENCES) { frame.close(); return; }
+    const stats = this.referenceStats;
+    stats.written++;
+    if (this.reading.size >= MAX_PENDING_REFERENCES) { stats.missed++; frame.close(); return; }
     this.reading.add(slot);
-    const version = this.generation;
-    input.pending = this.readReference(input, frame).catch(error => {
+    const version = this.generation, start = performance.now();
+    input.pending = this.readReference(input, frame).then(done => {
+      if (done) stats.ready++;
+      if (!done || performance.now()-start > stats.deadlineMs) stats.missed++;
+    }).catch(error => {
       if (version === this.generation) this.readError = error;
     }).finally(() => {
       frame.close();
@@ -148,6 +160,7 @@ export class HdrStream {
       this.upload(input);
       input.anchor = new VideoFrame(input.bytes, description);
       input.ready = true;
+      return true;
     } finally { decoded.close(); }
   }
   upload(input) {

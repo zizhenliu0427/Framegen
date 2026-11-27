@@ -4,7 +4,7 @@
 // the backend's device: the stream's slots, the canvas, the upscaler.
 import { log } from './log.js';
 import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engine.js';
-import { HdrStream } from './hdr-stream.js';
+import { HDR_DELAY_MS, HdrStream } from './hdr-stream.js';
 import { FlyHighHdrStream } from './flyhigh-hdr.js';
 import { FlowHdrStream } from './flow-hdr.js';
 import { WebGLHdrStream } from './webgl-hdr.js';
@@ -29,6 +29,9 @@ const SR_URLS = { weights: url('assets/rt_sr.bin'), manifest: url('assets/rt_sr.
 const MAX_INPUTS = 24, MAX_OUTPUTS = 20;
 // an output not named by a present within this time after its due was dropped or superseded: the slot is free again
 const OUTPUT_HOLD_MS = 250;
+const HDR_HEALTH_WINDOW_MS = 2000;
+const HDR_GIVE_UP_WINDOWS = 2;
+const HDR_GIVE_UP_SHARE = 0.9;
 const UI_INTERVAL_MS = 1000 / 15;
 const HUD_INTERVAL_MS = 400;
 const TUNE_IDLE_POLL_MS = 3000, TUNE_FORCE_AFTER_MS = 120000;
@@ -342,7 +345,7 @@ export class Player {
     const native = isNativeBackend(this.backend?.kind);
     const nativeFactor = native ? this.nativeFactor() : 1;
     let delayFloorMs = nativeFactor === 4 ? 100 : 0;
-    if (this.engineHdrMethod && this.nativeHdrTrack) delayFloorMs = 100;
+    if (this.engineHdrMethod && this.nativeHdrTrack) delayFloorMs = HDR_DELAY_MS;
     if (nativeFactor > 1 && this.nativeHdrTrack) delayFloorMs = nativeFactor === 4 ? 160 : 150;
     if (nativeFactor > 1 && isWindowsFG(this.backend?.kind)) {
       delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor === 4 ? 160 : 125) : (nativeFactor === 4 ? 100 : 75);
@@ -460,6 +463,7 @@ export class Player {
   resetSlots(keepNativePolicy = false) {
     this.hdrMissingSince = null;
     this.hdrRetryAt = 0;
+    this.hdrHealth = null;
     if (keepNativePolicy) {
       if (this.metalAutoRate) this.metalAutoRate.baseline = null;
     } else {
@@ -699,6 +703,33 @@ export class Player {
     video.addEventListener('ratechange', this.onRateChange);
   }
 
+  // A 10-bit reference that is skipped or arrives after the presentation delay leaves its frame without a picture.
+  // An overloaded GPU misses about half of them and a lower rate recovers; 4K HDR on an integrated GPU misses all
+  // of them at any rate, so the encoder load buys nothing and the original plays.
+  checkHdrReferences(now) {
+    const stream = this.stream, stats = stream.referenceStats, {written, ready, missed} = stats, health = this.hdrHealth;
+    stats.deadlineMs = Math.max(HDR_DELAY_MS, this.pacer?.delayMs() ?? 0);
+    if (!ready) return false;
+    if (health?.stream !== stream) {
+      this.hdrHealth = {stream, since:now, written, missed, failing:0};
+      return false;
+    }
+    if (now-health.since < HDR_HEALTH_WINDOW_MS) return false;
+    const count = written-health.written, failing = count >= 20 && missed-health.missed > count*HDR_GIVE_UP_SHARE;
+    this.hdrHealth = {stream, since:now, written, missed, failing:failing ? health.failing+1 : 0};
+    if (this.hdrHealth.failing < HDR_GIVE_UP_WINDOWS) return false;
+    const epoch = this.epoch;
+    queueMicrotask(() => { if (this.running && epoch === this.epoch) this.showSlowHdr(); });
+    return true;
+  }
+
+  showSlowHdr() {
+    log('HDR references cannot keep up', this.stream?.report?.());
+    this.stop();
+    this.hooks.onOriginalHdr?.();
+    this.notices.advise(t('hdr_too_slow'), 6000);
+  }
+
   showOriginalHdr() {
     if (this.nativeHdrTrack) return false;
     const unavailable = ['fix', 'real'].includes(this.nativeMode) && this.nativeCalibrationFailed;
@@ -914,6 +945,7 @@ export class Player {
         return;
       }
       this.source.write(slot, video);
+      if (stream instanceof HdrStream) this.checkHdrReferences(now);
       // the first frame after a start goes up at once: the canvas appears with the picture the video shows and holds
       // it for the presentation delay, after which the Pacer's frames follow it forwards. Appearing with the Pacer's
       // first frame instead stepped the picture back by that delay, and a fade blended the two timelines

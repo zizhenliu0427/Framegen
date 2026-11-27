@@ -773,6 +773,9 @@
   "original_hdr": {
     "message": "Показать оригинал"
   },
+  "hdr_too_slow": {
+    "message": "Framegen: этот GPU не успевает считывать HDR-видео, показан оригинал"
+  },
   "gentle_hdr": {
     "message": "Мягкий HDR (экспериментально)"
   },
