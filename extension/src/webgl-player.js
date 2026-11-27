@@ -70,7 +70,7 @@ export class WebGLFlowStream {
     if (slot === this.cachedLumaSlot) this.cachedLumaSlot = -1;
     const gl = this.gl, [width, height] = this.size;
     let source = video;
-    if (width !== video.videoWidth || height !== video.videoHeight) {
+    if (width !== (video.videoWidth ?? video.displayWidth) || height !== (video.videoHeight ?? video.displayHeight)) {
       this.scaler ??= new OffscreenCanvas(width, height).getContext('2d', {alpha:false});
       this.scaler.drawImage(video, 0, 0, width, height);
       source = this.scaler.canvas;

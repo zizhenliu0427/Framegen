@@ -11,7 +11,7 @@ import { WINDOWS_FG, isWindowsFG, maxNativeFactor } from '../../../extension/src
 
 const [clip, backend, report, resolution = '720', canvas = '4k', rate = 'fixed'] = process.argv.slice(2);
 const binaries = { videoToolbox: 'metalfx/framegen-videotoolbox', metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
-const pure = backend === 'flyhigh' || backend === 'flow', windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
+const pure = ['flyhigh', 'flow', 'flowWebGL'].includes(backend), windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
 if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !['288', '360', '480', '720', ...(pure || windows ? ['1080'] : [])].includes(resolution) || !['4k', 'hd'].includes(canvas) || !['fixed','auto','2', ...(pure ? ['hz'] : [])].includes(rate)) {
   throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2|hz]');
 }
@@ -32,7 +32,7 @@ const hdrLevels = process.env.FRAMEGEN_BENCH_HDR_LEVELS?.split(',').map(Number);
 const levelsRange = process.env.FRAMEGEN_BENCH_HDR_RANGE || 'limited';
 if (!['full','limited'].includes(levelsRange)) throw Error('Expected full or limited HDR fixture range');
 if (hdrLevels && (!hdrTransfer || hdrLevels.length !== 2 || !hdrLevels.every(Number.isFinite))) throw Error('Expected two HDR luma codes');
-if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires flyhigh, flow or videoToolbox and pq or hlg');
+if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires flyhigh, flow, flowWebGL or videoToolbox and pq or hlg');
 if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
 const config = { token, checkAlternation:process.env.FRAMEGEN_BENCH_HDR_ALTERNATION === '1', expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
   method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'hz' ? 'hz' : rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange };
@@ -156,7 +156,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     }
     const completed = last.stream.returned - first.stream.returned;
     const phases = last.stream.presentedPhases?.map((n, i) => n - first.stream.presentedPhases[i]);
-    if (!['flyhigh', 'flow'].includes(method) && (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
+    if (!['flyhigh', 'flow', 'flowWebGL'].includes(method) && (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
       (completed <= 0 || mids <= 0 || (!hdrTransfer && phases.reduce((a,b) => a + b, 0) !== mids) ||
        (hdrTransfer && !phases.some(Boolean)))) ||
         [first, last].some(s => (factor !== 'auto' && Math.abs(s.status.pool.height-res)>1) || s.status.fgMethod !== method))) {
@@ -184,7 +184,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       const original = await request('start');
       if (original.running || document.querySelector('framegen-video')) throw Error('Keep original did not restore source playback');
     }
-    if (['flyhigh', 'flow'].includes(method)) {
+    if (['flyhigh', 'flow', 'flowWebGL'].includes(method)) {
       if ((hdrTransfer && !(last.stream.presentedHdrMids > first.stream.presentedHdrMids)) || mids <= 0 || last.errors.length || last.status.res !== res || last.status.fgMethod !== method) {
         throw Error(`Incomplete ${method} sample: ` + JSON.stringify(last.status));
       }
@@ -252,7 +252,7 @@ try {
   }
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
   edge = spawn(process.env.EDGE_PATH || (onWindows ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'),
-    [...(visible ? [] : ['--headless=new','--fake-vsync-rate=120']),
+    [...(process.env.FRAMEGEN_BENCH_EDGE_ARGS?.split(' ').filter(Boolean) ?? []), ...(visible ? [] : ['--headless=new','--fake-vsync-rate=120']),
       ...(visible && process.env.FRAMEGEN_BENCH_POSITION ? ['--window-position=' + process.env.FRAMEGEN_BENCH_POSITION, '--disable-backgrounding-occluded-windows',
         '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion'] : []), '--mute-audio', '--enable-gpu', onWindows ? '--use-angle=d3d11' : '--use-angle=metal', '--force-device-scale-factor=1',
       visible ? '--window-size=1440,900' : '--window-size=3880,2250', '--no-first-run', '--disable-sync', '--disable-background-networking', '--autoplay-policy=no-user-gesture-required',

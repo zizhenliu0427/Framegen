@@ -152,7 +152,7 @@ if __name__ == '__main__':
     parser.add_argument('--edge', action='store_true', help='also run the extension and check returned 10-bit highlights')
     parser.add_argument('--flyhigh-edge', action='store_true', help='check PQ and HLG interpolation in visible Edge windows')
     parser.add_argument('--flyhigh-flicker', action='store_true', help='measure a stationary HDR pattern during 4K60 motion')
-    parser.add_argument('--method', choices=['flyhigh', 'flow'], default='flyhigh',
+    parser.add_argument('--method', choices=['flyhigh', 'flow', 'flowWebGL'], default='flyhigh',
                         help='extension engine for --flyhigh-edge and --flyhigh-flicker')
     args = parser.parse_args()
     with TemporaryDirectory() as temp:

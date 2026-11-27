@@ -250,13 +250,14 @@ const legacyBlend = `
     float wa = (1.0-phase) * trustA, wb = phase * trustB;
     return vec4(mix(colorA, colorB, wb / (wa + wb)), 1);`;
 
-const trajectoryBlend = `
+const trajectoryBlend = hdr => `
     vec3 matchedB = textureLod(last, endA / size, 0.0).rgb;
     vec3 matchedA = textureLod(first, endB / size, 0.0).rgb;
     vec3 diffA = colorA - matchedB, diffB = colorB - matchedA;
     float costA = 0.002 + dot(diffA, diffA), costB = 0.002 + dot(diffB, diffB);
     float wa = (1.0-phase) * costB, wb = phase * costA;
-    vec3 viaA = mix(colorA, matchedB, phase), viaB = mix(matchedA, colorB, phase);
+    ${hdr ? 'vec3 viaA = mix(planes(a, false), planes(endA, true), phase), viaB = mix(planes(endB, false), planes(b, true), phase);'
+      : 'vec3 viaA = mix(colorA, matchedB, phase), viaB = mix(matchedA, colorB, phase);'}
     return vec4(mix(viaA, viaB, wb / (wa + wb)), 1);`;
 
 export const guide = header + `
@@ -346,7 +347,7 @@ float stationaryInputs(vec2 pos, out vec3 colorA, out vec3 colorB) {
     return 1.0 / (1.0 + 8.0 * length(colorA - colorB));
 }`;
 
-export const interpolate = (useLegacyBlend, guided) => header + synthesis(useLegacyBlend ? legacyBlend : trajectoryBlend, guided) + `
+export const interpolate = (useLegacyBlend, guided) => header + synthesis(useLegacyBlend ? legacyBlend : trajectoryBlend(false), guided) + `
 uniform float phase;
 void main() {
     vec2 pos = gl_FragCoord.xy;
@@ -358,7 +359,7 @@ void main() {
     } else result = warpedColor(pos, base, phase);
 }`;
 
-export const interpolate4x = (useLegacyBlend, guided) => common + synthesis(useLegacyBlend ? legacyBlend : trajectoryBlend, guided) + `
+export const interpolate4x = (useLegacyBlend, guided) => common + synthesis(useLegacyBlend ? legacyBlend : trajectoryBlend(false), guided) + `
 layout(location=0) out vec4 quarter;
 layout(location=1) out vec4 midpoint;
 layout(location=2) out vec4 threeQuarters;
@@ -376,6 +377,73 @@ void main() {
         midpoint = warpedColor(pos, field, 0.5);
         threeQuarters = warpedColor(pos, field, 0.75);
     }
+}`;
+
+// 10-bit codes from R16UI planes, sampled like CLAMP_TO_EDGE linear filtering. The outputs are RGBA8 texels holding two
+// little-endian codes each, so one readback of the luma and chroma targets is an I420P10 frame.
+const hdrPlanes = chroma => `
+uniform highp usampler2D firstY, lastY${chroma ? ', firstU, firstV, lastU, lastV' : ''};
+float code(highp usampler2D plane, ivec2 at) {
+    return float(texelFetch(plane, clamp(at, ivec2(0), textureSize(plane, 0) - 1), 0).r);
+}
+float planeAt(highp usampler2D plane, vec2 at) {
+    vec2 q = at - 0.5, f = fract(q);
+    ivec2 lo = ivec2(floor(q));
+    return mix(mix(code(plane, lo), code(plane, lo + ivec2(1, 0)), f.x),
+               mix(code(plane, lo + ivec2(0, 1)), code(plane, lo + 1), f.x), f.y);
+}
+vec3 planes(vec2 pos, bool second) {
+    ${chroma ? `vec2 at = pos * 0.5;
+    if (second) return vec3(planeAt(lastU, at), planeAt(lastV, at), 0.0);
+    return vec3(planeAt(firstU, at), planeAt(firstV, at), 0.0);`
+    : 'return vec3(second ? planeAt(lastY, pos) : planeAt(firstY, pos), 0.0, 0.0);'}
+}`;
+
+export const interpolateHdr = (guided, chroma) => common + hdrPlanes(chroma) + synthesis(trajectoryBlend(true), guided) + `
+uniform float phase;
+uniform bool blending;
+layout(location=0) out vec4 lowPlane;
+${chroma ? 'layout(location=1) out vec4 highPlane;' : ''}
+vec3 synthesize(vec2 pos) {
+    if (!blending) {
+        vec4 field = loadBase(pos);
+        if (any(notEqual(field, vec4(0)))) return warpedColor(pos, field, phase).rgb;
+    }
+    return mix(planes(pos, false), planes(pos, true), phase);
+}
+bool stationaryDetail(ivec2 pixel) {
+    float low = 1023.0, high = 0.0;
+    for (int tap = 0; tap < 5; tap++) {
+        ivec2 at = pixel + ivec2(tap == 1 ? -3 : tap == 2 ? 3 : 0, tap == 3 ? -3 : tap == 4 ? 3 : 0);
+        float before = code(firstY, at);
+        if (abs(before - code(lastY, at)) > 5.0) return false;
+        low = min(low, before);
+        high = max(high, before);
+    }
+    return high - low > 12.0;
+}
+uint guarded(float value, float before, float after, ivec2 lumaPixel) {
+    float synthesized = clamp(value, 0.0, 1023.0), anchor = mix(before, after, phase);
+    if (abs(before - after) <= 5.0 && abs(synthesized - anchor) > 1.0 && stationaryDetail(lumaPixel)) return uint(round(anchor));
+    return uint(round(synthesized));
+}
+vec4 packCodes(uint a, uint b) { return vec4(uvec4(a & 255u, a >> 8u, b & 255u, b >> 8u)) / 255.0; }
+void main() {
+    ivec2 texel = ivec2(gl_FragCoord.xy);
+    ${chroma ? `uvec2 u, v;
+    for (int k = 0; k < 2; k++) {
+        ivec2 pixel = ivec2(texel.x * 2 + k, texel.y);
+        vec3 value = synthesize(vec2(pixel) * 2.0 + 1.0);
+        u[k] = guarded(value.x, code(firstU, pixel), code(lastU, pixel), pixel * 2);
+        v[k] = guarded(value.y, code(firstV, pixel), code(lastV, pixel), pixel * 2);
+    }
+    lowPlane = packCodes(u.x, u.y);
+    highPlane = packCodes(v.x, v.y);` : `uvec2 y;
+    for (int k = 0; k < 2; k++) {
+        ivec2 pixel = ivec2(texel.x * 2 + k, texel.y);
+        y[k] = guarded(synthesize(vec2(pixel) + 0.5).x, code(firstY, pixel), code(lastY, pixel), pixel);
+    }
+    lowPlane = packCodes(y.x, y.y);`}
 }`;
 
 const dissolveInputs = `

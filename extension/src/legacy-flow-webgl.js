@@ -25,7 +25,8 @@ function makePass(gl, vertex, source, inputs) {
   gl.useProgram(program);
   inputs.forEach((name, index) => gl.uniform1i(gl.getUniformLocation(program, name), index));
   return { program, phase: gl.getUniformLocation(program, 'phase'), hasParent: gl.getUniformLocation(program, 'hasParent'),
-    levelSize: gl.getUniformLocation(program, 'levelSize'), reversed: gl.getUniformLocation(program, 'reversed') };
+    levelSize: gl.getUniformLocation(program, 'levelSize'), reversed: gl.getUniformLocation(program, 'reversed'),
+    blending: gl.getUniformLocation(program, 'blending') };
 }
 
 // Owns its GL state. Input textures use RGBA8, linear sampling and CLAMP_TO_EDGE.
@@ -37,6 +38,7 @@ export class LegacyFlowWebGL {
     this.passes = [];
     const vertex = compile(gl, gl.VERTEX_SHADER, shaders.vertex);
     const motionStep = limitMotion720 ? Math.max(2, Math.max(width, height) / 1280, Math.min(width, height) / 720) : 2;
+    this.motionStep = motionStep;
     const pass = (source, inputs) => {
       const p = makePass(gl, vertex, source, inputs);
       gl.uniform1f(gl.getUniformLocation(p.program, 'motionStep'), motionStep);
@@ -112,6 +114,24 @@ export class LegacyFlowWebGL {
     return target;
   }
 
+  hdrPasses() {
+    if (!this.hdr) {
+      const gl = this.gl, vertex = compile(gl, gl.VERTEX_SHADER, shaders.vertex), planes = ['firstY', 'lastY'];
+      try {
+        this.hdr = [false, true].map(chroma => {
+          const pass = makePass(gl, vertex, shaders.interpolateHdr(!!this.guided, chroma),
+            ['first', 'last', 'cleanField', ...planes, ...(chroma ? ['firstU', 'firstV', 'lastU', 'lastV'] : [])]);
+          gl.uniform1f(gl.getUniformLocation(pass.program, 'motionStep'), this.motionStep);
+          this.passes.push(pass);
+          return pass;
+        });
+      } finally { gl.deleteShader(vertex); }
+    }
+    return this.hdr;
+  }
+
+  get field() { return this.guided ?? this.clean; }
+
   present(texture) {
     if (!this.display) {
       const gl = this.gl;
@@ -142,7 +162,7 @@ export class LegacyFlowWebGL {
     return target;
   }
 
-  draw(pass, target, textures, {hasParent, phase, levelSize, bank, reversed} = {}) {
+  draw(pass, target, textures, {hasParent, phase, levelSize, bank, reversed, blending} = {}) {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
     const height = bank === undefined ? target.size[1] : target.size[1] / 2;
@@ -152,6 +172,7 @@ export class LegacyFlowWebGL {
     if (phase !== undefined) gl.uniform1f(pass.phase, phase);
     if (levelSize) gl.uniform2i(pass.levelSize, ...levelSize);
     if (reversed !== undefined) gl.uniform1i(pass.reversed, Number(reversed));
+    if (blending !== undefined) gl.uniform1i(pass.blending, Number(blending));
     textures.forEach((texture, unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);

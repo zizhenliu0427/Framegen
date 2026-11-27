@@ -2,5 +2,5 @@ export const WINDOWS_FG = Object.freeze({winDLSS:'DLSS-G', winVFG:'NVIDIA VFG', 
 export const isWindowsFG = method => Object.hasOwn(WINDOWS_FG, method);
 export const isNativeMethod = method => method === 'metalFX' || method === 'videoToolbox' || isWindowsFG(method);
 export const isNativeBackend = kind => kind === 'metalfx' || kind === 'videoToolbox' || isWindowsFG(kind);
-export const isEngineHdrMethod = method => method === 'flyhigh' || method === 'flow';
+export const isEngineHdrMethod = method => method === 'flyhigh' || method === 'flow' || method === 'flowWebGL';
 export const maxNativeFactor = method => method === 'winFSR' ? 2 : 4;

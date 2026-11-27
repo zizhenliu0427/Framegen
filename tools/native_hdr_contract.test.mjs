@@ -138,7 +138,7 @@ test('Flow HDR makes the SDR decisions and applies them to the 10-bit planes', a
   assert.doesNotMatch(flowShader, /planes\(|interpolateHdr|packHdr/);
   assert.match(flowHdrShader, /fn interpolateHdr\(/);
   assert.match(flowHdrShader, /fn packHdr\(/);
-  assert.deepEqual(['flyhigh', 'flow', 'flowLegacy', 'flowWebGL', 'videoToolbox'].map(isEngineHdrMethod), [true, true, false, false, false]);
+  assert.deepEqual(['flyhigh', 'flow', 'flowLegacy', 'flowWebGL', 'videoToolbox'].map(isEngineHdrMethod), [true, true, false, true, false]);
 });
 
 test('Flow HDR serves the estimated pair and shares one snapshot per pair', async t => {
@@ -172,4 +172,62 @@ test('Flow HDR serves the estimated pair and shares one snapshot per pair', asyn
   assert.equal(stream.snapshot(state), first, 'a released snapshot is reused');
   assert.equal(first.key, 3);
   assert.equal(stream.snapshots.length, 2);
+});
+
+test('WebGL Flow HDR applies the SDR trajectory weights to the 10-bit planes', async () => {
+  const shaders = await import('../extension/src/legacy-flow-webgl-shaders.js');
+  const warp = code => code.slice(code.indexOf('vec4 warpedColor('), code.indexOf('vec4 stationaryColor('));
+  const sdrVia = 'vec3 viaA = mix(colorA, matchedB, phase), viaB = mix(matchedA, colorB, phase);';
+  const hdrVia = 'vec3 viaA = mix(planes(a, false), planes(endA, true), phase), viaB = mix(planes(endB, false), planes(b, true), phase);';
+  for (const guided of [false, true]) {
+    const sdr = shaders.interpolate(false, guided);
+    assert.ok(sdr.includes(sdrVia));
+    assert.doesNotMatch(sdr + shaders.interpolate4x(false, guided), /planes\(|lowPlane/);
+    for (const chroma of [false, true]) {
+      const hdr = shaders.interpolateHdr(guided, chroma);
+      assert.equal(warp(hdr), warp(sdr).replace(sdrVia, hdrVia), 'the same vectors, costs and weights');
+      assert.match(hdr, /return mix\(planes\(pos, false\), planes\(pos, true\), phase\);/);
+      assert.equal(hdr.includes('highPlane'), chroma);
+      assert.equal(hdr.includes('lastV'), chroma);
+    }
+  }
+});
+
+test('WebGL Flow HDR serves the estimated pair and shares one snapshot per pair', async () => {
+  const { WebGLHdrStream } = await import('../extension/src/webgl-hdr.js');
+  const calls = [];
+  let id = 0;
+  const gl = new Proxy({}, {get:(_, key) => {
+    if (/^[A-Z][A-Z0-9_]*$/.test(key)) return key;
+    if (key === 'checkFramebufferStatus') return () => 'FRAMEBUFFER_COMPLETE';
+    if (key.startsWith('create')) return () => ({id:++id});
+    return (...args) => { calls.push([key, ...args]); };
+  }});
+  const count = name => calls.filter(([call]) => call === name).length;
+  const formats = () => calls.filter(([call]) => call === 'texStorage2D').map(([, , , format]) => format);
+  const guided = {size:[8, 4], framebuffer:{id:'guided'}}, clean = {size:[2, 1], framebuffer:{id:'clean'}};
+  const open = field => Object.assign(Object.create(WebGLHdrStream.prototype), {gl, textures:[], framebuffers:[], snapshots:[],
+    pushes:1, generation:0, reading:new Set(), flow:{previous:0, latest:1, flow:{guided:field === guided ? guided : undefined}}});
+  const stream = open(guided);
+  const input = {pending:Promise.resolve(), description:{colorSpace:{fullRange:false}}};
+  stream.inputs = [input, input, input];
+  assert.equal(await stream.midpoint({previous:1, current:2, t:0.5}, 0), false, 'a pair the flow has not estimated');
+  const first = stream.snapshot(guided), again = stream.snapshot(guided);
+  assert.equal(first, again);
+  assert.equal(first.users, 2);
+  assert.equal(count('blitFramebuffer'), 1, 'one copy of the field per pair');
+  assert.deepEqual(formats(), ['RGBA16F']);
+  assert.ok(calls.some(([call, , key, value]) => call === 'texParameteri' && key === 'TEXTURE_MAG_FILTER' && value === 'LINEAR'));
+  stream.pushes = 2;
+  assert.notEqual(stream.snapshot(guided), first, 'a snapshot in use is never overwritten');
+  first.users = 0;
+  stream.pushes = 3;
+  assert.equal(stream.snapshot(guided), first, 'a released snapshot is reused');
+  assert.equal(first.key, 3);
+  assert.equal(stream.snapshots.length, 2);
+  assert.equal(count('blitFramebuffer'), 3);
+  calls.length = 0;
+  open(clean).snapshot(clean);
+  assert.deepEqual(formats(), ['RGBA32UI'], 'the integer field keeps its bits');
+  assert.ok(!calls.some(([call, , , value]) => call === 'texParameteri' && value === 'LINEAR'));
 });

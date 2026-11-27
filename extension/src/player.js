@@ -7,6 +7,7 @@ import { loadEngine, tuneStore, SIZES, HELD_FRAMES, isFlowMethod } from './engin
 import { HdrStream } from './hdr-stream.js';
 import { FlyHighHdrStream } from './flyhigh-hdr.js';
 import { FlowHdrStream } from './flow-hdr.js';
+import { WebGLHdrStream } from './webgl-hdr.js';
 import { OpticalFlowStream } from './optical-flow.js';
 import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
 import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
@@ -140,8 +141,10 @@ export class Player {
   get nativeHdrTrack() {
     if (!this.nativeSource || !this.cfg.fg || this.cfg.nativeHdr !== 'real') return false;
     if (this.backend?.hdrFrames) return true;
-    return this.engineHdrMethod && this.backend?.kind === 'engine' &&
-      (this.cfg.fgMethod === 'flow' || this.backend.device.features.has('shader-f16')) &&
+    const kind = this.backend?.kind;
+    const engine = this.cfg.fgMethod === 'flowWebGL' ? kind === 'webgl2'
+      : kind === 'engine' && (this.cfg.fgMethod === 'flow' || this.backend.device.features.has('shader-f16'));
+    return this.engineHdrMethod && engine &&
       typeof MediaStreamTrackGenerator === 'function' && typeof VideoDecoder === 'function' && typeof VideoEncoder === 'function';
   }
 
@@ -401,7 +404,8 @@ export class Player {
     this.freeStream();
     const inputStream = this.backend.openStream(spec);
     if (spec.hdrTransfer && isEngineHdrMethod(spec.fgMethod)) {
-      try { this.stream = new (spec.fgMethod === 'flow' ? FlowHdrStream : FlyHighHdrStream)(this.backend, inputStream, spec); }
+      const Stream = { flow: FlowHdrStream, flowWebGL: WebGLHdrStream }[spec.fgMethod] || FlyHighHdrStream;
+      try { this.stream = new Stream(this.backend, inputStream, spec); }
       catch (e) { inputStream.free(); throw e; }
     } else if (spec.fgMethod === 'flow' || spec.fgMethod === 'flowLegacy') {
       try { this.stream = new OpticalFlowStream(this.backend.device, inputStream, spec); }
@@ -1369,7 +1373,7 @@ export class Player {
     }
     const engine = this.backend?.class || (this.blocked
       ? `unavailable (${tEnglish('blocked_wasm')})` : 'not loaded');
-    const hdr = this.nativeHdrTrack ? `10-bit ${this.nativeSource.toUpperCase()} · ${{ flyhigh: 'FlyHigh', flow: 'WebGPU Flow' }[this.cfg.fgMethod] || 'VideoToolbox'}` : !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
+    const hdr = this.nativeHdrTrack ? `10-bit ${this.nativeSource.toUpperCase()} · ${{ flyhigh: 'FlyHigh', flow: 'WebGPU Flow', flowWebGL: 'WebGL Flow' }[this.cfg.fgMethod] || 'VideoToolbox'}` : !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? 'on' : 'failed, SDR') : 'off';
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
       `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,

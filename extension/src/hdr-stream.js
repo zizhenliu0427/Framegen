@@ -72,9 +72,9 @@ export class ReadableHdrFrames {
 }
 
 export class HdrStream {
-  constructor(backend, guideStream, {width, height, hdrTransfer}) {
-    this.device = backend.device;
-    this.guide = new backend.adapters.VideoSource(this.device, guideStream);
+  constructor(device, guide, {width, height, hdrTransfer}) {
+    this.device = device;
+    this.guide = guide;
     this.width = width;
     this.height = height;
     this.hdrTransfer = hdrTransfer;
@@ -145,12 +145,17 @@ export class HdrStream {
       input.bytes ??= new Uint8Array(this.byteSize);
       await decoded.copyTo(input.bytes, {layout});
       if (input.description !== description) return;
-      input.buffer ??= this.device.createBuffer({size:this.byteSize, usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
-      this.device.queue.writeBuffer(input.buffer, 0, input.bytes);
+      this.upload(input);
       input.anchor = new VideoFrame(input.bytes, description);
       input.ready = true;
     } finally { decoded.close(); }
   }
+  upload(input) {
+    input.buffer ??= this.device.createBuffer({size:this.byteSize, usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    this.device.queue.writeBuffer(input.buffer, 0, input.bytes);
+  }
+  releaseInput(input) { input.buffer?.destroy(); }
+  releaseTarget(target) { for (const buffer of Object.values(target)) buffer.destroy(); }
   pair(request) {
     const a = this.inputs[request.previous], b = this.inputs[request.current];
     return a?.pending && b?.pending && a.description.colorSpace.fullRange === b.description.colorSpace.fullRange ? [a, b] : null;
@@ -173,12 +178,14 @@ export class HdrStream {
     this.device.queue.submit([cmd.finish()]);
     await target.read.mapAsync(GPUMapMode.READ);
     if (version !== this.generation) return false;
-    try {
-      const frame = new VideoFrame(target.read.getMappedRange(), description);
-      this.outputs[slot]?.close();
-      this.outputs[slot] = frame;
-      return true;
-    } finally { target.read.unmap(); }
+    try { return this.store(slot, target.read.getMappedRange(), description); }
+    finally { target.read.unmap(); }
+  }
+  store(slot, data, description) {
+    const frame = new VideoFrame(data, description);
+    this.outputs[slot]?.close();
+    this.outputs[slot] = frame;
+    return true;
   }
   reset() {
     this.generation++;
@@ -186,10 +193,10 @@ export class HdrStream {
     this.reader?.close(); this.reader = null;
     this.reading.clear(); this.readError = null;
     for (const input of this.inputs) if (input) {
-      input.description = null; input.anchor?.close(); input.buffer?.destroy();
+      input.description = null; input.anchor?.close(); this.releaseInput(input);
     }
     for (const output of this.outputs) output?.close();
-    for (const target of this.targets) if (target) for (const buffer of Object.values(target)) buffer.destroy();
+    for (const target of this.targets) if (target) this.releaseTarget(target);
     this.inputs = []; this.outputs = []; this.targets = [];
   }
 }

@@ -3,7 +3,7 @@ import { hdrPhaseShader } from './flyhigh-hdr-shader.js';
 
 export class FlyHighHdrStream extends HdrStream {
   constructor(backend, engine, spec) {
-    super(backend, engine, spec);
+    super(backend.device, new backend.adapters.VideoSource(backend.device, engine), spec);
     this.engine = engine;
     engine.enableStratifiedSampling();
     this.maps = engine.motionMaps();

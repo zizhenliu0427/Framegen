@@ -17,7 +17,7 @@ function pipelinesFor(device) {
 export class FlowHdrStream extends HdrStream {
   constructor(backend, engine, spec) {
     const flow = new OpticalFlowStream(backend.device, engine, spec);
-    super(backend, flow, spec);
+    super(backend.device, new backend.adapters.VideoSource(backend.device, flow), spec);
     this.flow = flow;
     engine.enableStratifiedSampling();
     [this.synthesis, this.packing] = pipelinesFor(this.device);
