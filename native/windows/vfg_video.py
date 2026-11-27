@@ -13,7 +13,7 @@ class VfgInput:
     def __init__(self):
         self.decoder = None
 
-    def decode(self, request):
+    def decode(self, request, rgba=False):
         size, full_range = (request["width"], request["height"]), request.get("fullRange")
         try:
             frames = [self.frame(request[key], size) if request.get(key) is not None else None
@@ -28,10 +28,13 @@ class VfgInput:
         if full_range is None:
             full_range = frames[1].color_range == 2
         source_range = "JPEG" if full_range else "MPEG"
-        return [frame and frame.reformat(format="yuv420p", dst_colorspace="ITU709",
-                                         src_colorspace="ITU601" if frame.colorspace in (5, 6) else "ITU709",
-                                         src_color_range=source_range, dst_color_range=source_range)
-                for frame in frames], full_range
+        frames = [frame and frame.reformat(format="rgba" if rgba else "yuv420p", dst_colorspace="ITU709",
+                                           src_colorspace="ITU601" if frame.colorspace in (5, 6) else "ITU709",
+                                           src_color_range=source_range, dst_color_range="JPEG" if rgba else source_range)
+                  for frame in frames]
+        if rgba:
+            frames = [frame and np.ascontiguousarray(frame.to_ndarray()) for frame in frames]
+        return frames, full_range
 
     def frame(self, data, size):
         if self.decoder is None:
@@ -73,6 +76,14 @@ class VfgVideo:
         with source:
             for index, plane in enumerate(picture.planes):
                 np.copyto(samples(plane), np.asarray(source[index]))
+        return self.encode(picture, key)
+
+    def image(self, rgba, key):
+        picture = av.VideoFrame.from_ndarray(rgba, format="rgba").reformat(
+            format="yuv420p", dst_colorspace="ITU709", dst_color_range="JPEG" if self.full_range else "MPEG")
+        return self.encode(picture, key)
+
+    def encode(self, picture, key):
         picture.pts = self.serial
         self.serial += 1
         if key:

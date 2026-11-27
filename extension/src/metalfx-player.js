@@ -75,7 +75,9 @@ export class NativeAutoRate {
 
 class Connection {
   constructor(portName) {
-    this.queue = this.replied = Promise.resolve();
+    this.queue = Promise.resolve();
+    this.replied = [];
+    this.depth = 2;
     this.pending = [];
     this.port = chrome.runtime.connect({ name: portName });
     this.port.onMessage.addListener(reply => {
@@ -242,7 +244,8 @@ export class NativeStream {
   }
   preparePair(first, last, seconds, factor = 2) {
     const video = this.vfgTransport;
-    const limit = video ? 3 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    const depth = video ? this.connection.depth : 1;
+    const limit = video ? depth + 1 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
@@ -257,7 +260,7 @@ export class NativeStream {
     const pair = {from:fromId, factor, images:[]};
     this.inFlight++;
     to.mid = pair;
-    const prior = this.connection.replied;
+    const prior = video && this.connection.replied.at(1 - depth);
     const posted = this.connection.queue.then(async () => {
       let previous, current;
       try { [previous, current] = await encoded; }
@@ -277,7 +280,7 @@ export class NativeStream {
         if (typeof video.fullRange === 'boolean') message.fullRange = video.fullRange;
       }
       if (this.acknowledged !== fromId || this.acknowledgedFactor !== factor || this.acknowledgedEncoding !== message.encoding) message.previous = previous;
-      const reply = this.connection.send(message, video ? 2 : 1);
+      const reply = this.connection.send(message, depth);
       reply.catch(() => {});
       this.acknowledged = toId;
       this.acknowledgedFactor = factor;
@@ -296,9 +299,9 @@ export class NativeStream {
       }
       return reply;
     });
-    // The host owns one temporal history and answers in order, so VFG posts the next pair once this one is
-    // sent and the one before it has replied; the other transports wait for the reply.
-    this.connection.replied = transfer.then(() => {}, () => {});
+    // The host owns one temporal history and answers in order, so the video transport posts the next pair once
+    // this one is sent and the pair depth - 1 before it has replied; the other transports wait for the reply.
+    if (video) this.connection.replied = [...this.connection.replied, transfer.then(() => {}, () => {})].slice(-2);
     this.connection.queue = (video ? Promise.all([posted, prior]) : transfer).then(() => {}, () => { this.acknowledged = null; });
     pair.ready = transfer.then(async reply => {
       if (!reply || to.mid !== pair) return false;
@@ -408,7 +411,7 @@ export async function openNativePlayer(kind) {
     if (windows && kind !== 'winFSR' && bound !== null && bound !== geometry) {
       const previous = connection;
       connection = Object.assign(new Connection(portName), {cold:true, maxFactor:previous.maxFactor,
-        jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc});
+        jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc, depth:previous.depth});
       connection.queue = connection.send(probe).then(() => {}, () => {});
       previous.close();
     }
@@ -421,7 +424,10 @@ export async function openNativePlayer(kind) {
     if (reply.version !== 2 || !(maxFactor >= Math.min(4, maxNativeFactor(kind))) || !reply.device) throw new Error('Incompatible Framegen native host');
     connection.maxFactor = maxFactor;
     connection.jpegParts = windows && reply.jpegParts === true;
-    connection.vfgAvc = (kind === 'winVFG' || kind === 'winDLSS') && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
+    // The FSR host runs decode and motion, FSR and encode as three stages that each fit a source interval but
+    // together take longer than two.
+    connection.depth = kind === 'winFSR' ? 3 : 2;
+    connection.vfgAvc = windows && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
       typeof VideoEncoder === 'function' && (await VideoDecoder.isConfigSupported({codec:vfgCodec, optimizeForLatency:true})).supported;
     const hdrFrames = kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames();
     return {

@@ -90,7 +90,7 @@ def main():
     texture = Image.fromarray(pixels).resize(size, Image.Resampling.BICUBIC).convert("RGB")
     def image(index):
         return ImageChops.offset(texture, 12 * index, 4 * index)
-    for method, factor, encoding in (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"), ("winFSR", 2, "jpeg")):
+    for method, factor, encoding in (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"), ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc")):
         with subprocess.Popen([output / "framegen-windows.exe"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
             try:
                 probe = request(process, {"op": "probe", "provider": method})

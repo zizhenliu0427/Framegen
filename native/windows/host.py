@@ -11,6 +11,7 @@ import threading
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from importlib.util import find_spec
 from fractions import Fraction
+from functools import partial
 from pathlib import Path
 
 
@@ -132,6 +133,8 @@ def write_message(pipe, message):
 
 def write_jpeg_parts(pipe, images):
     for phase, image in enumerate(images):
+        if isinstance(image, Future):
+            image = image.result()
         if image is None:
             continue
         if isinstance(image, bytes):
@@ -145,14 +148,41 @@ def write_jpeg_parts(pipe, images):
     return {"parts":len(images)}
 
 
+class Replies:
+    def __init__(self, pipe):
+        self.pipe, self.queue = pipe, queue.Queue()
+        self.thread = threading.Thread(target=self.run, daemon=True)
+        self.thread.start()
+
+    def put(self, reply):
+        self.queue.put(reply)
+
+    def run(self):
+        while (reply := self.queue.get()) is not None:
+            if callable(reply):
+                try:
+                    reply = reply(self.pipe)
+                except Exception as error:
+                    reply = {"error": str(error)[:2000]}
+            write_message(self.pipe, reply)
+
+    def close(self):
+        self.queue.put(None)
+        self.thread.join()
+
+
 class FsrPair:
-    def __init__(self, size, seconds):
+    def __init__(self, size, seconds, video=None):
         from fsr31 import Session
         self.session = Session(*size, 1/seconds)
-        self.size, self.factor, self.last_id = size, 2, None
+        self.size, self.factor, self.video, self.last_id = size, 2, video, None
 
     def generate(self, previous, current, current_id):
         import numpy as np
+        if self.video:
+            frame = self.session.render(previous, *current)
+            self.last_id = current_id
+            return [PACKETS.submit(self.video.image, frame, True)]
         first = np.asarray(previous.convert("RGBA")) if previous is not None else None
         frame = self.session.render(first, np.asarray(current.convert("RGBA")))
         self.last_id = current_id
@@ -160,7 +190,8 @@ class FsrPair:
 
 
 def read_requests(stdin, requests):
-    video = None
+    video = guidance = None
+    fsr = False
     try:
         while header := stdin.read(4):
             if len(header) != 4:
@@ -171,11 +202,19 @@ def read_requests(stdin, requests):
             request = inputs = None
             try:
                 request = json.loads(stdin.read(length))
+                if type(request) is dict and request.get("op") == "probe":
+                    fsr, guidance = request.get("provider") == "winFSR", None
                 if type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "vfg-avc":
                     if video is None:
                         from vfg_video import VfgInput
                         video = VfgInput()
-                    inputs = video.decode(request)
+                    inputs = video.decode(request, rgba=fsr)
+                    if fsr:
+                        if guidance is None:
+                            from fsr31 import Guidance
+                            guidance = Guidance()
+                        (sent, current), full_range = inputs
+                        inputs = (sent, guidance.prepare(sent, current, request.get("from"), request.get("to"))), full_range
             except Exception as error:
                 inputs = error
             requests.put((request, inputs))
@@ -186,7 +225,7 @@ def read_requests(stdin, requests):
 def serve():
     config = json.loads((CONFIG_DIR / "host-config.json").read_text(encoding="utf-8-sig"))
     graph = method = factors = None
-    native_out = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
+    native_out = Replies(os.fdopen(os.dup(sys.stdout.fileno()), "wb"))
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     # A pending synchronous read on the standard input pipe blocks GetFileType on that handle, which the
     # CRT start-up of a DLL loaded later (the FSR runtime) calls, so the reader owns a private copy.
@@ -205,7 +244,7 @@ def serve():
                 method = request["provider"]
                 label = PROVIDERS[method][1]
                 reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
-                if method in ("winVFG", "winDLSS") and find_spec("av"):
+                if find_spec("av"):
                     reply["vfgAvc"] = True
             elif request.get("op") == "mid" and method:
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
@@ -217,12 +256,12 @@ def serve():
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
                 avc = encoding == "vfg-avc"
-                if avc and (method not in ("winVFG", "winDLSS") or not request.get("jpegParts") or width%2 or height%2
+                if avc and (not request.get("jpegParts") or width%2 or height%2
                             or request.get("fullRange") not in (None, True, False)):
                     raise ValueError("Unsupported VFG transport")
                 if isinstance(inputs, ImportError):
                     graph = None
-                    write_message(native_out, {"vfgAvcUnavailable":True})
+                    native_out.put({"vfgAvcUnavailable":True})
                     continue
                 if isinstance(inputs, Exception):
                     raise inputs
@@ -239,9 +278,9 @@ def serve():
                                 from vfg_video import VfgVideo
                                 codec = VfgVideo(size, full_range)
                             except (ImportError, RuntimeError, ValueError, OSError):
-                                write_message(native_out, {"vfgAvcUnavailable":True})
+                                native_out.put({"vfgAvcUnavailable":True})
                                 continue
-                        graph = FsrPair(size, seconds) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
+                        graph = FsrPair(size, seconds, codec) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
                     previous = sent if avc else input_image(request["previous"], encoding, size)
                     if previous is None:
                         raise ValueError("Missing previous VFG AVC input")
@@ -249,7 +288,7 @@ def serve():
                     current = input_image(request["current"], encoding, size)
                 images = graph.generate(previous, current, request["to"])
                 if encoding != "rgba":
-                    reply = write_jpeg_parts(native_out, images) if request.get("jpegParts") is True else jpeg_reply(images)
+                    reply = partial(write_jpeg_parts, images=images) if request.get("jpegParts") is True else jpeg_reply(images)
                 else:
                     reply = {"rgb": base64.b64encode(images[0].tobytes()).decode("ascii") if images[0] else None}
             else:
@@ -257,7 +296,8 @@ def serve():
         except Exception as error:
             graph = None
             reply = {"error": str(error)[:2000]}
-        write_message(native_out, reply)
+        native_out.put(reply)
+    native_out.close()
 
 
 if __name__ == "__main__":

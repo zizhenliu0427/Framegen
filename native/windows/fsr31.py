@@ -42,15 +42,17 @@ class Session:
             raise RuntimeError("FSR 3.1 worker stopped before returning a complete frame")
         return np.frombuffer(data, dtype=np.uint8).reshape(frame.shape)
 
-    def render(self, first, current):
+    def render(self, first, current, gray=None, motion=None):
         if self.process is None:
             self.process = subprocess.Popen(self.args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                             creationflags=subprocess.CREATE_NO_WINDOW)
         if first is not None:
             self.feed(first, self.zero, reset=True)
             self.previous_gray = cv2.cvtColor(first, cv2.COLOR_RGBA2GRAY)
-        gray = cv2.cvtColor(current, cv2.COLOR_RGBA2GRAY)
-        motion = self.estimator.calc(gray, self.previous_gray, None)
+        if gray is None:
+            gray = cv2.cvtColor(current, cv2.COLOR_RGBA2GRAY)
+        if motion is None:
+            motion = self.estimator.calc(gray, self.previous_gray, None)
         generated = self.feed(current, motion)
         self.previous_gray = gray
         return generated
@@ -68,6 +70,21 @@ class Session:
             for plane in range(3):
                 np.copyto(np.asarray(result[plane]), generated[:, :, plane])
             return result
+
+
+class Guidance:
+    def __init__(self):
+        self.estimator = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+        self.last = None
+
+    def prepare(self, previous, current, from_id, to_id):
+        gray = cv2.cvtColor(current, cv2.COLOR_RGBA2GRAY)
+        if previous is not None:
+            base = cv2.cvtColor(previous, cv2.COLOR_RGBA2GRAY)
+        else:
+            base = self.last[1] if self.last and self.last[0] == from_id else None
+        self.last = to_id, gray
+        return current, gray, None if base is None else self.estimator.calc(gray, base, None)
 
 
 def interpolate_fsr31(clip):
