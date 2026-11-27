@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativeStream } from '../extension/src/metalfx-player.js';
+import { readFileSync } from 'node:fs';
+import { initSync } from '../extension/engine/flyhigh_web.js';
+import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativeStream, openNativePlayer } from '../extension/src/metalfx-player.js';
 import { Profiles } from '../extension/src/profiles.js';
 
 globalThis.chrome = {runtime:{getURL: value => value}};
@@ -198,4 +200,41 @@ test('the player applies automatic display and FPS caps to the native scheduler 
   cfg.limitToDisplay = false;
   assert.deepEqual(player.poolDimsNow(), [1280, 720]);
   assert.deepEqual(player.pacerOptions().mode, {factor:4});
+});
+
+test('Windows VFG and DLSS move a stream with another geometry to a fresh host', async t => {
+  initSync({ module: readFileSync(new URL('../extension/engine/flyhigh_web_bg.wasm', import.meta.url)) });
+  const ports = [];
+  const connect = ({name}) => {
+    const listeners = [];
+    const port = {name, sent:[], disconnected:false, onMessage:{addListener: listener => listeners.push(listener)},
+      onDisconnect:{addListener() {}}, disconnect() { port.disconnected = true; },
+      postMessage(message) {
+        port.sent.push(message);
+        if (message.op === 'probe') queueMicrotask(() => listeners.forEach(listener => listener({version:2, factors:[2, 4], device:'Test'})));
+      }};
+    ports.push(port);
+    return port;
+  };
+  for (const [key, value] of Object.entries({chrome:{runtime:{connect}}, OffscreenCanvas:class { getContext() { return {}; } }})) {
+    Object.defineProperty(globalThis, key, {configurable:true, value});
+    t.after(() => { delete globalThis[key]; });
+  }
+  const dlss = await openNativePlayer('winDLSS');
+  const first = dlss.openStream({width:1280, height:720});
+  assert.equal(dlss.openStream({width:1280, height:720}).connection, first.connection);
+  const resized = dlss.openStream({width:1920, height:1080});
+  assert.equal(ports.length, 2);
+  assert.equal(ports[0].disconnected, true);
+  assert.deepEqual(ports[1].sent, [{op:'probe', provider:'winDLSS'}]);
+  assert.equal(resized.connection.maxFactor, 4);
+  await resized.connection.queue;
+  assert.equal(dlss.openStream({width:1920, height:1080, hdrTransfer:'pq'}).connection === resized.connection, false);
+  dlss.free();
+  const fsr = await openNativePlayer('winFSR');
+  const before = ports.length;
+  fsr.openStream({width:1280, height:720});
+  fsr.openStream({width:1920, height:1080});
+  assert.equal(ports.length, before);
+  fsr.free();
 });

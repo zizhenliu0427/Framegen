@@ -397,15 +397,31 @@ function pacerAccepts(factor) {
 
 export async function openNativePlayer(kind) {
   const windows = isWindowsFG(kind);
-  const connection = new Connection(windows ? 'framegen-windows' : kind === 'videoToolbox' ? 'framegen-vt' : 'framegen-metal');
+  const portName = windows ? 'framegen-windows' : kind === 'videoToolbox' ? 'framegen-vt' : 'framegen-metal';
+  const probe = windows ? {op:'probe', provider:kind} : {op:'probe'};
+  let connection = new Connection(portName), bound = null;
   connection.cold = windows;
+  // vvfg and vdlssg keep one frame size (vdlssg also one pixel layout) per process, so a stream with another
+  // geometry gets its own host.
+  const connect = ({width, height, hdrTransfer}) => {
+    const geometry = `${width}x${height}${hdrTransfer ? ' hdr' : ''}`;
+    if (windows && kind !== 'winFSR' && bound !== null && bound !== geometry) {
+      const previous = connection;
+      connection = Object.assign(new Connection(portName), {cold:true, maxFactor:previous.maxFactor,
+        jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc});
+      connection.queue = connection.send(probe).then(() => {}, () => {});
+      previous.close();
+    }
+    bound = geometry;
+    return connection;
+  };
   try {
-    const [reply] = await Promise.all([connection.send(windows ? {op:'probe', provider:kind} : {op:'probe'}), init()]);
+    const [reply] = await Promise.all([connection.send(probe), init()]);
     const maxFactor = [8, 4, 2].find(factor => factor <= maxNativeFactor(kind) && reply.factors?.includes(factor) && pacerAccepts(factor));
     if (reply.version !== 2 || !(maxFactor >= Math.min(4, maxNativeFactor(kind))) || !reply.device) throw new Error('Incompatible Framegen native host');
     connection.maxFactor = maxFactor;
     connection.jpegParts = windows && reply.jpegParts === true;
-    connection.vfgAvc = kind === 'winVFG' && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
+    connection.vfgAvc = (kind === 'winVFG' || kind === 'winDLSS') && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
       typeof VideoEncoder === 'function' && (await VideoDecoder.isConfigSupported({codec:vfgCodec, optimizeForLatency:true})).supported;
     const hdrFrames = kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames();
     return {
@@ -413,7 +429,7 @@ export async function openNativePlayer(kind) {
       class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),
-      openStream:spec => new NativeStream(connection, spec), report:() => ({backend:kind}),
+      openStream:spec => new NativeStream(connect(spec), spec), report:() => ({backend:kind}),
       free:() => connection.close(),
     };
   } catch (e) { connection.close(); throw e; }

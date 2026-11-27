@@ -205,7 +205,7 @@ def serve():
                 method = request["provider"]
                 label = PROVIDERS[method][1]
                 reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
-                if method == "winVFG" and find_spec("av"):
+                if method in ("winVFG", "winDLSS") and find_spec("av"):
                     reply["vfgAvc"] = True
             elif request.get("op") == "mid" and method:
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
@@ -217,7 +217,7 @@ def serve():
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
                 avc = encoding == "vfg-avc"
-                if avc and (method != "winVFG" or not request.get("jpegParts") or width%2 or height%2
+                if avc and (method not in ("winVFG", "winDLSS") or not request.get("jpegParts") or width%2 or height%2
                             or request.get("fullRange") not in (None, True, False)):
                     raise ValueError("Unsupported VFG transport")
                 if isinstance(inputs, ImportError):
