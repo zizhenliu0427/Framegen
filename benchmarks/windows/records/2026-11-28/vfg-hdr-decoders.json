@@ -1,0 +1,303 @@
+{
+ "date": "2026-11-28",
+ "gpu": "RTX 5090",
+ "driver": "621.24",
+ "edge": "158.0.4370.45",
+ "display_hz": 240,
+ "setup": "Visible muted Edge, fullscreen 4K canvas at 0,0 on the 240 Hz HDR display, winVFG GPU host at IDLE GPU priority. PQ: Bosphorus 3840x2160 30 fps PQ AV1-in-MP4 80 Mb/s; HLG: hlg48.mp4; mixed: mixed64.mp4 (30/60/30 PQ).",
+ "change": "HDR AV1 phases decode on three VideoDecoders used in turn per pair (each pair starts with a key frame) instead of one decoder flushed after every pair. flush = previous path; single = one decoder, no flush; rotate3 = this change.",
+ "finding": "An Edge trace of 2160p PQ 8x showed CrGpuMain re-running D3D11 decoder Initialize about twice and CreatePictureBuffers once per pair (about 13 picture buffers each): Edge rebuilds the hardware decoder and its picture pool after every flush.",
+ "rejected": {
+  "single_decoder_without_flush": "10-bit phases stay in the decoder pool while they wait on screen; at 1080 8x one pool ran out, decode stalled and the run ended with 2 pairs returned and 858 skipped as busy. At 2160 8x it ran but reached 24.9 pairs/s."
+ },
+ "vram": "nvidia-smi peak during 20 s 2160p PQ 8x: flush 12206 MiB, rotate3 12197 MiB (idle 6289 MiB).",
+ "checks": "node --test tools/*.test.mjs 141 pass; native/windows/smoke.py vfg-avc av1-hdr pass (PQ and HLG 4x/8x slots in order).",
+ "counters": "mids = accepted intermediate presentations; distinct = sources + mids per second; track_fps = (presented - dropped) video track frames per second.",
+ "runs": [
+  {
+   "clip": "pq",
+   "decoders": "flush",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 668,
+    "repeats": 2,
+    "mids": 3660
+   },
+   "dropped_source_frames": 7,
+   "pairs_per_second": 25.68,
+   "mids_per_second": 146.4,
+   "distinct_per_second": 173.1,
+   "presented_track_frames": 4330,
+   "dropped_track_frames": 230,
+   "track_fps": 164
+  },
+  {
+   "clip": "pq",
+   "decoders": "flush",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 25.003,
+   "draws": {
+    "sources": 596,
+    "repeats": 1,
+    "mids": 3976
+   },
+   "dropped_source_frames": 17,
+   "pairs_per_second": 28.08,
+   "mids_per_second": 159,
+   "distinct_per_second": 182.9,
+   "presented_track_frames": 4573,
+   "dropped_track_frames": 328,
+   "track_fps": 169.8
+  },
+  {
+   "clip": "pq",
+   "decoders": "flush",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 20.001,
+   "draws": {
+    "sources": 540,
+    "repeats": 5,
+    "mids": 2913
+   },
+   "dropped_source_frames": 6,
+   "pairs_per_second": 26.55,
+   "mids_per_second": 145.6,
+   "distinct_per_second": 172.6,
+   "presented_track_frames": 3458,
+   "dropped_track_frames": 167,
+   "track_fps": 164.5
+  },
+  {
+   "clip": "pq",
+   "decoders": "flush",
+   "res": 1080,
+   "factor": 8,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 726,
+    "repeats": 0,
+    "mids": 5162
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.8,
+   "mids_per_second": 206.5,
+   "distinct_per_second": 235.5,
+   "presented_track_frames": 5888,
+   "dropped_track_frames": 288,
+   "track_fps": 224
+  },
+  {
+   "clip": "hlg",
+   "decoders": "flush",
+   "res": 1080,
+   "factor": "auto",
+   "seconds": 20,
+   "draws": {
+    "sources": 597,
+    "repeats": 2,
+    "mids": 3891
+   },
+   "dropped_source_frames": 0,
+   "factors_by_second": "48888888888888888888",
+   "mids_per_second": 194.5,
+   "distinct_per_second": 224.4,
+   "presented_track_frames": 4490,
+   "dropped_track_frames": 112,
+   "track_fps": 218.9
+  },
+  {
+   "clip": "mixed-pq",
+   "decoders": "flush",
+   "res": 1080,
+   "factor": "auto",
+   "seconds": 40.001,
+   "draws": {
+    "sources": 1650,
+    "repeats": 8,
+    "mids": 6447
+   },
+   "dropped_source_frames": 20,
+   "factors_by_second": "4888888888444444444444444488488888888488",
+   "mids_per_second": 161.2,
+   "distinct_per_second": 202.4,
+   "presented_track_frames": 8105,
+   "dropped_track_frames": 311,
+   "track_fps": 194.8
+  },
+  {
+   "clip": "pq",
+   "decoders": "single",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 749,
+    "repeats": 12,
+    "mids": 4250
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 24.88,
+   "mids_per_second": 170,
+   "distinct_per_second": 200,
+   "presented_track_frames": 5011,
+   "dropped_track_frames": 12,
+   "track_fps": 200
+  },
+  {
+   "clip": "pq",
+   "decoders": "single",
+   "res": 2160,
+   "factor": 4,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 750,
+    "repeats": 0,
+    "mids": 2236
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.8,
+   "mids_per_second": 89.4,
+   "distinct_per_second": 119.4,
+   "presented_track_frames": 2986,
+   "dropped_track_frames": 1,
+   "track_fps": 119.4
+  },
+  {
+   "clip": "pq",
+   "decoders": "rotate3",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 744,
+    "repeats": 0,
+    "mids": 5202
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.76,
+   "mids_per_second": 208.1,
+   "distinct_per_second": 237.8,
+   "presented_track_frames": 5946,
+   "dropped_track_frames": 38,
+   "track_fps": 236.3
+  },
+  {
+   "clip": "pq",
+   "decoders": "rotate3",
+   "res": 2160,
+   "factor": 8,
+   "seconds": 20.002,
+   "draws": {
+    "sources": 591,
+    "repeats": 0,
+    "mids": 4134
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.85,
+   "mids_per_second": 206.7,
+   "distinct_per_second": 236.2,
+   "presented_track_frames": 4725,
+   "dropped_track_frames": 45,
+   "track_fps": 234
+  },
+  {
+   "clip": "pq",
+   "decoders": "rotate3",
+   "res": 1440,
+   "factor": 8,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 750,
+    "repeats": 0,
+    "mids": 5210
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.8,
+   "mids_per_second": 208.4,
+   "distinct_per_second": 238.4,
+   "presented_track_frames": 5960,
+   "dropped_track_frames": 279,
+   "track_fps": 227.2
+  },
+  {
+   "clip": "pq",
+   "decoders": "rotate3",
+   "res": 1080,
+   "factor": 8,
+   "seconds": 20.001,
+   "draws": {
+    "sources": 598,
+    "repeats": 0,
+    "mids": 4149
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.8,
+   "mids_per_second": 207.4,
+   "distinct_per_second": 237.3,
+   "presented_track_frames": 4747,
+   "dropped_track_frames": 43,
+   "track_fps": 235.2
+  },
+  {
+   "clip": "pq",
+   "decoders": "rotate3",
+   "res": 2160,
+   "factor": 4,
+   "seconds": 25.001,
+   "draws": {
+    "sources": 750,
+    "repeats": 0,
+    "mids": 2235
+   },
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.8,
+   "mids_per_second": 89.4,
+   "distinct_per_second": 119.4,
+   "presented_track_frames": 2985,
+   "dropped_track_frames": 2,
+   "track_fps": 119.3
+  },
+  {
+   "clip": "hlg",
+   "decoders": "rotate3",
+   "res": 1080,
+   "factor": "auto",
+   "seconds": 20,
+   "draws": {
+    "sources": 598,
+    "repeats": 2,
+    "mids": 3840
+   },
+   "dropped_source_frames": 0,
+   "factors_by_second": "44888888888888888888",
+   "mids_per_second": 192,
+   "distinct_per_second": 221.9,
+   "presented_track_frames": 4440,
+   "dropped_track_frames": 6,
+   "track_fps": 221.7
+  },
+  {
+   "clip": "mixed-pq",
+   "decoders": "rotate3",
+   "res": 1080,
+   "factor": "auto",
+   "seconds": 40.001,
+   "draws": {
+    "sources": 1661,
+    "repeats": 8,
+    "mids": 6530
+   },
+   "dropped_source_frames": 18,
+   "factors_by_second": "4488888888444444444444444488488888888888",
+   "mids_per_second": 163.2,
+   "distinct_per_second": 204.8,
+   "presented_track_frames": 8199,
+   "dropped_track_frames": 4,
+   "track_fps": 204.9
+  }
+ ]
+}

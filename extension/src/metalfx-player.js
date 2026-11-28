@@ -145,7 +145,9 @@ export class NativeStream {
       ? new VfgVideoTransport(width, height) : null;
     const av1 = !!hdrTransfer && connection.hdrAv1 === true && !(width % 2 || height % 2);
     this.hdrEncoder = hdrTransfer ? new HdrFrameEncoder(width, height, av1 ? {codec:AV1_HDR, hardwareAcceleration:'prefer-hardware'} : {}) : null;
-    this.hdrPhases = av1 ? new VfgVideoTransport(width, height, {codec:AV1_HDR, flush:true}) : null;
+    // 10-bit phases cannot be copied out of the decoder pool like SDR 8x phases, and the phases waiting on screen
+    // outnumber one pool. Pairs start with a key frame, so they rotate over decoders instead of flushing each one.
+    this.hdrPhases = av1 ? new VfgVideoTransport(width, height, {codec:AV1_HDR, decoders:3}) : null;
     this.raw = !hdrTransfer && !connection.jpegParts && width * height <= 640 * 360 && Math.max(width, height) <= 640;
     this.width = width;
     this.height = height;

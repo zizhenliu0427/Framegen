@@ -113,14 +113,16 @@ test('VFG decode flushes only a late batch until three in a row are late', async
   assert.equal(decoders[0].flushes, 5);
 });
 
-test('VFG decode flushes every batch for AV1 HDR phases', async t => {
+test('VFG decode rotates AV1 HDR pairs over decoders without flushing', async t => {
   const {decoders} = install(t);
-  const video = new VfgVideoTransport(1920, 1080, {codec:'av01.0.08M.10.0.110.09.16.09.0', flush:true});
-  const started = performance.now();
-  await video.decode(['AA==', 'AQ==', 'Ag==']);
-  assert.ok(performance.now() - started < 90);
-  assert.equal(decoders[0].flushes, 1);
-  assert.equal(decoders[0].config.codec, 'av01.0.08M.10.0.110.09.16.09.0');
+  const video = new VfgVideoTransport(1920, 1080, {codec:'av01.0.08M.10.0.110.09.16.09.0', decoders:3});
+  for (let pair = 0; pair < 4; pair++) await video.decode(['AA==', 'AQ==', 'Ag==']);
+  assert.equal(decoders.length, 3);
+  assert.deepEqual(decoders.map(decoder => decoder.chunks.map(chunk => chunk.type).join()),
+    ['key,delta,delta,key,delta,delta', 'key,delta,delta', 'key,delta,delta']);
+  assert.ok(decoders.every(decoder => decoder.flushes === 0 && decoder.config.codec === 'av01.0.08M.10.0.110.09.16.09.0'));
+  video.close();
+  assert.ok(decoders.every(decoder => decoder.state === 'closed'));
 });
 
 test('VFG decode rejects a missing phase and closes what it received', async t => {

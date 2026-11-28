@@ -7,12 +7,13 @@ export function avcCodec(width, height) {
 }
 
 export class VfgVideoTransport {
-  constructor(width, height, {codec = avcCodec(width, height), hardwareAcceleration, flush = false} = {}) {
+  constructor(width, height, {codec = avcCodec(width, height), hardwareAcceleration, decoders = 1} = {}) {
     this.width = width;
     this.height = height;
     this.codec = codec;
     this.hardwareAcceleration = hardwareAcceleration;
-    this.flush = flush;
+    this.decoders = Array(decoders).fill(null);
+    this.nextDecoder = 0;
     this.serial = 0;
     this.qp = vfgQuantizer.start;
     this.budget = Math.max(1, width * height / (1920 * 1080));
@@ -66,9 +67,11 @@ export class VfgVideoTransport {
         .finally(() => frame.close());
     });
   }
-  async decode(packets, {copy = false} = {}) {
-    if (!this.decoder) {
-      this.decoder = new VideoDecoder({
+  decoder() {
+    const index = this.nextDecoder;
+    this.nextDecoder = (index + 1) % this.decoders.length;
+    if (!this.decoders[index]) {
+      this.decoders[index] = new VideoDecoder({
         output:frame => {
           const timestamp = frame.timestamp, batch = this.decoding.get(timestamp);
           if (!batch) { frame.close(); return; }
@@ -82,9 +85,13 @@ export class VfgVideoTransport {
         },
         error:() => {},
       });
-      this.decoder.configure({codec:this.codec, optimizeForLatency:true,
+      this.decoders[index].configure({codec:this.codec, optimizeForLatency:true,
         ...(this.hardwareAcceleration ? {hardwareAcceleration:this.hardwareAcceleration} : {})});
     }
+    return this.decoders[index];
+  }
+  async decode(packets, {copy = false} = {}) {
+    const decoder = this.decoder();
     const received = new Map(), stamps = [];
     const batch = {received, expected:packets.filter(Boolean).length, copy, copies:[]};
     const complete = new Promise(resolve => { batch.complete = () => resolve(true); });
@@ -95,19 +102,18 @@ export class VfgVideoTransport {
         const timestamp = ++this.serial;
         stamps.push(timestamp);
         this.decoding.set(timestamp, batch);
-        this.decoder.decode(new EncodedVideoChunk({type:key ? 'key' : 'delta', timestamp, data:Uint8Array.fromBase64(packet)}));
+        decoder.decode(new EncodedVideoChunk({type:key ? 'key' : 'delta', timestamp, data:Uint8Array.fromBase64(packet)}));
         key = false;
       }
-      // A flush drains the hardware decoder and costs about as long as decoding the three 4K phases, so H.264
-      // leaves it for a batch that is late, and for every batch once three in a row are (a decoder that holds frames
-      // back). One late batch is usually the decoder starting up. AV1 keeps up to eight reference frames until a
-      // flush, and those starve the frames waiting on screen.
+      // A flush drains the hardware decoder and costs about as long as decoding the three 4K phases, and Edge
+      // rebuilds the decoder and its picture pool after it. It is left for a batch that is late, and for every batch
+      // once three in a row are (a decoder that holds frames back). One late batch is usually the decoder starting up.
       if (!key) {
-        const late = this.flush || this.lateBatches >= 3 ||
+        const late = this.lateBatches >= 3 ||
           !await Promise.race([complete, new Promise(resolve => setTimeout(resolve, 100, false))]);
         this.lateBatches = late ? Math.min(3, (this.lateBatches ?? 0) + 1) : 0;
         if (late) {
-          await this.decoder.flush();
+          await decoder.flush();
           await Promise.all(batch.copies);
         }
       }
@@ -125,7 +131,8 @@ export class VfgVideoTransport {
     this.encoding.clear();
     this.decoding.clear();
     if (this.encoder && this.encoder.state !== 'closed') this.encoder.close();
-    if (this.decoder && this.decoder.state !== 'closed') this.decoder.close();
-    this.encoder = this.decoder = this.configured = null;
+    for (const decoder of this.decoders) if (decoder && decoder.state !== 'closed') decoder.close();
+    this.decoders.fill(null);
+    this.encoder = this.configured = null;
   }
 }
