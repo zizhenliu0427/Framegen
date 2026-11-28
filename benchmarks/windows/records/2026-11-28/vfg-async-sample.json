@@ -4,13 +4,14 @@
  "driver": "621.24",
  "edge": "158.0.4370.45",
  "display_hz": 240,
- "setup": "Visible muted Edge, fullscreen 4K canvas at 0,0 on the 240 Hz HDR display, winVFG GPU host at IDLE GPU priority. SDR: Bosphorus long-4k.mp4 3840x2160 30 fps.",
+ "setup": "Visible muted Edge, fullscreen 4K canvas at 0,0 on the 240 Hz HDR display, winVFG GPU host at IDLE GPU priority. SDR: Bosphorus long-4k.mp4 3840x2160 30 fps. PQ: Bosphorus 4K30 PQ 80 Mb/s, FRAMEGEN_BENCH_HDR=pq, 25 s runs back to back.",
  "change": "SDR motion thumbnails are read through a WebGL2 pixel-pack buffer and fence (extension/src/motion-sampler.js) instead of 2D getImageData. sync = previous getImageData path.",
  "finding": "An Edge trace of 2160p SDR 8x showed CrGpuMain RasterDecoderImpl::DoReadbackARGBImagePixelsINTERNAL 30 times a second, 240 ms per second in total and up to 12.7 ms each. Replacing the sample with constant data gave 4143 mids in 20 s.",
  "parity": "70 Bosphorus frames seeked across 63 s plus one synthetic cut, drawn to a 3840x2160 canvas: async and getImageData 16x9 samples were identical (max channel difference 0); async round trip about 5.2 ms.",
- "counters": "mids = accepted intermediate presentations; distinct = sources + mids per second.",
+ "counters": "mids = accepted intermediate presentations; distinct = sources + mids per second. PQ track fps = (presented - dropped track frames) / seconds.",
  "rejected": {
-  "decode_without_imagebitmap_copy": "hardware decoder lends 15-22 frames; holding them stalled the host at 22 pairs/s"
+  "decode_without_imagebitmap_copy": "hardware decoder lends 15-22 frames; holding them stalled the host at 22 pairs/s",
+  "pq_async_sample": "Both async PQ variants (2D 128x72 thumb read back through the fence, or WebGL sampling the VideoFrame directly) raised source-video drops from 5-7 to 48-84 per 25 s and history breaks from 7-9 to 55-97; track fps fell to 143-162 against 164-166. An idle WebGL2 context alone changed nothing. PQ keeps getImageData."
  },
  "runs": [
   {
@@ -162,6 +163,152 @@
    "pairs_per_second": 30,
    "mids_per_second": 210,
    "distinct_per_second": 239.9
+  },
+  {
+   "transfer": "pq",
+   "res": 2160,
+   "factor": 8,
+   "sample": "sync",
+   "seconds": 25.001,
+   "draws": {
+    "sources": 668,
+    "repeats": 2,
+    "mids": 3660
+   },
+   "presented_by_phase": [
+    565,
+    600,
+    606,
+    565,
+    454,
+    406,
+    464
+   ],
+   "dropped_source_frames": 7,
+   "pairs_per_second": 25.68,
+   "mids_per_second": 146.4,
+   "distinct_per_second": 173.1,
+   "history_breaks": 9,
+   "presented_track_frames": 4330,
+   "dropped_track_frames": 230,
+   "track_fps": 164
+  },
+  {
+   "transfer": "pq",
+   "res": 2160,
+   "factor": 8,
+   "sample": "sync_with_idle_webgl2_context",
+   "seconds": 25.001,
+   "draws": {
+    "sources": 674,
+    "repeats": 1,
+    "mids": 3714
+   },
+   "presented_by_phase": [
+    567,
+    600,
+    608,
+    558,
+    452,
+    430,
+    499
+   ],
+   "dropped_source_frames": 5,
+   "pairs_per_second": 25.52,
+   "mids_per_second": 148.6,
+   "distinct_per_second": 175.5,
+   "history_breaks": 7,
+   "presented_track_frames": 4389,
+   "dropped_track_frames": 231,
+   "track_fps": 166.3
+  },
+  {
+   "transfer": "pq",
+   "res": 2160,
+   "factor": 8,
+   "sample": "async_2d_thumb",
+   "seconds": 25.002,
+   "draws": {
+    "sources": 645,
+    "repeats": 6,
+    "mids": 3272
+   },
+   "presented_by_phase": [
+    457,
+    472,
+    473,
+    467,
+    471,
+    463,
+    469
+   ],
+   "dropped_source_frames": 84,
+   "pairs_per_second": 22.68,
+   "mids_per_second": 130.9,
+   "distinct_per_second": 156.7,
+   "history_breaks": 97,
+   "presented_track_frames": 3923,
+   "dropped_track_frames": 341,
+   "track_fps": 143.3
+  },
+  {
+   "transfer": "pq",
+   "res": 2160,
+   "factor": 8,
+   "sample": "async_2d_thumb",
+   "seconds": 25.002,
+   "draws": {
+    "sources": 652,
+    "repeats": 4,
+    "mids": 3458
+   },
+   "presented_by_phase": [
+    475,
+    489,
+    495,
+    504,
+    498,
+    498,
+    499
+   ],
+   "dropped_source_frames": 70,
+   "pairs_per_second": 23.48,
+   "mids_per_second": 138.3,
+   "distinct_per_second": 164.4,
+   "history_breaks": 80,
+   "presented_track_frames": 4114,
+   "dropped_track_frames": 371,
+   "track_fps": 149.7
+  },
+  {
+   "transfer": "pq",
+   "res": 2160,
+   "factor": 8,
+   "sample": "async_webgl_videoframe",
+   "seconds": 25.003,
+   "draws": {
+    "sources": 668,
+    "repeats": 1,
+    "mids": 3791
+   },
+   "presented_by_phase": [
+    508,
+    533,
+    541,
+    556,
+    560,
+    549,
+    544
+   ],
+   "dropped_source_frames": 48,
+   "pairs_per_second": 24.96,
+   "mids_per_second": 151.6,
+   "distinct_per_second": 178.3,
+   "history_breaks": 55,
+   "presented_track_frames": 4460,
+   "dropped_track_frames": 411,
+   "track_fps": 161.9
   }
- ]
+ ],
+ "parity_pq": "47 PQ frames: the 2D-thumb variant matched getImageData exactly; WebGL sampling the PQ VideoFrame directly tone-maps differently (mean channel difference 49.9 of 255)."
 }
