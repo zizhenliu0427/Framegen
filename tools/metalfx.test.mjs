@@ -219,6 +219,14 @@ test('resizing the native stream serializes access to the host and ignores the o
   assert.equal(await next, false);
 });
 
+test('the video transport keeps a pair encoding while the host holds its depth and another pair decodes', () => {
+  const stream = Object.create(NativeStream.prototype);
+  const connection = {depth:2, queue:Promise.resolve(), replied:[], send:() => new Promise(() => {})};
+  Object.assign(stream, {connection, vfgTransport:{}, inputs:Array.from({length:6}, (_, id) => ({id})), raw:false,
+    width:3840, height:2160, generation:1, inFlight:0, busyPairs:0, encode:async input => input.id});
+  for (let i = 1; i < 6; i++) stream.preparePair(i - 1, i, 1/30, 8);
+  assert.deepEqual([stream.inFlight, stream.busyPairs], [4, 1]);
+});
 
 test('native display matching uses realizable factors across 60 Hz and 120 Hz clocks', () => {
   assert.equal(nativeDisplayLimit(60, 30), 2);

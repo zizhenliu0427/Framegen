@@ -310,7 +310,10 @@ export class NativeStream {
     if (!pipelined && this.connection.resizable && (factor > 4 || Math.max(this.width, this.height) > 1920 ||
         this.width * this.height > 1920 * 1080)) return;
     const depth = pipelined ? this.connection.depth : 1;
-    const limit = pipelined ? depth + 1 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    // A 4K 8x pair takes about 70 ms from encoding its source to decoding its phases, so two or three are in flight
+    // at once. The browser encoder and the host each hitch for 90 to 160 ms now and then; one slot beyond the host's
+    // depth lets a pair wait out a hitch instead of being skipped, which Auto read as missing headroom.
+    const limit = pipelined ? depth + 2 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
