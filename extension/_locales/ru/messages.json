@@ -173,6 +173,12 @@
   "ultra": {
     "message": "Ультра"
   },
+  "extreme": {
+    "message": "Экстрим"
+  },
+  "uhd": {
+    "message": "4K"
+  },
   "motion_desc": {
     "message": "Обработка анимации, повторяющихся узоров и текста на экране."
   },
@@ -742,6 +748,12 @@
   },
   "quality_ultra": {
     "message": "Ультра · 1080p"
+  },
+  "quality_extreme": {
+    "message": "Экстрим · 1440p"
+  },
+  "quality_uhd": {
+    "message": "4K · 2160p"
   },
   "rtxVideo": {
     "message": "Поддержка RTX Video"

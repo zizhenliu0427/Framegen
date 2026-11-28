@@ -135,7 +135,7 @@ def main():
     texture = Image.fromarray(pixels).resize(size, Image.Resampling.BICUBIC).convert("RGB")
     def image(index):
         return ImageChops.offset(texture, 12 * index, 4 * index)
-    stages = (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"),
+    stages = (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winVFG", 8, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"),
               ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc"), ("winVFG", 4, "av1-hdr"), ("winDLSS", 4, "av1-hdr"))
     for method, factor, encoding in (stage for stage in stages if not sys.argv[1:] or stage[2] in sys.argv[1:]):
         with subprocess.Popen([output / "framegen-windows.exe"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:

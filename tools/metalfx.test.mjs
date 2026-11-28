@@ -55,6 +55,30 @@ test('Windows full-resolution bridge negotiates 1080p and adapts independently o
   assert.equal(policy.qualityLimit, 1080);
 });
 
+test('the GPU VFG bridge steps through 1440p on its way between 4K and 1080p', () => {
+  assert.deepEqual(bridgeSize(3840,2160,2160,2160), [3840,2160]);
+  assert.deepEqual(bridgeSize(3840,2160,1440,2160), [2560,1440]);
+  const policy = new NativeAutoRate(2160);
+  let now = 0, late = 0;
+  function sample(misses) {
+    now += 1600;
+    late += misses;
+    policy.update(now, 8, {sources:now/40, requests:now/40, late_fallbacks:late}, 0, 2160);
+  }
+  sample(0);
+  const lowered = [];
+  for (let i = 0; i < 3; i++) { sample(12); lowered.push(policy.qualityLimit); sample(0); }
+  assert.deepEqual(lowered, [1440, 1080, 720]);
+  assert.equal(policy.loadLimit, 4);
+  const raised = [];
+  for (let i = 0; i < 60 && policy.qualityLimit < 2160; i++) {
+    const before = policy.qualityLimit;
+    sample(0);
+    if (policy.qualityLimit !== before) raised.push(policy.qualityLimit);
+  }
+  assert.deepEqual(raised, [1080, 1440, 2160]);
+});
+
 test('a native reply from before a seek cannot mark an output ready on the new timeline', async () => {
   const player = Object.create(Player.prototype);
   player.settings = {cfg:{factor:2}};
@@ -202,16 +226,18 @@ test('the player applies automatic display and FPS caps to the native scheduler 
   assert.deepEqual(player.pacerOptions().mode, {factor:4});
 });
 
-test('Windows VFG and DLSS move a stream with another geometry to a fresh host', async t => {
+test('Windows VFG and DLSS move a stream with another geometry to a fresh host unless it resizes in place', async t => {
   initSync({ module: readFileSync(new URL('../extension/engine/flyhigh_web_bg.wasm', import.meta.url)) });
   const ports = [];
+  let resizable = false;
   const connect = ({name}) => {
     const listeners = [];
     const port = {name, sent:[], disconnected:false, onMessage:{addListener: listener => listeners.push(listener)},
       onDisconnect:{addListener() {}}, disconnect() { port.disconnected = true; },
       postMessage(message) {
         port.sent.push(message);
-        if (message.op === 'probe') queueMicrotask(() => listeners.forEach(listener => listener({version:2, factors:[2, 4], device:'Test'})));
+        if (message.op === 'probe') queueMicrotask(() => listeners.forEach(listener => listener(resizable
+          ? {version:2, factors:[2, 4, 8], device:'Test', maxShortSide:2160, resizable:true} : {version:2, factors:[2, 4], device:'Test'})));
       }};
     ports.push(port);
     return port;
@@ -237,6 +263,15 @@ test('Windows VFG and DLSS move a stream with another geometry to a fresh host',
   fsr.openStream({width:1920, height:1080});
   assert.equal(ports.length, before);
   fsr.free();
+  resizable = true;
+  const vfg = await openNativePlayer('winVFG');
+  assert.equal(vfg.maxQuality, 2160);
+  const small = vfg.openStream({width:1280, height:720});
+  const opened = ports.length;
+  assert.equal(vfg.openStream({width:3840, height:2160}).connection, small.connection);
+  assert.equal(vfg.openStream({width:3840, height:2160, hdrTransfer:'pq'}).connection, small.connection);
+  assert.equal(ports.length, opened);
+  vfg.free();
 });
 
 test('Windows VFG HDR sends AV1 keyframes and shows each decoded phase at the source display size', async t => {

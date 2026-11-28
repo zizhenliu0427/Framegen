@@ -20,6 +20,9 @@ export function nativeDisplayLimit(displayHz, sourceHz, previous = 2) {
   return 1;
 }
 
+const QUALITY_STEPS = [360, 480, 720, 1080, 1440];
+const HOST_SIDES = [1080, 1440, 2160];
+
 export class NativeAutoRate {
   constructor(maxQuality = 720) {
     this.loadLimit = 4;
@@ -52,9 +55,7 @@ export class NativeAutoRate {
     const misses = Math.max((current.late - last.late) / Math.max(requests, 1), (current.busy - last.busy) / sources);
     const quality = Math.min(maxQuality, this.qualityLimit);
     if (factor > 1 && misses > 0.18) {
-      if (quality > 720) this.qualityLimit = 720;
-      else if (quality > 480) this.qualityLimit = 480;
-      else if (quality > 360) this.qualityLimit = 360;
+      if (quality > QUALITY_STEPS[0]) this.qualityLimit = QUALITY_STEPS.findLast(step => step < quality);
       else this.loadLimit = factor / 2;
       this.recoveryWindows = 0;
       this.baseline = null;
@@ -62,7 +63,7 @@ export class NativeAutoRate {
     } else if ((factor < ceiling || quality < maxQuality) && misses < 0.05) {
       if (++this.recoveryWindows >= this.requiredWindows) {
         if (factor < ceiling) this.loadLimit = factor * 2;
-        else this.qualityLimit = this.qualityLimit < 480 ? 480 : this.qualityLimit < 720 ? 720 : maxQuality;
+        else this.qualityLimit = Math.min(maxQuality, QUALITY_STEPS.find(step => step > this.qualityLimit) ?? maxQuality);
         this.recoveryWindows = 0;
         this.baseline = null;
       }
@@ -139,7 +140,7 @@ export class NativeStream {
       ? new VfgVideoTransport(width, height) : null;
     const av1 = !!hdrTransfer && connection.hdrAv1 === true && !(width % 2 || height % 2);
     this.hdrEncoder = hdrTransfer ? new HdrFrameEncoder(width, height, av1 ? {codec:AV1_HDR, hardwareAcceleration:'prefer-hardware'} : {}) : null;
-    this.hdrPhases = av1 ? new VfgVideoTransport(width, height, {codec:AV1_HDR}) : null;
+    this.hdrPhases = av1 ? new VfgVideoTransport(width, height, {codec:AV1_HDR, flush:true}) : null;
     this.raw = !hdrTransfer && !connection.jpegParts && width * height <= 640 * 360 && Math.max(width, height) <= 640;
     this.width = width;
     this.height = height;
@@ -325,7 +326,9 @@ export class NativeStream {
         if (phases?.length !== factor - 1) throw new Error('Invalid native phase count');
         let images;
         if (video) {
-          try { images = await video.decode(phases); }
+          // The phases of an 8x pair waiting out the presentation delay (about 35 at 160 ms) outnumber the 15 to 22
+          // frames a hardware decoder lends out, and holding them stalls it, so those are copied out.
+          try { images = await video.decode(phases, {copy:phases.length > 3}); }
           catch {
             if (generation !== this.generation) return false;
             this.disableVideo(video);
@@ -432,10 +435,10 @@ export async function openNativePlayer(kind) {
   let connection = new Connection(portName), bound = null;
   connection.cold = windows;
   // vvfg and vdlssg keep one frame size (vdlssg also one pixel layout) per process, so a stream with another
-  // geometry gets its own host.
+  // geometry gets its own host unless the host reports that it rebuilds in place.
   const connect = ({width, height, hdrTransfer}) => {
     const geometry = `${width}x${height}${hdrTransfer ? ' hdr' : ''}`;
-    if (windows && kind !== 'winFSR' && bound !== null && bound !== geometry) {
+    if (windows && kind !== 'winFSR' && !connection.resizable && bound !== null && bound !== geometry) {
       const previous = connection;
       connection = Object.assign(new Connection(portName), {cold:true, maxFactor:previous.maxFactor,
         jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc, hdrAv1:previous.hdrAv1, depth:previous.depth});
@@ -450,6 +453,7 @@ export async function openNativePlayer(kind) {
     const maxFactor = [8, 4, 2].find(factor => factor <= maxNativeFactor(kind) && reply.factors?.includes(factor) && pacerAccepts(factor));
     if (reply.version !== 2 || !(maxFactor >= Math.min(4, maxNativeFactor(kind))) || !reply.device) throw new Error('Incompatible Framegen native host');
     connection.maxFactor = maxFactor;
+    connection.resizable = windows && reply.resizable === true;
     connection.jpegParts = windows && reply.jpegParts === true;
     // The FSR host runs decode and motion, FSR and encode as three stages that each fit a source interval but
     // together take longer than two.
@@ -460,7 +464,7 @@ export async function openNativePlayer(kind) {
       typeof MediaStreamTrackGenerator === 'function' && await supportsHardwareAv1Hdr(1920, 1080);
     const hdrFrames = connection.hdrAv1 || (kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames());
     return {
-      kind, hdrFrames, maxFactor, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
+      kind, hdrFrames, maxFactor, maxQuality:windows && HOST_SIDES.includes(reply.maxShortSide) ? reply.maxShortSide : 720,
       class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),

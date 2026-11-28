@@ -26,6 +26,16 @@ from providers import PROVIDERS, interpolate, supported_factors
 PACKETS = ThreadPoolExecutor(1)
 
 
+def gpu_vfg(folder, hdr=False):
+    if not find_spec("av"):
+        return False
+    try:
+        import nvvfx
+    except (ImportError, OSError):
+        return False
+    return nvvfx.ready(folder, hdr)
+
+
 def input_image(encoded, encoding, size):
     data = base64.b64decode(encoded, validate=True)
     if encoding == "rgba":
@@ -189,9 +199,9 @@ class FsrPair:
         return [Image.fromarray(frame).convert("RGB")]
 
 
-def read_requests(stdin, requests):
+def read_requests(stdin, requests, folder):
     video = hdr = guidance = None
-    fsr = False
+    fsr = gpu = False
     try:
         while header := stdin.read(4):
             if len(header) != 4:
@@ -204,16 +214,26 @@ def read_requests(stdin, requests):
                 request = json.loads(stdin.read(length))
                 if type(request) is dict and request.get("op") == "probe":
                     fsr, guidance = request.get("provider") == "winFSR", None
+                    if gpu != (request.get("provider") == "winVFG" and gpu_vfg(folder)):
+                        gpu, video, hdr = not gpu, None, None
                 if type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "av1-hdr" and not fsr:
                     if hdr is None:
-                        from vfg_video import HdrInput
-                        hdr = HdrInput()
+                        if gpu:
+                            from nvvfx import GpuInput
+                            hdr = GpuInput(True)
+                        else:
+                            from vfg_video import HdrInput
+                            hdr = HdrInput()
                     inputs = hdr.decode(request)
                 elif type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "vfg-avc":
                     if video is None:
-                        from vfg_video import VfgInput
-                        video = VfgInput()
-                    inputs = video.decode(request, rgba=fsr)
+                        if gpu:
+                            from nvvfx import GpuInput
+                            video = GpuInput(False)
+                        else:
+                            from vfg_video import VfgInput
+                            video = VfgInput()
+                    inputs = video.decode(request) if gpu else video.decode(request, rgba=fsr)
                     if fsr:
                         if guidance is None:
                             from fsr31 import Guidance
@@ -230,6 +250,7 @@ def read_requests(stdin, requests):
 def serve():
     config = json.loads((CONFIG_DIR / "host-config.json").read_text(encoding="utf-8-sig"))
     graph = method = factors = None
+    gpu = False
     native_out = Replies(os.fdopen(os.dup(sys.stdout.fileno()), "wb"))
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     # A pending synchronous read on the standard input pipe blocks GetFileType on that handle, which the
@@ -237,7 +258,7 @@ def serve():
     native_in = os.fdopen(os.dup(sys.stdin.fileno()), "rb")
     os.dup2(os.open(os.devnull, os.O_RDONLY), sys.stdin.fileno())
     requests = queue.Queue(2)
-    threading.Thread(target=read_requests, args=(native_in, requests), daemon=True).start()
+    threading.Thread(target=read_requests, args=(native_in, requests, config["plugins"]), daemon=True).start()
     while (item := requests.get()) is not None:
         request, inputs = item
         try:
@@ -245,26 +266,37 @@ def serve():
                 raise inputs
             if request.get("op") == "probe":
                 method = factors = graph = None
-                factors = supported_factors(request["provider"], config["plugins"])
+                gpu = request["provider"] == "winVFG" and gpu_vfg(config["plugins"])
+                if gpu:
+                    from nvvfx import FACTORS, GpuGraph, GpuVideo
+                    factors = FACTORS
+                else:
+                    factors = supported_factors(request["provider"], config["plugins"])
                 method = request["provider"]
                 label = PROVIDERS[method][1]
-                reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
+                reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":2160 if gpu else 1080, "jpegParts":True}
+                if gpu:
+                    reply["resizable"] = True
                 if find_spec("av"):
                     reply["vfgAvc"] = True
-                    if method != "winFSR":
+                    if gpu:
+                        if gpu_vfg(config["plugins"], hdr=True):
+                            reply["hdrAv1"] = True
+                    elif method != "winFSR":
                         from vfg_video import hdr_supported
                         if hdr_supported():
                             reply["hdrAv1"] = True
             elif request.get("op") == "mid" and method:
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
                 encoding, seconds = request["encoding"], request["seconds"]
+                avc = encoding in ("vfg-avc", "av1-hdr")
+                side, area = (3840, 3840*2160) if gpu and avc else (1920, 1920*1080)
                 if (any(type(n) is not int for n in (width, height, factor)) or min(width, height) < 1
-                    or max(width, height) > 1920 or width*height > 1920*1080 or factor not in factors
+                    or max(width, height) > side or width*height > area or factor not in factors
                     or encoding not in ("jpeg", "rgba", "vfg-avc", "av1-hdr") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
                     or (encoding == "rgba" and (width*height > 640*360 or factor != 2))):
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
-                avc = encoding in ("vfg-avc", "av1-hdr")
                 transfer = request.get("transfer") if encoding == "av1-hdr" else None
                 if avc and (not request.get("jpegParts") or width%2 or height%2
                             or request.get("fullRange") not in (None, True, False)):
@@ -286,14 +318,17 @@ def serve():
                     if rebuild:
                         graph = None
                         codec = None
-                        if avc:
-                            try:
+                        try:
+                            if avc and gpu:
+                                graph = GpuGraph(size, factor, GpuVideo(size, full_range, transfer), config["plugins"], PACKETS)
+                            elif avc:
                                 from vfg_video import VfgVideo
                                 codec = VfgVideo(size, full_range, transfer)
-                            except (ImportError, RuntimeError, ValueError, OSError):
-                                native_out.put({"vfgAvcUnavailable":True})
-                                continue
-                        graph = FsrPair(size, seconds, codec) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
+                        except (ImportError, RuntimeError, ValueError, OSError):
+                            native_out.put({"vfgAvcUnavailable":True})
+                            continue
+                        if not graph:
+                            graph = FsrPair(size, seconds, codec) if method == "winFSR" else Graph(size, factor, seconds, method, config["plugins"], codec)
                     previous = sent if avc else input_image(request["previous"], encoding, size)
                     if previous is None:
                         raise ValueError("Missing previous VFG AVC input")

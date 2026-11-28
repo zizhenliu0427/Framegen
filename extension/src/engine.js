@@ -131,7 +131,7 @@ export class EngineBackend {
   }
 
   sessionOptions(spec) {
-    const [rw, rh] = SIZES[spec.res] || SIZES[480];
+    const [rw, rh] = SIZES[Math.min(spec.res, 1080)] || SIZES[480];
     const iw = Math.min(rw, spec.width), ih = Math.min(rh, spec.height);
     const fast = !spec.video && (!!spec.hdrTransfer || iw < spec.width || ih < spec.height);
     return {

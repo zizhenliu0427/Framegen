@@ -173,6 +173,12 @@
   "ultra": {
     "message": "Ultra"
   },
+  "extreme": {
+    "message": "Extreme"
+  },
+  "uhd": {
+    "message": "4K"
+  },
   "motion_desc": {
     "message": "How generated frames handle animation, patterns and on-screen text."
   },
@@ -742,6 +748,12 @@
   },
   "quality_ultra": {
     "message": "Ultra · 1080p"
+  },
+  "quality_extreme": {
+    "message": "Extreme · 1440p"
+  },
+  "quality_uhd": {
+    "message": "4K · 2160p"
   },
   "rtxVideo": {
     "message": "RTX Video support"

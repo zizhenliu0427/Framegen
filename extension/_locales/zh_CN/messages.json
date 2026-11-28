@@ -173,6 +173,12 @@
   "ultra": {
     "message": "超高"
   },
+  "extreme": {
+    "message": "极致"
+  },
+  "uhd": {
+    "message": "4K"
+  },
   "motion_desc": {
     "message": "设置补帧时对动画、重复图案和屏幕文字的处理方式。"
   },
@@ -742,6 +748,12 @@
   },
   "quality_ultra": {
     "message": "超高 · 1080p"
+  },
+  "quality_extreme": {
+    "message": "极致 · 1440p"
+  },
+  "quality_uhd": {
+    "message": "4K · 2160p"
   },
   "rtxVideo": {
     "message": "RTX Video 支持"

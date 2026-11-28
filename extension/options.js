@@ -1,5 +1,5 @@
 import { Profiles } from './src/profiles.js';
-import { isNativeMethod, maxNativeFactor } from './src/native-methods.js';
+import { isNativeMethod, maxNativeFactor, qualityCeiling } from './src/native-methods.js';
 import { PICTURE_SWATCH_FILTERS } from './src/picture-modes.js';
 import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, translate } from './src/i18n.js';
 
@@ -206,9 +206,10 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(method)).map(String)];
     const factor = $('factor'), quality = $('res');
     for (const option of factor.options) option.disabled = native ? !factors.includes(option.value) : option.value === '8';
-    quality.querySelector('option[value="1080"]').disabled = native;
+    const ceiling = qualityCeiling($('fg').checked, method);
+    for (const option of quality.options) option.disabled = Number(option.value) > ceiling;
     if (native && !factors.includes(factor.value)) factor.value = '2';
-    if (native && quality.value === '1080') quality.value = '720';
+    if (Number(quality.value) > ceiling) quality.value = String(ceiling);
   }
 
   function readForm() {

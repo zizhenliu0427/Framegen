@@ -13,7 +13,7 @@ const SETTINGS_KEYS = Object.freeze([
   'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'fgMethod', 'duplicateFrames',
 ]);
 const OUTPUT_RATES = Object.freeze(['auto', 'hz', 'target', 2, 3, 4, 5, 6]);
-const RESOLUTIONS = Object.freeze([288, 360, 480, 720, 1080]);
+const RESOLUTIONS = Object.freeze([288, 360, 480, 720, 1080, 1440, 2160]);
 const TARGET_FPS_MIN = 2;
 const TARGET_FPS_MAX = 1000;
 const FPS_LIMIT_PRESETS = Object.freeze([

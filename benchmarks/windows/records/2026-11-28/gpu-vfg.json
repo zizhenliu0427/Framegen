@@ -1,0 +1,279 @@
+{
+  "date": "2026-11-28",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "driver": "621.24",
+  "edge": "158.0.4370.45",
+  "display_hz": 240,
+  "note": "winVFG on the GPU-resident NvVFX host (native/windows/nvvfx.py): NVDEC decodes the browser input, CUDA kernels convert it to RGB10, NvVFX VideoFrameGeneration runs with FrameMultiplier, and NVENC encodes the phases from device memory. Live runs: Edge, 4K canvas on the 240 Hz G8, 15 s windows after warm-up, two pairs in flight. SDR source .bench/flow-compare/long-4k.mp4 (4K30); HDR source Bosphorus 4K30 PQ 80.70 Mbps. 8x runs use the bench-only VFG_TARGET8 pacer ({target:240} with phase snapping), because the shipped FlyHigh pacer rejects factor 8.",
+  "host_pipe": {
+    "note": "Real native-messaging pipe, requests sent as fast as the host accepts them, depth 2, Bosphorus, input QP 24. vvfg baselines: 4K about 21-24 pairs/s, 1080p HDR 62 pairs/s.",
+    "pairs_per_s": {
+      "1080p 2x": 276,
+      "1080p 4x": 169,
+      "1080p 8x": 74.5,
+      "1440p 8x": 62.4,
+      "2160p 4x": 85.5,
+      "2160p 8x": 46.7,
+      "hdr 1080p 4x": 167,
+      "hdr 2160p 8x": 61.2
+    },
+    "median_latency_ms": {
+      "1080p 2x": 7.2,
+      "1080p 4x": 11.8,
+      "1080p 8x": 26.7,
+      "1440p 8x": 31.6,
+      "2160p 4x": 23,
+      "2160p 8x": 42,
+      "hdr 1080p 4x": 11.9,
+      "hdr 2160p 8x": 32
+    },
+    "gpu_only_pairs_per_s": {
+      "1080p 4x": 165,
+      "1080p 8x": 72,
+      "1440p 4x": 159,
+      "1440p 8x": 69,
+      "2160p 4x": "142-150",
+      "2160p 8x": "61-63"
+    }
+  },
+  "browser_limits": {
+    "encoder": "Edge reports the Media Foundation H.264 and AV1 hardware encoders up to 3840x2160 at 30 fps, 1920x1080 up to 121 fps. A VideoEncoder config asking framerate 60 above 1080p falls back to OpenH264, about 98 ms per real 4K frame; framerate 30 keeps the hardware encoder at 6.6 ms (4K) and 4.3 ms (1440p), quantizer mode included. avc1.42002a (level 4.2) is unsupported above 1080p; 420032 and 420033 work.",
+    "decoder_pool": "Edge lends out at most 15 (720p), 18 (1440p) or 22 (1080p, 4K) frames from its hardware decoder; holding more stalls it and flush never resolves.",
+    "decode_flush": "Three 4K H.264 phases decode in 13 ms with a flush and 6.5 ms when waiting for the output callbacks instead. AV1 keeps reference frames until a flush, so the HDR transport flushes every batch.",
+    "copy": "8x phases are copied to ImageBitmap and the decoder frames closed (about 0.2 ms each, asynchronous); copying every 4x batch cost about 10% at 4K, so 4x keeps the decoder frames."
+  },
+  "sdr_live": [
+    {
+      "working": "1080p",
+      "factor": 4,
+      "pacer": {
+        "factor": 4
+      },
+      "pacer_factor": 4,
+      "pool": [
+        1920,
+        1080
+      ],
+      "seconds": 15,
+      "unique_per_s": 30,
+      "mids_per_s": 89.99,
+      "repeated_per_s": 0,
+      "returned_pairs_per_s": 30,
+      "busy_skips_per_s": 0,
+      "late_fallbacks_per_s": 0,
+      "mean_round_trip_ms": 30.9,
+      "input_qp": 26,
+      "input_drops": 0,
+      "wait_ms": 0.2,
+      "browser_encode_ms": 3.9,
+      "host_round_trip_ms": 12.1,
+      "browser_decode_ms": 8,
+      "input_kb": 162,
+      "output_kb": 574
+    },
+    {
+      "working": "1440p",
+      "factor": 4,
+      "pacer": {
+        "factor": 4
+      },
+      "pacer_factor": 4,
+      "pool": [
+        2560,
+        1440
+      ],
+      "seconds": 15,
+      "unique_per_s": 29.99,
+      "mids_per_s": 89.96,
+      "repeated_per_s": 0,
+      "returned_pairs_per_s": 29.99,
+      "busy_skips_per_s": 0,
+      "late_fallbacks_per_s": 0,
+      "mean_round_trip_ms": 42.3,
+      "input_qp": 24,
+      "input_drops": 0,
+      "wait_ms": 0.3,
+      "browser_encode_ms": 5.2,
+      "host_round_trip_ms": 18.2,
+      "browser_decode_ms": 16.1,
+      "input_kb": 293,
+      "output_kb": 889
+    },
+    {
+      "working": "2160p",
+      "factor": 4,
+      "pacer": {
+        "factor": 4
+      },
+      "pacer_factor": 4,
+      "pool": [
+        3840,
+        2160
+      ],
+      "seconds": 15,
+      "unique_per_s": 29.93,
+      "mids_per_s": 89.53,
+      "repeated_per_s": 0,
+      "returned_pairs_per_s": 30,
+      "busy_skips_per_s": 0,
+      "late_fallbacks_per_s": 0,
+      "mean_round_trip_ms": 68.7,
+      "input_qp": 23,
+      "input_drops": 0,
+      "wait_ms": 0.3,
+      "browser_encode_ms": 9.1,
+      "host_round_trip_ms": 29.3,
+      "browser_decode_ms": 29.5,
+      "input_kb": 599,
+      "output_kb": 1728
+    },
+    {
+      "working": "1080p",
+      "factor": 8,
+      "pacer": {
+        "target": 240
+      },
+      "pacer_factor": 5,
+      "pool": [
+        1920,
+        1080
+      ],
+      "seconds": 15,
+      "unique_per_s": 29.93,
+      "mids_per_s": 115.86,
+      "repeated_per_s": 4.27,
+      "returned_pairs_per_s": 29,
+      "busy_skips_per_s": 0.8,
+      "late_fallbacks_per_s": 0.87,
+      "mean_round_trip_ms": 32,
+      "input_qp": 26,
+      "input_drops": 0,
+      "wait_ms": 0.3,
+      "browser_encode_ms": 2.9,
+      "host_round_trip_ms": 20.5,
+      "browser_decode_ms": 2,
+      "input_kb": 162,
+      "output_kb": 734
+    },
+    {
+      "working": "1440p",
+      "factor": 8,
+      "pacer": {
+        "target": 240
+      },
+      "pacer_factor": 5,
+      "pool": [
+        2560,
+        1440
+      ],
+      "seconds": 15,
+      "unique_per_s": 30,
+      "mids_per_s": 120.06,
+      "repeated_per_s": 0,
+      "returned_pairs_per_s": 30,
+      "busy_skips_per_s": 0,
+      "late_fallbacks_per_s": 0,
+      "mean_round_trip_ms": 39.8,
+      "input_qp": 24,
+      "input_drops": 0,
+      "wait_ms": 0.2,
+      "browser_encode_ms": 3.8,
+      "host_round_trip_ms": 30,
+      "browser_decode_ms": 2.6,
+      "input_kb": 293,
+      "output_kb": 1132
+    },
+    {
+      "working": "2160p",
+      "factor": 8,
+      "pacer": {
+        "target": 240
+      },
+      "pacer_factor": 5,
+      "pool": [
+        3840,
+        2160
+      ],
+      "seconds": 15,
+      "unique_per_s": 25.34,
+      "mids_per_s": 64.04,
+      "repeated_per_s": 26.8,
+      "returned_pairs_per_s": 19.55,
+      "busy_skips_per_s": 10.37,
+      "late_fallbacks_per_s": 0.66,
+      "mean_round_trip_ms": 114.9,
+      "input_qp": 22,
+      "input_drops": 0,
+      "wait_ms": 3.2,
+      "browser_encode_ms": 35.2,
+      "host_round_trip_ms": 63.9,
+      "browser_decode_ms": 5.9,
+      "input_kb": 708,
+      "output_kb": 2297
+    }
+  ],
+  "hdr_live": [
+    {
+      "working": "720p",
+      "factor": 4,
+      "seconds": 15,
+      "returned_pairs_per_s": 29,
+      "mids_per_s": 86.9,
+      "presented_by_phase": [
+        436,
+        434,
+        434
+      ],
+      "track_frames": 1740,
+      "dropped_track_frames": 0,
+      "output_fps": 115.99,
+      "mean_round_trip_ms": 24.4
+    },
+    {
+      "working": "1080p",
+      "factor": 4,
+      "seconds": 15,
+      "returned_pairs_per_s": 30,
+      "mids_per_s": 90.1,
+      "presented_by_phase": [
+        450,
+        450,
+        451
+      ],
+      "track_frames": 1801,
+      "dropped_track_frames": 0,
+      "output_fps": 120.06,
+      "mean_round_trip_ms": 28.5
+    },
+    {
+      "working": "2160p",
+      "factor": 4,
+      "seconds": 15,
+      "returned_pairs_per_s": 28.27,
+      "mids_per_s": 84.8,
+      "presented_by_phase": [
+        424,
+        424,
+        424
+      ],
+      "track_frames": 1695,
+      "dropped_track_frames": 12,
+      "output_fps": 112.2,
+      "mean_round_trip_ms": 56.9,
+      "wait_ms": 0.2,
+      "browser_encode_ms": 10.9,
+      "host_round_trip_ms": 20,
+      "browser_decode_ms": 19.8,
+      "input_kb": 494,
+      "output_kb": 528
+    }
+  ],
+  "before": {
+    "2160p 4x": {
+      "mids_per_s": "11-20",
+      "browser_encode_ms": 106.6,
+      "mean_round_trip_ms": 179,
+      "cause": "framerate 60 forced the OpenH264 software encoder above 1080p"
+    }
+  }
+}

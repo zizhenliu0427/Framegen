@@ -95,6 +95,30 @@ class HdrInput:
         return frame
 
 
+def phase_encoder(size, full_range, transfer, pix_fmt, **options):
+    hdr = transfer is not None
+    encoder = av.CodecContext.create("av1_nvenc" if hdr else "h264_nvenc", "w", **options)
+    encoder.width, encoder.height = size
+    encoder.pix_fmt = pix_fmt
+    encoder.time_base = Fraction(1, 120)
+    encoder.framerate = Fraction(120)
+    encoder.color_range = 2 if full_range else 1
+    encoder.colorspace, encoder.color_trc, encoder.color_primaries = phase_color(transfer)
+    encoder.options = {"preset":"p2", "tune":"ull", "rc":"constqp", "bf":"0", "zerolatency":"1", "forced-idr":"1",
+                       "delay":"0", **({"qp":"40"} if hdr else {"qp":"16", "profile":"baseline"})}
+    return encoder
+
+
+def phase_color(transfer):
+    return (9, TRANSFERS[transfer], 9) if transfer is not None else (1, 13, 1)
+
+
+def phase_packet(packets, key):
+    if len(packets) != 1 or (key and not packets[0].is_keyframe):
+        raise ValueError("VFG encoder did not return the requested phase")
+    return bytes(packets[0])
+
+
 class VfgVideo:
     def __init__(self, size, full_range, transfer=None):
         self.size = size
@@ -103,18 +127,10 @@ class VfgVideo:
         self.serial = 0
         hdr = transfer is not None
         self.format, self.dtype = ("p010le", np.uint16) if hdr else ("yuv420p", np.uint8)
-        color = (9, TRANSFERS[transfer], 9) if hdr else (1, 13, 1)
+        color = phase_color(transfer)
         self.props = {"_Matrix":color[0], "_Transfer":color[1], "_Primaries":color[2],
                       "_Range":int(full_range), "_ColorRange":0 if full_range else 1}
-        self.encoder = av.CodecContext.create("av1_nvenc" if hdr else "h264_nvenc", "w")
-        self.encoder.width, self.encoder.height = self.size
-        self.encoder.pix_fmt = self.format
-        self.encoder.time_base = Fraction(1, 120)
-        self.encoder.framerate = Fraction(120)
-        self.encoder.color_range = 2 if self.full_range else 1
-        self.encoder.colorspace, self.encoder.color_trc, self.encoder.color_primaries = color
-        self.encoder.options = {"preset":"p2", "tune":"ull", "rc":"constqp", "bf":"0", "zerolatency":"1", "forced-idr":"1",
-                                "delay":"0", **({"qp":"40"} if hdr else {"qp":"16", "profile":"baseline"})}
+        self.encoder = phase_encoder(size, full_range, transfer, self.format)
         self.encoder.open()
 
     def supply(self, target, source):
@@ -146,7 +162,4 @@ class VfgVideo:
         self.serial += 1
         if key:
             picture.pict_type = av.video.frame.PictureType.I
-        packets = self.encoder.encode(picture)
-        if len(packets) != 1 or (key and not packets[0].is_keyframe):
-            raise ValueError("VFG encoder did not return the requested phase")
-        return bytes(packets[0])
+        return phase_packet(self.encoder.encode(picture), key)

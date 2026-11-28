@@ -4,3 +4,4 @@ export const isNativeMethod = method => method === 'metalFX' || method === 'vide
 export const isNativeBackend = kind => kind === 'metalfx' || kind === 'videoToolbox' || isWindowsFG(kind);
 export const isEngineHdrMethod = method => method === 'flyhigh' || method === 'flow' || method === 'flowWebGL';
 export const maxNativeFactor = method => method === 'winFSR' ? 2 : method === 'winVFG' ? 8 : 4;
+export const qualityCeiling = (fg, method) => method === 'winVFG' ? 2160 : fg && isNativeMethod(method) ? 720 : 1080;

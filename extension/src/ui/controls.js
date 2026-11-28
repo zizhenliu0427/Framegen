@@ -2,7 +2,7 @@ import { uiLayer } from './layer.js';
 // The in-player controls: the stage clipped to the video box with the FG and settings buttons on its rail, and the quick
 // settings panel that morphs out of it. Settings changes go through the settings object; the host reacts to them.
 import { Profiles } from '../profiles.js';
-import { isEngineHdrMethod, isNativeMethod, maxNativeFactor } from '../native-methods.js';
+import { isEngineHdrMethod, isNativeMethod, maxNativeFactor, qualityCeiling } from '../native-methods.js';
 import { PICTURE_MODES, PICTURE_SWATCH_FILTERS } from '../picture-modes.js';
 import { svgIcon, GITHUB_PATH, framegenMark } from './icons.js';
 import { getLanguage, t, translate } from '../i18n.js';
@@ -654,6 +654,8 @@ export class Controls {
           <option value="480" data-i18n="balanced">Balanced</option>
           <option value="720" data-i18n="high">High</option>
           <option value="1080" data-i18n="ultra">Ultra</option>
+          <option value="1440" data-i18n="extreme">Extreme</option>
+          <option value="2160" data-i18n="uhd">4K</option>
         </select></div>
       <div class="fc-divider"></div>
       <label class="fc-row"><span><span data-i18n="fps_counter">FPS counter</span><small data-i18n="fps_counter_short_hint">Show frame rate and render time</small></span>
@@ -780,8 +782,9 @@ export class Controls {
     factor.value = nativeMetal && !factors.includes(String(cfg.factor)) ? '2' : String(cfg.factor);
     this.syncCustomSelect(factor);
     this.syncRateSlider();
-    resolution.querySelector('option[value="1080"]').disabled = nativeMetal;
-    resolution.value = String(nativeMetal ? Math.min(cfg.res, 720) : cfg.res);
+    const ceiling = qualityCeiling(cfg.fg, cfg.fgMethod);
+    for (const option of resolution.options) option.disabled = Number(option.value) > ceiling;
+    resolution.value = String(Math.min(cfg.res, ceiling));
     this.syncCustomSelect(resolution);
     panel.querySelector('#fcFG').checked = cfg.fg;
     panel.querySelector('#fcSR').checked = cfg.sr;

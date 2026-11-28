@@ -173,6 +173,12 @@
   "ultra": {
     "message": "最高"
   },
+  "extreme": {
+    "message": "エクストリーム"
+  },
+  "uhd": {
+    "message": "4K"
+  },
   "motion_desc": {
     "message": "アニメーション、繰り返し模様、画面内の文字を補間するときの設定です。"
   },
@@ -742,6 +748,12 @@
   },
   "quality_ultra": {
     "message": "最高 · 1080p"
+  },
+  "quality_extreme": {
+    "message": "エクストリーム · 1440p"
+  },
+  "quality_uhd": {
+    "message": "4K · 2160p"
   },
   "rtxVideo": {
     "message": "RTX Video 対応"

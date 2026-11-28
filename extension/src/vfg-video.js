@@ -1,14 +1,21 @@
 export const vfgCodec = 'avc1.42002a';
 const vfgQuantizer = {start:24, min:16, max:36, low:100000, high:150000};
 
+export function avcCodec(width, height) {
+  const macroblocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+  return macroblocks <= 8704 ? vfgCodec : macroblocks <= 22080 ? 'avc1.420032' : 'avc1.420033';
+}
+
 export class VfgVideoTransport {
-  constructor(width, height, {codec = vfgCodec, hardwareAcceleration} = {}) {
+  constructor(width, height, {codec = avcCodec(width, height), hardwareAcceleration, flush = false} = {}) {
     this.width = width;
     this.height = height;
     this.codec = codec;
     this.hardwareAcceleration = hardwareAcceleration;
+    this.flush = flush;
     this.serial = 0;
     this.qp = vfgQuantizer.start;
+    this.budget = Math.max(1, width * height / (1920 * 1080));
     this.encoding = new Map();
     this.decoding = new Map();
   }
@@ -19,7 +26,8 @@ export class VfgVideoTransport {
           const fullRange = metadata?.decoderConfig?.colorSpace?.fullRange;
           if (typeof fullRange === 'boolean') this.fullRange = fullRange;
           if (this.quantizer) {
-            const step = chunk.byteLength > vfgQuantizer.high ? 1 : chunk.byteLength < vfgQuantizer.low ? -1 : 0;
+            const bytes = chunk.byteLength / this.budget;
+            const step = bytes > vfgQuantizer.high ? 1 : bytes < vfgQuantizer.low ? -1 : 0;
             this.qp = Math.min(vfgQuantizer.max, Math.max(vfgQuantizer.min, this.qp + step));
           }
           const pending = this.encoding.get(chunk.timestamp);
@@ -33,7 +41,10 @@ export class VfgVideoTransport {
         error:error => this.close(error),
       });
       const encoder = this.encoder;
-      const config = {codec:vfgCodec, width:this.width, height:this.height, framerate:60, latencyMode:'realtime', avc:{format:'annexb'}};
+      // Windows reports its hardware H.264 encoder at 30 fps above 1080p, and asking for more falls back to
+      // OpenH264, about fifteen times slower at 4K.
+      const framerate = this.width * this.height > 1920 * 1080 ? 30 : 60;
+      const config = {codec:avcCodec(this.width, this.height), width:this.width, height:this.height, framerate, latencyMode:'realtime', avc:{format:'annexb'}};
       const quantizer = {...config, bitrateMode:'quantizer'};
       this.configured = VideoEncoder.isConfigSupported(quantizer).then(({supported}) => {
         if (encoder !== this.encoder) throw new DOMException('VFG stream reset', 'AbortError');
@@ -55,13 +66,19 @@ export class VfgVideoTransport {
         .finally(() => frame.close());
     });
   }
-  async decode(packets) {
+  async decode(packets, {copy = false} = {}) {
     if (!this.decoder) {
       this.decoder = new VideoDecoder({
         output:frame => {
-          const batch = this.decoding.get(frame.timestamp);
-          if (batch) batch.set(frame.timestamp, frame);
-          else frame.close();
+          const timestamp = frame.timestamp, batch = this.decoding.get(timestamp);
+          if (!batch) { frame.close(); return; }
+          const keep = image => {
+            if (this.decoding.get(timestamp) !== batch) { image.close(); return; }
+            batch.received.set(timestamp, image);
+            if (batch.received.size === batch.expected) batch.complete();
+          };
+          if (!batch.copy) { keep(frame); return; }
+          batch.copies.push(createImageBitmap(frame).then(keep, () => {}).finally(() => frame.close()));
         },
         error:() => {},
       });
@@ -69,17 +86,31 @@ export class VfgVideoTransport {
         ...(this.hardwareAcceleration ? {hardwareAcceleration:this.hardwareAcceleration} : {})});
     }
     const received = new Map(), stamps = [];
+    const batch = {received, expected:packets.filter(Boolean).length, copy, copies:[]};
+    const complete = new Promise(resolve => { batch.complete = () => resolve(true); });
     let key = true;
     try {
       for (const packet of packets) {
         if (!packet) { stamps.push(null); continue; }
         const timestamp = ++this.serial;
         stamps.push(timestamp);
-        this.decoding.set(timestamp, received);
+        this.decoding.set(timestamp, batch);
         this.decoder.decode(new EncodedVideoChunk({type:key ? 'key' : 'delta', timestamp, data:Uint8Array.fromBase64(packet)}));
         key = false;
       }
-      if (!key) await this.decoder.flush();
+      // A flush drains the hardware decoder and costs about as long as decoding the three 4K phases, so H.264
+      // leaves it for a batch that is late, and for every batch once three in a row are (a decoder that holds frames
+      // back). One late batch is usually the decoder starting up. AV1 keeps up to eight reference frames until a
+      // flush, and those starve the frames waiting on screen.
+      if (!key) {
+        const late = this.flush || this.lateBatches >= 3 ||
+          !await Promise.race([complete, new Promise(resolve => setTimeout(resolve, 100, false))]);
+        this.lateBatches = late ? Math.min(3, (this.lateBatches ?? 0) + 1) : 0;
+        if (late) {
+          await this.decoder.flush();
+          await Promise.all(batch.copies);
+        }
+      }
       if (stamps.some(stamp => stamp !== null && !received.has(stamp))) throw Error('Missing VFG phase');
       return stamps.map(stamp => received.get(stamp) ?? null);
     } catch (error) {
