@@ -21,6 +21,7 @@ FACTORS = (2, 4, 8)
 MAX_WIDTH, MAX_HEIGHT = 3840, 2160
 SCENE_CUT = 0.15
 RGB10, PACKED_U32, CHUNKY, CUDA_MEMORY = 13, 11, 0, 1
+IDLE_GPU_PRIORITY = 0
 
 
 class Coding(ctypes.Structure):
@@ -361,10 +362,17 @@ class GpuVideo:
         return phase_packet(self.encoder.encode(picture), key)
 
 
+@cache
+def yield_gpu():
+    # Edge must win GPU time slices to present at 240 Hz; mids are ready 65+ ms before they are due.
+    ctypes.WinDLL("gdi32").D3DKMTSetProcessSchedulingPriorityClass(c_void_p(-1), c_int(IDLE_GPU_PRIORITY))
+
+
 class GpuGraph:
     RINGS = 3
 
     def __init__(self, size, factor, video, folder, executor):
+        yield_gpu()
         self.size, self.factor, self.video, self.executor = size, factor, video, executor
         self.last_id = self.current = None
         self.generator = Generator(sdk(folder), size, factor)
