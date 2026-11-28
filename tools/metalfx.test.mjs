@@ -238,3 +238,96 @@ test('Windows VFG and DLSS move a stream with another geometry to a fresh host',
   assert.equal(ports.length, before);
   fsr.free();
 });
+
+test('Windows VFG HDR sends AV1 keyframes and shows each decoded phase at the source display size', async t => {
+  initSync({ module: readFileSync(new URL('../extension/engine/flyhigh_web_bg.wasm', import.meta.url)) });
+  const { AV1_HDR } = await import('../extension/src/videotoolbox-hdr.js');
+  const pq = {primaries:'bt2020', matrix:'bt2020-ncl', transfer:'pq', fullRange:false};
+  const space = value => ({...value, toJSON:() => value});
+  let port, decodedSpace = pq;
+  const decoders = [], encoded = [];
+  const connect = () => {
+    const listeners = [];
+    port = {sent:[], onMessage:{addListener: listener => listeners.push(listener)}, onDisconnect:{addListener() {}}, disconnect() {},
+      reply: message => listeners.forEach(listener => listener(message)),
+      postMessage(message) {
+        port.sent.push(message);
+        if (message.op === 'probe') queueMicrotask(() => port.reply({version:2, factors:[2, 4], device:'Test', jpegParts:true, hdrAv1:true}));
+      }};
+    return port;
+  };
+  class Frame {
+    constructor(source, init = {}) {
+      this.colorSpace = source.colorSpace;
+      this.displayWidth = init.displayWidth ?? source.displayWidth;
+      this.timestamp = init.timestamp ?? source.timestamp;
+      this.source = source;
+    }
+    clone() { return new Frame(this); }
+    close() { this.closed = true; }
+  }
+  class Encoder {
+    static isConfigSupported(config) { return Promise.resolve({supported:config.hardwareAcceleration === 'prefer-hardware'}); }
+    constructor({output}) { this.output = output; }
+    configure(config) { encoded.push(config); this.state = 'configured'; }
+    encode(frame, {keyFrame}) {
+      queueMicrotask(() => this.output({type:keyFrame ? 'key' : 'delta', timestamp:frame.timestamp, byteLength:1, copyTo: bytes => { bytes[0] = 7; }},
+        {decoderConfig:{codec:AV1_HDR, colorSpace:pq}}));
+    }
+    flush() { return new Promise(resolve => setTimeout(resolve)); }
+    close() { this.state = 'closed'; }
+  }
+  class Decoder {
+    static isConfigSupported() { return Promise.resolve({supported:true}); }
+    constructor({output}) { this.output = output; this.chunks = []; decoders.push(this); }
+    configure(config) { this.config = config; }
+    decode(chunk) { this.chunks.push(chunk); queueMicrotask(() => this.output(new Frame({colorSpace:decodedSpace, displayWidth:1920, timestamp:chunk.timestamp}))); }
+    flush() { return new Promise(resolve => setTimeout(resolve)); }
+    close() { this.state = 'closed'; }
+  }
+  const canvas = class { getContext() { return {drawImage() {}, getImageData: () => ({data:new Uint8ClampedArray(16 * 9 * 4)})}; } };
+  const globals = {chrome:{runtime:{connect}}, OffscreenCanvas:canvas, VideoFrame:Frame, VideoEncoder:Encoder, VideoDecoder:Decoder,
+    EncodedVideoChunk:class { constructor(init) { Object.assign(this, init); } }, MediaStreamTrackGenerator:class {}};
+  for (const [key, value] of Object.entries(globals)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, {configurable:true, value});
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
+  }
+  const base64 = {fromBase64:value => Uint8Array.from(Buffer.from(value, 'base64')), toBase64() { return Buffer.from(this).toString('base64'); }};
+  for (const [target, key] of [[Uint8Array, 'fromBase64'], [Uint8Array.prototype, 'toBase64']]) {
+    if (target[key]) continue;
+    target[key] = base64[key];
+    t.after(() => { delete target[key]; });
+  }
+  const player = await openNativePlayer('winVFG');
+  assert.equal(player.hdrFrames, true);
+  const stream = player.openStream({width:1920, height:1080, hdrTransfer:'pq'});
+  const video = {colorSpace:space(pq), displayWidth:3840, timestamp:5};
+  async function pair(first, last) {
+    stream.write(first, video);
+    stream.write(last, video);
+    stream.preparePair(first, last, 1/30, 4);
+    const pending = stream.inputs[last].mid;
+    while (port.sent.length < 2 || port.sent.at(-1).to !== stream.inputs[last].id) await new Promise(resolve => setTimeout(resolve));
+    for (let phase = 0; phase < 3; phase++) port.reply({phase, chunk:Buffer.from([phase]).toString('base64')});
+    port.reply({parts:3});
+    return pending;
+  }
+  const first = await pair(0, 1);
+  const message = port.sent.at(-1);
+  assert.equal(message.encoding, 'av1-hdr');
+  assert.deepEqual([message.jpegParts, message.transfer, message.fullRange, typeof message.previous], [true, 'pq', false, 'string']);
+  assert.deepEqual([encoded[0].codec, encoded[0].hardwareAcceleration], [AV1_HDR, 'prefer-hardware']);
+  assert.equal(await first.ready, true);
+  const decoder = decoders[0];
+  assert.deepEqual([decoder.config.codec, decoder.config.hardwareAcceleration], [AV1_HDR, undefined]);
+  assert.deepEqual(decoder.chunks.map(chunk => chunk.type), ['key', 'delta', 'delta']);
+  assert.deepEqual(first.images.map(image => [image.displayWidth, image.timestamp, image.source.closed]), Array(3).fill([3840, 0, true]));
+  assert.equal(await stream.midpoint({previous:0, current:1, t:0.5}, 0), true);
+  assert.equal(stream.outputTexture(0).displayWidth, 3840);
+  decodedSpace = {...pq, transfer:'hlg'};
+  const changed = await pair(1, 0);
+  await assert.rejects(changed.ready, /colour format/);
+  assert.equal(stream.report().hdrCodec, AV1_HDR);
+  player.free();
+});

@@ -2,7 +2,7 @@ import init, { FhPacer } from '../engine/flyhigh_web.js';
 import { CostSampler, pacerDefaults } from '../engine/adapters.js';
 import { isWindowsFG, WINDOWS_FG, maxNativeFactor } from './native-methods.js';
 import { nativeStaticDetail } from './native-static-detail.js';
-import { HdrFrameEncoder, readHdrPhase, supportsNativeHdrFrames } from './videotoolbox-hdr.js';
+import { AV1_HDR, HdrFrameEncoder, readHdrPhase, supportsHardwareAv1Hdr, supportsNativeHdrFrames } from './videotoolbox-hdr.js';
 import { VfgVideoTransport, vfgCodec } from './vfg-video.js';
 
 export function bridgeSize(w, h, quality = 480, maxQuality = 720) {
@@ -118,7 +118,7 @@ class Connection {
     if (this.closed || this.pending.length >= depth) return Promise.reject(new Error('Native host unavailable or busy'));
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.close(new Error('Native host timed out')), this.cold ? 30000 : 5000);
-      const hdr = message.encoding === 'vp9-hdr';
+      const hdr = message.encoding === 'vp9-hdr' || message.encoding === 'av1-hdr';
       const chunks = message.jpegParts || hdr ? Array.from({length:message.factor-1}, () => []) : null;
       this.pending.push({ resolve, reject, timer, chunks, hdr });
       try { this.port.postMessage(message); } catch (e) { this.close(e); }
@@ -137,13 +137,18 @@ export class NativeStream {
     this.hdrTransfer = hdrTransfer;
     this.vfgTransport = connection.vfgAvc && !hdrTransfer && !(width % 2 || height % 2)
       ? new VfgVideoTransport(width, height) : null;
-    this.hdrEncoder = hdrTransfer ? new HdrFrameEncoder(width, height) : null;
+    const av1 = !!hdrTransfer && connection.hdrAv1 === true && !(width % 2 || height % 2);
+    this.hdrEncoder = hdrTransfer ? new HdrFrameEncoder(width, height, av1 ? {codec:AV1_HDR, hardwareAcceleration:'prefer-hardware'} : {}) : null;
+    this.hdrPhases = av1 ? new VfgVideoTransport(width, height, {codec:AV1_HDR}) : null;
     this.raw = !hdrTransfer && !connection.jpegParts && width * height <= 640 * 360 && Math.max(width, height) <= 640;
     this.width = width;
     this.height = height;
-    this.detail = connection.jpegParts && Math.max(width,height) > 1280 ? nativeStaticDetail(width,height) : null;
+    this.detail = !hdrTransfer && connection.jpegParts && Math.max(width,height) > 1280 ? nativeStaticDetail(width,height) : null;
     this.openedAt = performance.now();
-    this.thumb = new OffscreenCanvas(16, 9).getContext('2d', {willReadFrequently:true});
+    // Chromium keeps canvases under 128x129 in software, where drawing a 4K HDR frame reads all of it back on the main
+    // thread (about 13 ms). A GPU canvas scales it there and reads back only the 16x9 sample.
+    this.thumb = hdrTransfer ? new OffscreenCanvas(256, 144).getContext('2d')
+      : new OffscreenCanvas(16, 9).getContext('2d', {willReadFrequently:true});
     this.inputs = [];
     this.outputs = [];
     this.phases = [];
@@ -162,6 +167,7 @@ export class NativeStream {
     this.acknowledged = null;
     this.generation = (this.generation || 0) + 1;
     this.hdrEncoder?.close();
+    this.hdrPhases?.close();
     this.vfgTransport?.close();
     if (this.hdrTransfer) {
       for (const output of this.outputs) output?.close();
@@ -189,7 +195,7 @@ export class NativeStream {
       input.color = space.toJSON();
     } else if (this.hdrTransfer || ['pq', 'hlg'].includes(space?.transfer)) {
       input.frame.close(); input.frame = null;
-      throw new Error(this.hdrTransfer ? 'VideoToolbox HDR requires a consistent BT.2020 PQ or HLG source'
+      throw new Error(this.hdrTransfer ? 'Native HDR requires a consistent BT.2020 PQ or HLG source'
         : 'This native interpolation mode requires SDR video');
     }
     if (!this.hdrTransfer) input.ctx.drawImage(input.frame, 0, 0, this.width, this.height);
@@ -243,9 +249,9 @@ export class NativeStream {
     return data;
   }
   preparePair(first, last, seconds, factor = 2) {
-    const video = this.vfgTransport;
-    const depth = video ? this.connection.depth : 1;
-    const limit = video ? depth + 1 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
+    const video = this.vfgTransport, pipelined = !!(video || this.hdrPhases);
+    const depth = pipelined ? this.connection.depth : 1;
+    const limit = pipelined ? depth + 1 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
       this.busyPairs++;
       return;
@@ -260,7 +266,7 @@ export class NativeStream {
     const pair = {from:fromId, factor, images:[]};
     this.inFlight++;
     to.mid = pair;
-    const prior = video && this.connection.replied.at(1 - depth);
+    const prior = pipelined && this.connection.replied.at(1 - depth);
     const posted = this.connection.queue.then(async () => {
       let previous, current;
       try { [previous, current] = await encoded; }
@@ -273,7 +279,8 @@ export class NativeStream {
       if (generation !== this.generation || to.mid !== pair || (video && video !== this.vfgTransport)) return null;
       const message = {op:'mid', encoding:raw ? 'rgba' : 'jpeg', width:this.width, height:this.height,
         from:fromId, to:toId, current, seconds, factor};
-      if (this.hdrTransfer) Object.assign(message, {encoding:'vp9-hdr', transfer:this.hdrTransfer, fullRange:color.fullRange});
+      if (this.hdrTransfer) Object.assign(message, {encoding:this.hdrPhases ? 'av1-hdr' : 'vp9-hdr', transfer:this.hdrTransfer, fullRange:color.fullRange});
+      if (this.hdrPhases) message.jpegParts = true;
       if (this.connection.jpegParts && Math.max(this.width, this.height) > 1280) message.jpegParts = true;
       if (video) {
         Object.assign(message, {encoding:'vfg-avc', jpegParts:true});
@@ -301,8 +308,8 @@ export class NativeStream {
     });
     // The host owns one temporal history and answers in order, so the video transport posts the next pair once
     // this one is sent and the pair depth - 1 before it has replied; the other transports wait for the reply.
-    if (video) this.connection.replied = [...this.connection.replied, transfer.then(() => {}, () => {})].slice(-2);
-    this.connection.queue = (video ? Promise.all([posted, prior]) : transfer).then(() => {}, () => { this.acknowledged = null; });
+    if (pipelined) this.connection.replied = [...this.connection.replied, transfer.then(() => {}, () => {})].slice(-2);
+    this.connection.queue = (pipelined ? Promise.all([posted, prior]) : transfer).then(() => {}, () => { this.acknowledged = null; });
     pair.ready = transfer.then(async reply => {
       if (!reply || to.mid !== pair) return false;
       if (raw && reply.rgb === null) { this.heldPhases++; return false; }
@@ -324,6 +331,8 @@ export class NativeStream {
             this.disableVideo(video);
             return false;
           }
+        } else if (this.hdrPhases) {
+          images = hdrPhaseFrames(await this.hdrPhases.decode(phases), color, displayWidth, displayHeight);
         } else {
           const decoded = await Promise.allSettled(phases.map(async data => {
             if (data === null) return null;
@@ -387,11 +396,29 @@ export class NativeStream {
       inputs:this.inputs.length, outputs:this.outputs.length, returned:this.returned, skippedBusy:this.busyPairs,
       heldPhases:this.heldPhases, lastError:this.lastError,
       staticDetail:!!this.detail, vfgAvc:!!this.vfgTransport, vfgQp:this.vfgTransport?.quantizer ? this.vfgTransport.qp : null,
-      hdrTransfer:this.hdrTransfer || null,
+      hdrTransfer:this.hdrTransfer || null, hdrCodec:this.hdrEncoder?.codec ?? null,
       presentedPhases:[...this.presented], meanRoundTripMs:this.returned ? this.totalMs / this.returned : null,
     };
   }
   free() { this.reset(); this.detail?.free(); }
+}
+
+function hdrPhaseFrames(frames, color, displayWidth, displayHeight) {
+  const images = [];
+  try {
+    for (const frame of frames) {
+      const space = frame?.colorSpace;
+      if (frame && (space.transfer !== color.transfer || space.primaries !== 'bt2020' || space.matrix !== 'bt2020-ncl' ||
+          space.fullRange !== color.fullRange)) throw new Error('Native HDR phase changed colour format');
+      images.push(frame && new VideoFrame(frame, {timestamp:0, displayWidth, displayHeight}));
+    }
+    return images;
+  } catch (error) {
+    for (const image of images) image?.close();
+    throw error;
+  } finally {
+    for (const frame of frames) frame?.close();
+  }
 }
 
 function pacerAccepts(factor) {
@@ -411,7 +438,7 @@ export async function openNativePlayer(kind) {
     if (windows && kind !== 'winFSR' && bound !== null && bound !== geometry) {
       const previous = connection;
       connection = Object.assign(new Connection(portName), {cold:true, maxFactor:previous.maxFactor,
-        jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc, depth:previous.depth});
+        jpegParts:previous.jpegParts, vfgAvc:previous.vfgAvc, hdrAv1:previous.hdrAv1, depth:previous.depth});
       connection.queue = connection.send(probe).then(() => {}, () => {});
       previous.close();
     }
@@ -429,7 +456,9 @@ export async function openNativePlayer(kind) {
     connection.depth = kind === 'winFSR' ? 3 : 2;
     connection.vfgAvc = windows && reply.vfgAvc === true && typeof VideoDecoder === 'function' &&
       typeof VideoEncoder === 'function' && (await VideoDecoder.isConfigSupported({codec:vfgCodec, optimizeForLatency:true})).supported;
-    const hdrFrames = kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames();
+    connection.hdrAv1 = windows && kind !== 'winFSR' && reply.hdrAv1 === true && connection.jpegParts &&
+      typeof MediaStreamTrackGenerator === 'function' && await supportsHardwareAv1Hdr(1920, 1080);
+    const hdrFrames = connection.hdrAv1 || (kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames());
     return {
       kind, hdrFrames, maxFactor, maxQuality:windows && reply.maxShortSide === 1080 ? 1080 : 720,
       class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,

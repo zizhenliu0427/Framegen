@@ -84,13 +84,60 @@ class Avc:
         return images
 
 
+class Av1Hdr:
+    def __init__(self, size):
+        import av
+        self.av, self.size = av, size
+        self.encoder = av.CodecContext.create("av1_nvenc", "w")
+        self.encoder.width, self.encoder.height = size
+        self.encoder.pix_fmt = "p010le"
+        self.encoder.time_base = Fraction(1, 60)
+        self.encoder.color_range, self.encoder.colorspace, self.encoder.color_trc, self.encoder.color_primaries = 1, 9, 16, 9
+        self.encoder.options = {"preset":"p2", "tune":"ull", "rc":"constqp", "qp":"20", "bf":"0", "zerolatency":"1",
+                                "forced-idr":"1", "delay":"0"}
+        self.encoder.open()
+        self.serial = 0
+
+    def encode(self, image):
+        frame = self.av.VideoFrame(*self.size, "yuv420p10le")
+        luma = (64 + np.asarray(image.convert("L"), np.uint32) * 876 // 255).astype(np.uint16)
+        for index, plane in enumerate(frame.planes):
+            view = np.ndarray((plane.height, plane.width), np.uint16, buffer=plane, strides=(plane.line_size, 2))
+            view[:] = luma if index == 0 else 512
+        frame = frame.reformat(format="p010le")
+        frame.pts, self.serial = self.serial, self.serial + 1
+        frame.pict_type = self.av.video.frame.PictureType.I
+        packets = self.encoder.encode(frame)
+        assert len(packets) == 1
+        return base64.b64encode(bytes(packets[0])).decode()
+
+    def decode(self, phases):
+        decoder = self.av.CodecContext.create("libdav1d", "r")
+        decoder.options = {"max_frame_delay":"1"}
+        images = []
+        for packet in phases:
+            if packet is None:
+                images.append(None)
+                continue
+            frames = decoder.decode(self.av.Packet(base64.b64decode(packet)))
+            assert len(frames) == 1
+            frame = frames[0]
+            assert (frame.format.name, frame.color_range, frame.colorspace, frame.color_trc, frame.color_primaries) == ("yuv420p10le", 1, 9, 16, 9)
+            plane = frame.planes[0]
+            luma = np.ndarray((plane.height, plane.width), np.uint16, buffer=plane, strides=(plane.line_size, 2))
+            images.append(Image.fromarray(((luma.astype(np.int32) - 64) * 255 // 876).clip(0, 255).astype(np.uint8)).convert("RGB"))
+        return images
+
+
 def main():
     size = (640, 360)
     pixels = np.random.default_rng(42).normal(128, 24, (36, 64)).clip(0, 255).astype(np.uint8)
     texture = Image.fromarray(pixels).resize(size, Image.Resampling.BICUBIC).convert("RGB")
     def image(index):
         return ImageChops.offset(texture, 12 * index, 4 * index)
-    for method, factor, encoding in (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"), ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc")):
+    stages = (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"),
+              ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc"), ("winVFG", 4, "av1-hdr"), ("winDLSS", 4, "av1-hdr"))
+    for method, factor, encoding in (stage for stage in stages if not sys.argv[1:] or stage[2] in sys.argv[1:]):
         with subprocess.Popen([output / "framegen-windows.exe"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
             try:
                 probe = request(process, {"op": "probe", "provider": method})
@@ -98,9 +145,13 @@ def main():
                 if encoding == "vfg-avc":
                     assert probe.get("vfgAvc")
                     avc = Avc(size)
+                if encoding == "av1-hdr":
+                    assert probe.get("hdrAv1")
+                    avc = Av1Hdr(size)
+                video = encoding in ("vfg-avc", "av1-hdr")
                 samples, spreads, messages = [], [], []
                 def encode(index):
-                    if encoding == "vfg-avc":
+                    if video:
                         return avc.encode(image(index))
                     blob = io.BytesIO()
                     image(index).save(blob, "JPEG", quality=92)
@@ -111,16 +162,18 @@ def main():
                                "current": encode(first+1)}
                     if encoding == "vfg-avc":
                         message.update(jpegParts=True, fullRange=True)
+                    if encoding == "av1-hdr":
+                        message.update(jpegParts=True, fullRange=False, transfer="pq")
                     if first in (0, 7):
                         message["previous"] = encode(first)
                     messages.append(message)
-                if encoding == "vfg-avc":
+                if video:
                     threading.Thread(target=lambda: [post(process, message) for message in messages]).start()
                 for first, message in zip((0, 1, 2, 7), messages):
-                    reply = receive(process, factor) if encoding == "vfg-avc" else request(process, message)
+                    reply = receive(process, factor) if video else request(process, message)
                     phases = [reply["jpeg"]] if factor == 2 else reply["phases"]
                     assert len(phases) == factor-1
-                    if encoding == "vfg-avc":
+                    if video:
                         frames = avc.decode(phases)
                     else:
                         frames = [Image.open(io.BytesIO(base64.b64decode(p))).convert("RGB") if p else None for p in phases]

@@ -2,9 +2,11 @@ export const vfgCodec = 'avc1.42002a';
 const vfgQuantizer = {start:24, min:16, max:36, low:100000, high:150000};
 
 export class VfgVideoTransport {
-  constructor(width, height) {
+  constructor(width, height, {codec = vfgCodec, hardwareAcceleration} = {}) {
     this.width = width;
     this.height = height;
+    this.codec = codec;
+    this.hardwareAcceleration = hardwareAcceleration;
     this.serial = 0;
     this.qp = vfgQuantizer.start;
     this.encoding = new Map();
@@ -63,7 +65,8 @@ export class VfgVideoTransport {
         },
         error:() => {},
       });
-      this.decoder.configure({codec:vfgCodec, optimizeForLatency:true});
+      this.decoder.configure({codec:this.codec, optimizeForLatency:true,
+        ...(this.hardwareAcceleration ? {hardwareAcceleration:this.hardwareAcceleration} : {})});
     }
     const received = new Map(), stamps = [];
     let key = true;

@@ -59,7 +59,8 @@ class Graph:
         rate = Fraction(1 / seconds).limit_denominator(1001)
         core = vs.core
         blank = core.std.BlankClip(width=size[0], height=size[1], length=1 << 24,
-                                   fpsnum=rate.numerator, fpsden=rate.denominator, format=vs.YUV420P8 if video else vs.RGB24)
+                                   fpsnum=rate.numerator, fpsden=rate.denominator,
+                                   format=(vs.YUV420P10 if video.transfer else vs.YUV420P8) if video else vs.RGB24)
         frames = self.frames
 
         def supply(n, f):
@@ -100,10 +101,9 @@ class Graph:
                     with frame:
                         planes = [Image.frombytes("L", self.size, bytes(frame[plane])) for plane in range(3)]
                     images.append(Image.merge("RGB", planes))
-        finally:
+        except BaseException:
             wait([image for image in images if isinstance(image, Future)])
-        if self.video:
-            images = [image and image.result() for image in images]
+            raise
         self.frames.pop(index - 1, None)
         self.index += 1
         self.last_id = current_id
@@ -190,7 +190,7 @@ class FsrPair:
 
 
 def read_requests(stdin, requests):
-    video = guidance = None
+    video = hdr = guidance = None
     fsr = False
     try:
         while header := stdin.read(4):
@@ -204,7 +204,12 @@ def read_requests(stdin, requests):
                 request = json.loads(stdin.read(length))
                 if type(request) is dict and request.get("op") == "probe":
                     fsr, guidance = request.get("provider") == "winFSR", None
-                if type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "vfg-avc":
+                if type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "av1-hdr" and not fsr:
+                    if hdr is None:
+                        from vfg_video import HdrInput
+                        hdr = HdrInput()
+                    inputs = hdr.decode(request)
+                elif type(request) is dict and request.get("op") == "mid" and request.get("encoding") == "vfg-avc":
                     if video is None:
                         from vfg_video import VfgInput
                         video = VfgInput()
@@ -246,19 +251,27 @@ def serve():
                 reply = {"device": label, "version": 2, "factors": factors, "maxShortSide":1080, "jpegParts":True}
                 if find_spec("av"):
                     reply["vfgAvc"] = True
+                    if method != "winFSR":
+                        from vfg_video import hdr_supported
+                        if hdr_supported():
+                            reply["hdrAv1"] = True
             elif request.get("op") == "mid" and method:
                 width, height, factor = (request[k] for k in ("width", "height", "factor"))
                 encoding, seconds = request["encoding"], request["seconds"]
                 if (any(type(n) is not int for n in (width, height, factor)) or min(width, height) < 1
                     or max(width, height) > 1920 or width*height > 1920*1080 or factor not in factors
-                    or encoding not in ("jpeg", "rgba", "vfg-avc") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
+                    or encoding not in ("jpeg", "rgba", "vfg-avc", "av1-hdr") or not math.isfinite(seconds) or not 0.001 <= seconds <= 10
                     or (encoding == "rgba" and (width*height > 640*360 or factor != 2))):
                     raise ValueError("Unsupported frame specification")
                 size = (width, height)
-                avc = encoding == "vfg-avc"
+                avc = encoding in ("vfg-avc", "av1-hdr")
+                transfer = request.get("transfer") if encoding == "av1-hdr" else None
                 if avc and (not request.get("jpegParts") or width%2 or height%2
                             or request.get("fullRange") not in (None, True, False)):
                     raise ValueError("Unsupported VFG transport")
+                if encoding == "av1-hdr" and (method == "winFSR" or transfer not in ("pq", "hlg")
+                                              or type(request.get("fullRange")) is not bool):
+                    raise ValueError("Unsupported HDR transport")
                 if isinstance(inputs, ImportError):
                     graph = None
                     native_out.put({"vfgAvcUnavailable":True})
@@ -268,7 +281,7 @@ def serve():
                 (sent, current), full_range = inputs if avc else ((None, None), None)
                 previous = None
                 rebuild = (not graph or graph.size != size or graph.factor != factor or bool(getattr(graph, "video", None)) != avc
-                           or (avc and graph.video.full_range != full_range))
+                           or (avc and (graph.video.full_range != full_range or graph.video.transfer != transfer)))
                 if rebuild or graph.last_id != request["from"]:
                     if rebuild:
                         graph = None
@@ -276,7 +289,7 @@ def serve():
                         if avc:
                             try:
                                 from vfg_video import VfgVideo
-                                codec = VfgVideo(size, full_range)
+                                codec = VfgVideo(size, full_range, transfer)
                             except (ImportError, RuntimeError, ValueError, OSError):
                                 native_out.put({"vfgAvcUnavailable":True})
                                 continue

@@ -1,0 +1,412 @@
+{
+ "date": "2026-11-28",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "driver": "621.24",
+ "edge": "158.0.4370.45",
+ "display_hz": 240,
+ "note": "Windows native HDR frame generation, fixed 4x (vvfg and vdlssg do not accept 8x). 4K30 PQ sources on the 240 Hz G8, Edge, visible window at 3800,0, 12 s warm-up before each 20 s window. The browser encodes each source frame as a 10-bit AV1 keyframe (av01.0.09M.10, NVENC), the host decodes it with dav1d, runs the plugin on YUV420P10 with BT.2020 PQ props, and returns three av1_nvenc P010 phases (constqp 40, first phase IDR) that the browser decodes and shows at the source display size through MediaStreamTrackGenerator. Two pairs in flight. output_fps is the HDR track's frame increase minus its dropped-frame increase over the window, as in flyhigh-hdr-240.json. pq-ramp runs decode the phases in software so the bench can read the samples back; the ramp check compares a 10-bit luma ramp against its expected codes, the level check reads two limited-range patches set to 720 and 880.",
+ "transport": {
+  "encoding": "av1-hdr",
+  "browser_input": "AV1 10-bit keyframes, prefer-hardware",
+  "host_input": "libdav1d, max_frame_delay 1",
+  "host_return": "av1_nvenc p010le, preset p2, tune ull, constqp 40",
+  "browser_phase_decode": "browser default; hardware frames have no readable format, so the level and ramp checks use prefer-software",
+  "working_size_cap": "1920x1080"
+ },
+ "runs": [
+  {
+   "method": "DLSS-G",
+   "fixture": "pq-ramp-30",
+   "working_height": 1080,
+   "phase_decode": "prefer-software",
+   "seconds": 20.0,
+   "pairs_per_s": 28.8,
+   "mids_per_s": 86.4,
+   "scheduled_sources_per_s": 28.8,
+   "presented_track_frames": 2304,
+   "dropped_track_frames": 0,
+   "output_fps": 115.19,
+   "late_fallbacks": 12,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 4.1,
+   "host_rtt_ms_p50_p90": [
+    25.8,
+    30.7
+   ],
+   "browser_decode_ms_p50": 6.0,
+   "input_kb_p50": 2.8,
+   "reply_kb_p50": 5.4,
+   "levels": [
+    [
+     719,
+     879
+    ]
+   ],
+   "ramp_p95_error_codes_max": 2.16,
+   "ramp_distinct_min": 781,
+   "ramp_uv": [
+    [
+     480,
+     552
+    ]
+   ]
+  },
+  {
+   "method": "NVIDIA VFG",
+   "fixture": "pq-ramp-30",
+   "working_height": 1080,
+   "phase_decode": "prefer-software",
+   "seconds": 20.0,
+   "pairs_per_s": 28.7,
+   "mids_per_s": 86.1,
+   "scheduled_sources_per_s": 29.1,
+   "presented_track_frames": 2298,
+   "dropped_track_frames": 0,
+   "output_fps": 114.89,
+   "late_fallbacks": 12,
+   "skipped_busy": 2,
+   "browser_encode_ms_p50": 3.8,
+   "host_rtt_ms_p50_p90": [
+    32.7,
+    37
+   ],
+   "browser_decode_ms_p50": 6.3,
+   "input_kb_p50": 2.8,
+   "reply_kb_p50": 4.8,
+   "levels": [
+    [
+     719,
+     879
+    ]
+   ],
+   "ramp_p95_error_codes_max": 2.08,
+   "ramp_distinct_min": 780,
+   "ramp_uv": [
+    [
+     480,
+     552
+    ]
+   ]
+  },
+  {
+   "method": "DLSS-G",
+   "fixture": "pq-ramp-30",
+   "working_height": 720,
+   "phase_decode": "prefer-software",
+   "seconds": 20.0,
+   "pairs_per_s": 30.0,
+   "mids_per_s": 90.0,
+   "scheduled_sources_per_s": 30.0,
+   "presented_track_frames": 2400,
+   "dropped_track_frames": 0,
+   "output_fps": 119.99,
+   "late_fallbacks": 12,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 2.6,
+   "host_rtt_ms_p50_p90": [
+    11.2,
+    12.4
+   ],
+   "browser_decode_ms_p50": 3.7,
+   "input_kb_p50": 2.0,
+   "reply_kb_p50": 3.7,
+   "levels": [
+    [
+     719,
+     879
+    ]
+   ],
+   "ramp_p95_error_codes_max": 2.29,
+   "ramp_distinct_min": 784,
+   "ramp_uv": [
+    [
+     480,
+     552
+    ]
+   ]
+  },
+  {
+   "method": "NVIDIA VFG",
+   "fixture": "pq-ramp-30",
+   "working_height": 720,
+   "phase_decode": "prefer-software",
+   "seconds": 20.0,
+   "pairs_per_s": 29.95,
+   "mids_per_s": 89.5,
+   "scheduled_sources_per_s": 30.5,
+   "presented_track_frames": 2391,
+   "dropped_track_frames": 0,
+   "output_fps": 119.54,
+   "late_fallbacks": 19,
+   "skipped_busy": 1,
+   "browser_encode_ms_p50": 2.5,
+   "host_rtt_ms_p50_p90": [
+    16.4,
+    21.7
+   ],
+   "browser_decode_ms_p50": 3.6,
+   "input_kb_p50": 2.0,
+   "reply_kb_p50": 3.0,
+   "levels": [
+    [
+     719,
+     879
+    ]
+   ],
+   "ramp_p95_error_codes_max": 2.12,
+   "ramp_distinct_min": 788,
+   "ramp_uv": [
+    [
+     480,
+     552
+    ]
+   ]
+  },
+  {
+   "method": "DLSS-G",
+   "fixture": "pq-bosphorus-30-80",
+   "working_height": 1080,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 28.75,
+   "mids_per_s": 86.2,
+   "scheduled_sources_per_s": 28.7,
+   "presented_track_frames": 2298,
+   "dropped_track_frames": 3,
+   "output_fps": 114.75,
+   "late_fallbacks": 7,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 5.0,
+   "host_rtt_ms_p50_p90": [
+    31.9,
+    38.9
+   ],
+   "browser_decode_ms_p50": 7.7,
+   "input_kb_p50": 137.3,
+   "reply_kb_p50": 248.8
+  },
+  {
+   "method": "NVIDIA VFG",
+   "fixture": "pq-bosphorus-30-80",
+   "working_height": 1080,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 29.95,
+   "mids_per_s": 90.0,
+   "scheduled_sources_per_s": 30.0,
+   "presented_track_frames": 2400,
+   "dropped_track_frames": 2,
+   "output_fps": 119.89,
+   "late_fallbacks": 12,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 4.0,
+   "host_rtt_ms_p50_p90": [
+    31.4,
+    34.4
+   ],
+   "browser_decode_ms_p50": 8.0,
+   "input_kb_p50": 137.3,
+   "reply_kb_p50": 223.5
+  },
+  {
+   "method": "DLSS-G",
+   "fixture": "pq-bosphorus-30-80",
+   "working_height": 720,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 30.0,
+   "mids_per_s": 90.0,
+   "scheduled_sources_per_s": 30.0,
+   "presented_track_frames": 2400,
+   "dropped_track_frames": 0,
+   "output_fps": 119.99,
+   "late_fallbacks": 12,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 3.3,
+   "host_rtt_ms_p50_p90": [
+    15.3,
+    19.1
+   ],
+   "browser_decode_ms_p50": 6.2,
+   "input_kb_p50": 60.9,
+   "reply_kb_p50": 137.8
+  },
+  {
+   "method": "NVIDIA VFG",
+   "fixture": "pq-bosphorus-30-80",
+   "working_height": 720,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 28.95,
+   "mids_per_s": 86.5,
+   "scheduled_sources_per_s": 29.4,
+   "presented_track_frames": 2312,
+   "dropped_track_frames": 1,
+   "output_fps": 115.54,
+   "late_fallbacks": 28,
+   "skipped_busy": 1,
+   "browser_encode_ms_p50": 3.9,
+   "host_rtt_ms_p50_p90": [
+    24.0,
+    29.5
+   ],
+   "browser_decode_ms_p50": 7.2,
+   "input_kb_p50": 61.0,
+   "reply_kb_p50": 127.6
+  },
+  {
+   "method": "DLSS-G",
+   "fixture": "pq-bosphorus-30-4",
+   "working_height": 1080,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 28.85,
+   "mids_per_s": 86.7,
+   "scheduled_sources_per_s": 28.9,
+   "presented_track_frames": 2313,
+   "dropped_track_frames": 1,
+   "output_fps": 115.59,
+   "late_fallbacks": 12,
+   "skipped_busy": 0,
+   "browser_encode_ms_p50": 4.0,
+   "host_rtt_ms_p50_p90": [
+    31.3,
+    38.7
+   ],
+   "browser_decode_ms_p50": 7.4,
+   "input_kb_p50": 133.7,
+   "reply_kb_p50": 201.9
+  },
+  {
+   "method": "NVIDIA VFG",
+   "fixture": "pq-bosphorus-30-4",
+   "working_height": 1080,
+   "phase_decode": "browser default (hardware)",
+   "seconds": 20.0,
+   "pairs_per_s": 28.6,
+   "mids_per_s": 85.8,
+   "scheduled_sources_per_s": 29.8,
+   "presented_track_frames": 2294,
+   "dropped_track_frames": 5,
+   "output_fps": 114.43,
+   "late_fallbacks": 12,
+   "skipped_busy": 6,
+   "browser_encode_ms_p50": 4.1,
+   "host_rtt_ms_p50_p90": [
+    35.1,
+    44
+   ],
+   "browser_decode_ms_p50": 8.4,
+   "input_kb_p50": 133.8,
+   "reply_kb_p50": 186.3
+  }
+ ],
+ "fixes": [
+  {
+   "change": "host packs phases into P010 with numpy instead of swscale yuv420p10le -> p010le (bit-identical)",
+   "host_pipe_pairs_per_s": {
+    "before": [
+     43.7,
+     44.2
+    ],
+    "after": [
+     62.3,
+     61.5
+    ]
+   },
+   "host_pipe_latency_ms_p50": {
+    "before": [
+     44.4,
+     44.0
+    ],
+    "after": [
+     32.0,
+     31.7
+    ]
+   },
+   "host_pipe_note": "Real host over stdin/stdout, 160 Bosphorus PQ pairs at 1080p 4x, two in flight, pairs/s over the last 140",
+   "live_vfg_bosphorus_80_1080_pairs_per_s": {
+    "before": [
+     21.6,
+     20.72,
+     20.31,
+     21.2,
+     21.19
+    ],
+    "after": [
+     29.2,
+     27.59,
+     24.4,
+     23.84
+    ]
+   }
+  },
+  {
+   "change": "the 16x9 motion sample of a 4K HDR source frame is drawn on a 256x144 GPU canvas instead of a software 16x9 canvas",
+   "main_thread_ms_p50_p90": {
+    "before": [
+     12.6,
+     14.9
+    ],
+    "after": [
+     1.7,
+     4.4
+    ]
+   },
+   "track_write_gaps_ms_bins": [
+    "<2",
+    "2-4.17",
+    "4.17-7",
+    "7-10",
+    "10-14",
+    ">=14"
+   ],
+   "track_write_gaps_vfg_bosphorus_80_720": {
+    "before": [
+     599,
+     599,
+     338,
+     720,
+     5,
+     920
+    ],
+    "after": [
+     5,
+     41,
+     284,
+     2436,
+     280,
+     166
+    ]
+   },
+   "dropped_track_frames_vfg_bosphorus_80_720_20s": {
+    "before": [
+     251,
+     273,
+     221
+    ],
+    "after": [
+     0
+    ]
+   }
+  }
+ ],
+ "tried": [
+  {
+   "change": "three HDR pairs in flight",
+   "result": "25.93 and 29.53 pairs/s on Bosphorus 80M 1080p with 44 and 26 late fallbacks against 26.7-28.3 at two; kept two"
+  },
+  {
+   "change": "software phase decode on Bosphorus 80M 1080p",
+   "result": "browser decode 32.6 ms median against 9-11 ms in hardware, 19-22 pairs/s"
+  }
+ ],
+ "flyhigh_hdr_240_reference": {
+  "record": "flyhigh-hdr-240.json",
+  "factor": 8,
+  "pq-ramp-30_1080_output_fps": 239.5,
+  "pq-ramp-30_720_output_fps": 239.56,
+  "pq-bosphorus-30-80_1080_output_fps": 239.11,
+  "pq-bosphorus-30-4_1080_output_fps": 238.51
+ }
+}
