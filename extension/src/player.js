@@ -129,7 +129,7 @@ export class Player {
         this.nativeCalibrationFailed = false;
         this.overlay.hideInstant();
       }
-      this.resetPipeline('source change', true);
+      this.resetPipeline('source change', true, event.type === 'seeking');
     };
     this.onRateChange = () => this.resetPipeline('rate change', false);
   }
@@ -505,10 +505,13 @@ export class Player {
     this.cadence = new DuplicateCadence();
   }
 
-  // A seek, a new source, a rate change: forget the pushed frames and the output grid.
-  resetPipeline(reason, hideCanvas) {
+  // A seek, a new source, a rate change: forget the pushed frames and the output grid. A seek in the same source
+  // keeps the overlay geometry, which would otherwise reset the pipeline again on the next frame, and what native
+  // Auto learned: starting over at 4x let the restart's busy pairs read as missing headroom and stepped 4K down to
+  // 1440p for half a minute.
+  resetPipeline(reason, hideCanvas, sameSource = false) {
     const now = performance.now();
-    this.resetSlots();
+    this.resetSlots(sameSource && isNativeBackend(this.backend?.kind) && this.cfg.factor === 'auto');
     this.poolDims = null;
     if (this.stream) { try { this.stream.reset(); } catch (e) { log('stream reset', e); } }
     if (this.pacer) {
@@ -518,7 +521,7 @@ export class Player {
     }
     if (hideCanvas) {
       this.overlay.hideInstant();
-      this.overlay.resetGeometry();
+      if (!sameSource) this.overlay.resetGeometry();
     }
     if (this.cfg.debug) log('pipeline reset:', reason);
   }

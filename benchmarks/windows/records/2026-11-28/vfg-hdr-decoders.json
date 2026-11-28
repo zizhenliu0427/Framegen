@@ -8,7 +8,34 @@
  "change": "HDR AV1 phases decode on three VideoDecoders used in turn per pair (each pair starts with a key frame) instead of one decoder flushed after every pair. flush = previous path; single = one decoder, no flush; rotate3 = this change.",
  "finding": "An Edge trace of 2160p PQ 8x showed CrGpuMain re-running D3D11 decoder Initialize about twice and CreatePictureBuffers once per pair (about 13 picture buffers each): Edge rebuilds the hardware decoder and its picture pool after every flush.",
  "rejected": {
-  "single_decoder_without_flush": "10-bit phases stay in the decoder pool while they wait on screen; at 1080 8x one pool ran out, decode stalled and the run ended with 2 pairs returned and 858 skipped as busy. At 2160 8x it ran but reached 24.9 pairs/s."
+  "single_decoder_without_flush": "10-bit phases stay in the decoder pool while they wait on screen; at 1080 8x one pool ran out, decode stalled and the run ended with 2 pairs returned and 858 skipped as busy. At 2160 8x it ran but reached 24.9 pairs/s.",
+  "hdr_async_sample_after_rotation": {
+   "method": "128x72 2D thumbnail canvas per input, read through the WebGL2 pixel-pack buffer and fence",
+   "seconds": 25,
+   "sync": {
+    "pairs_per_second": 29.8,
+    "mids_per_second": 207,
+    "track_fps": 234.3,
+    "dropped_source_frames": 0,
+    "history_breaks": 6
+   },
+   "async": [
+    {
+     "pairs_per_second": 28.04,
+     "mids_per_second": 190.1,
+     "track_fps": 219.1,
+     "dropped_source_frames": 22,
+     "history_breaks": 31
+    },
+    {
+     "pairs_per_second": 28.39,
+     "mids_per_second": 194,
+     "track_fps": 223.2,
+     "dropped_source_frames": 17,
+     "history_breaks": 28
+    }
+   ]
+  }
  },
  "vram": "nvidia-smi peak during 20 s 2160p PQ 8x: flush 12206 MiB, rotate3 12197 MiB (idle 6289 MiB).",
  "checks": "node --test tools/*.test.mjs 141 pass; native/windows/smoke.py vfg-avc av1-hdr pass (PQ and HLG 4x/8x slots in order).",

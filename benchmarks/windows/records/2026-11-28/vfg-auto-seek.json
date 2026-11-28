@@ -1,0 +1,81 @@
+{
+ "date": "2026-11-28",
+ "gpu": "RTX 5090",
+ "driver": "621.24",
+ "edge": "158.0.4370.45",
+ "display_hz": 240,
+ "setup": "Visible muted Edge, fullscreen 4K canvas at 0,0 on the 240 Hz HDR display, winVFG GPU host at IDLE GPU priority, Auto with a 2160p cap. Both clips are 40 s 3840x2160 30 fps and loop (the <video loop> seek fires seeking) about 34 s into the window. PQ: Bosphorus PQ AV1-in-MP4 80 Mb/s; SDR: first 40 s of long-4k.mp4 (stream copy).",
+ "change": "A seek in the same source keeps native Auto limits (loadLimit, qualityLimit, display limit) and the overlay geometry. before = previous player.js, after = this change.",
+ "finding": "Console logging showed two resets per loop: the seeking reset, then layoutOverlay seeing the geometry that the seeking reset had cleared and resetting again with a fresh policy. Auto restarted at 4x and the restart's busy pairs (16 of 49 sources in the first window) read as missing headroom, which stepped 2160p down to 1440p.",
+ "counters": "timeline = work height/factor@media second per one-second sample; mids = accepted intermediate presentations; distinct = sources + mids per second; track_fps = (presented - dropped) video track frames per second.",
+ "runs": [
+  {
+   "clip": "pq",
+   "version": "before",
+   "seconds": 60,
+   "draws": {
+    "sources": 1739,
+    "repeats": 4,
+    "mids": 10486
+   },
+   "dropped_source_frames": 13,
+   "samples_below_2160p8": 19,
+   "mids_per_second": 174.8,
+   "distinct_per_second": 203.7,
+   "presented_track_frames": 12229,
+   "dropped_track_frames": 196,
+   "track_fps": 200.5,
+   "timeline": "2160/4@7 2160/8@8 2160/8@9 2160/8@10 2160/8@11 2160/8@12 2160/8@13 2160/8@14 2160/8@15 2160/8@16 2160/8@17 2160/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26 2160/8@27 2160/8@28 2160/8@29 2160/8@30 2160/8@31 2160/8@32 2160/8@33 2160/8@34 2160/8@35 2160/8@36 2160/8@37 2160/8@38 2160/8@39 2160/8@0 2160/4@1 1440/4@2 1440/4@3 1440/4@4 1440/4@5 1440/4@6 1440/4@7 1440/4@8 1440/4@9 1440/4@10 1440/8@11 1440/8@12 1440/8@13 1440/8@14 1440/8@15 1440/8@16 1440/8@17 1440/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26"
+  },
+  {
+   "clip": "pq",
+   "version": "after",
+   "seconds": 60.001,
+   "draws": {
+    "sources": 1744,
+    "repeats": 2,
+    "mids": 11980
+   },
+   "dropped_source_frames": 1,
+   "samples_below_2160p8": 1,
+   "mids_per_second": 199.7,
+   "distinct_per_second": 228.7,
+   "presented_track_frames": 13726,
+   "dropped_track_frames": 141,
+   "track_fps": 226.4,
+   "timeline": "2160/4@7 2160/8@8 2160/8@9 2160/8@10 2160/8@11 2160/8@12 2160/8@13 2160/8@14 2160/8@15 2160/8@16 2160/8@17 2160/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26 2160/8@27 2160/8@28 2160/8@29 2160/8@30 2160/8@31 2160/8@32 2160/8@33 2160/8@34 2160/8@35 2160/8@36 2160/8@37 2160/8@38 2160/8@39 2160/8@40 2160/8@1 2160/8@2 2160/8@3 2160/8@4 2160/8@5 2160/8@6 2160/8@7 2160/8@8 2160/8@9 2160/8@10 2160/8@11 2160/8@12 2160/8@13 2160/8@14 2160/8@15 2160/8@16 2160/8@17 2160/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26"
+  },
+  {
+   "clip": "sdr",
+   "version": "before",
+   "seconds": 55.002,
+   "draws": {
+    "sources": 1572,
+    "repeats": 251,
+    "mids": 9517
+   },
+   "dropped_source_frames": 19,
+   "samples_below_2160p8": 18,
+   "mids_per_second": 173,
+   "distinct_per_second": 201.6,
+   "timeline": "2160/8@7 2160/8@8 2160/8@9 2160/8@10 2160/8@11 2160/8@12 2160/8@13 2160/8@14 2160/8@15 2160/8@16 2160/8@17 2160/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26 2160/8@27 2160/8@28 2160/8@29 2160/8@30 2160/8@31 2160/8@32 2160/8@33 2160/8@34 2160/8@35 2160/8@36 2160/8@37 2160/8@38 2160/8@39 2160/8@40 2160/4@1 2160/4@2 1440/4@3 1440/4@3 1440/4@4 1440/4@5 1440/4@6 1440/4@7 1440/4@8 1440/4@9 1440/8@10 1440/8@11 1440/8@12 1440/8@13 1440/8@14 1440/8@15 1440/8@16 1440/8@17 2160/8@18 2160/8@19 2160/8@20"
+  },
+  {
+   "clip": "sdr",
+   "version": "after",
+   "seconds": 55.001,
+   "draws": {
+    "sources": 1608,
+    "repeats": 298,
+    "mids": 10822
+   },
+   "dropped_source_frames": 8,
+   "samples_below_2160p8": 13,
+   "mids_per_second": 196.8,
+   "distinct_per_second": 226,
+   "timeline": "2160/8@7 2160/8@8 2160/8@9 2160/8@10 2160/8@11 2160/8@12 2160/8@13 2160/8@14 2160/8@15 2160/8@16 2160/8@17 2160/8@18 2160/8@19 2160/8@20 2160/8@21 2160/8@22 2160/8@23 2160/8@24 2160/8@25 2160/8@26 2160/8@27 2160/8@28 2160/8@29 2160/8@30 2160/8@31 2160/8@32 2160/8@33 2160/8@34 2160/8@35 2160/8@36 2160/8@37 2160/8@38 2160/8@39 2160/8@40 2160/8@1 2160/8@2 2160/8@3 2160/8@4 2160/8@5 2160/8@6 2160/8@7 2160/8@8 1440/8@9 1440/8@10 1440/8@11 1440/8@12 1440/8@13 1440/8@14 1440/8@15 1440/8@16 1440/8@17 1440/8@18 1440/8@19 1440/8@20 1440/8@21"
+  }
+ ],
+ "notes": "The SDR after run stepped down 8 s after the loop, when the host returned 20 pairs in one second; that is a separate stall. Two 70 s SDR Auto runs without a seek showed it once (media 51-52 s, 21 pairs/s, stepped down) and not at all (230.5 distinct/s, lowest second 23 pairs). GPU clocks, power and clock-event reasons stayed unchanged through those dips. A fixed 2160p 8x SDR run sampled per second never fell below 28 pairs/s.",
+ "checks": "node --test tools/*.test.mjs 142 pass; the bench seek-resume check passed in every run."
+}

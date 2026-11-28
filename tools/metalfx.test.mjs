@@ -334,6 +334,21 @@ test('the player applies automatic display and FPS caps to the native scheduler 
   assert.deepEqual([player.pacerOptions().mode, player.pacerOptions().queueCapacity], [{factor:8}, 64]);
 });
 
+test('a seek keeps native Auto limits and the overlay geometry while a new source resets both', () => {
+  const player = Object.create(Player.prototype);
+  player.settings = {cfg:{factor:'auto'}};
+  player.backend = {kind:'winVFG'};
+  let geometryResets = 0;
+  player.overlay = {hideInstant() {}, resetGeometry() { geometryResets++; }};
+  player.metalAutoRate = new NativeAutoRate(2160);
+  player.metalAutoRate.loadLimit = 8;
+  player.metalAutoFactor = 8;
+  player.resetPipeline('source change', true, true);
+  assert.deepEqual([player.metalAutoFactor, player.metalAutoRate.loadLimit, player.metalAutoRate.baseline, geometryResets], [8, 8, null, 0]);
+  player.resetPipeline('source change', true);
+  assert.deepEqual([player.metalAutoFactor, player.metalAutoRate, geometryResets], [undefined, undefined, 1]);
+});
+
 test('Windows VFG and DLSS move a stream with another geometry to a fresh host unless it resizes in place', async t => {
   initSync({ module: readFileSync(new URL('../extension/engine/flyhigh_web_bg.wasm', import.meta.url)) });
   const ports = [];
