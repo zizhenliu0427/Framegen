@@ -174,6 +174,17 @@ test('HDR motion samples distinguish compressed duplicate noise from a moving th
   assert.equal(stream.classify(0, 1).max, 200 / 765);
 });
 
+test('SDR motion samples read back asynchronously classify like synchronous ones', async () => {
+  const still = new Uint8ClampedArray(16 * 9 * 4).fill(40), cut = still.map(() => 220);
+  const stream = Object.assign(Object.create(NativeStream.prototype), {connection:{resizable:true},
+    inputs:[{sample:Promise.resolve(still)}, {sample:cut}, {sample:still}]});
+  const pending = stream.classify(0, 1);
+  assert.ok(pending instanceof Promise);
+  assert.deepEqual(await pending, stream.classify(2, 1));
+  assert.equal((await pending).kind, 'cut');
+  assert.equal((await stream.classify(0, 2)).mean, 0);
+});
+
 test('resizing the native stream serializes access to the host and ignores the old reply', async () => {
   let complete, notified;
   const started = new Promise(resolve => { notified = resolve; });

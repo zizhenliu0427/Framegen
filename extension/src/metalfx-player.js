@@ -1,6 +1,7 @@
 import init, { FhPacer } from '../engine/flyhigh_web.js';
 import { CostSampler, pacerDefaults } from '../engine/adapters.js';
 import { isWindowsFG, WINDOWS_FG, maxNativeFactor } from './native-methods.js';
+import { MotionSampler } from './motion-sampler.js';
 import { nativeStaticDetail } from './native-static-detail.js';
 import { AV1_HDR, HdrFrameEncoder, readHdrPhase, supportsHardwareAv1Hdr, supportsNativeHdrFrames } from './videotoolbox-hdr.js';
 import { VfgVideoTransport, vfgCodec } from './vfg-video.js';
@@ -153,6 +154,7 @@ export class NativeStream {
     // A tiny software canvas can read a whole 4K frame back on the main thread before scaling it.
     this.thumb = hdrTransfer || (connection.resizable && this.vfgTransport) ? new OffscreenCanvas(256, 144).getContext('2d')
       : new OffscreenCanvas(16, 9).getContext('2d', {willReadFrequently:true});
+    this.sampler = !hdrTransfer && connection.resizable && this.vfgTransport ? MotionSampler.create(16, 9) : null;
     this.inputs = [];
     this.outputs = [];
     this.phases = [];
@@ -217,10 +219,10 @@ export class NativeStream {
         input.frame = null;
       }
     }
-    const hdrMotion = this.hdrTransfer && this.connection.resizable;
-    const sampleWidth = hdrMotion ? 128 : 16, sampleHeight = hdrMotion ? 72 : 9;
-    this.thumb.drawImage(this.hdrTransfer ? input.frame : input.canvas, 0, 0, sampleWidth, sampleHeight);
-    input.sample = this.thumb.getImageData(0, 0, sampleWidth, sampleHeight).data;
+    if (this.sampler) {
+      const {canvas} = input;
+      input.sample = this.sampler.sample(canvas).then(data => data ?? (this.sampler = null, this.readSample(canvas)));
+    } else input.sample = this.readSample(this.hdrTransfer ? input.frame : input.canvas);
     input.encoded = null;
     this.releasePair(input);
     input.sequence = ++this.serial;
@@ -241,8 +243,18 @@ export class NativeStream {
       this.releasePair(input);
     }
   }
+  readSample(image) {
+    const hdrMotion = this.hdrTransfer && this.connection.resizable;
+    const sampleWidth = hdrMotion ? 128 : 16, sampleHeight = hdrMotion ? 72 : 9;
+    this.thumb.drawImage(image, 0, 0, sampleWidth, sampleHeight);
+    return this.thumb.getImageData(0, 0, sampleWidth, sampleHeight).data;
+  }
   classify(first, last) {
     const a = this.inputs[first].sample, b = this.inputs[last].sample;
+    if (a instanceof Promise || b instanceof Promise) return Promise.all([a, b]).then(([a, b]) => this.compare(a, b));
+    return this.compare(a, b);
+  }
+  compare(a, b) {
     const histogram = this.hdrTransfer && this.connection.resizable ? (this.motionHistogram ??= new Uint16Array(766)) : null;
     histogram?.fill(0);
     let total = 0, peak = 0;
@@ -453,7 +465,7 @@ export class NativeStream {
       presentedPhases:[...this.presented], meanRoundTripMs:this.returned ? this.totalMs / this.returned : null,
     };
   }
-  free() { this.reset(); this.detail?.free(); }
+  free() { this.reset(); this.detail?.free(); this.sampler?.free(); }
 }
 
 function hdrPhaseFrames(frames, color, displayWidth, displayHeight) {

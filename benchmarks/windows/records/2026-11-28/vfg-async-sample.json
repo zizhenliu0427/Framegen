@@ -1,0 +1,167 @@
+{
+ "date": "2026-11-28",
+ "gpu": "RTX 5090",
+ "driver": "621.24",
+ "edge": "158.0.4370.45",
+ "display_hz": 240,
+ "setup": "Visible muted Edge, fullscreen 4K canvas at 0,0 on the 240 Hz HDR display, winVFG GPU host at IDLE GPU priority. SDR: Bosphorus long-4k.mp4 3840x2160 30 fps.",
+ "change": "SDR motion thumbnails are read through a WebGL2 pixel-pack buffer and fence (extension/src/motion-sampler.js) instead of 2D getImageData. sync = previous getImageData path.",
+ "finding": "An Edge trace of 2160p SDR 8x showed CrGpuMain RasterDecoderImpl::DoReadbackARGBImagePixelsINTERNAL 30 times a second, 240 ms per second in total and up to 12.7 ms each. Replacing the sample with constant data gave 4143 mids in 20 s.",
+ "parity": "70 Bosphorus frames seeked across 63 s plus one synthetic cut, drawn to a 3840x2160 canvas: async and getImageData 16x9 samples were identical (max channel difference 0); async round trip about 5.2 ms.",
+ "counters": "mids = accepted intermediate presentations; distinct = sources + mids per second.",
+ "rejected": {
+  "decode_without_imagebitmap_copy": "hardware decoder lends 15-22 frames; holding them stalled the host at 22 pairs/s"
+ },
+ "runs": [
+  {
+   "transfer": "sdr",
+   "res": 2160,
+   "factor": 8,
+   "sample": "sync",
+   "seconds": 60.001,
+   "draws": {
+    "sources": 1780,
+    "repeats": 49,
+    "mids": 10639
+   },
+   "presented_by_phase": [
+    1786,
+    1788,
+    1788,
+    1762,
+    1672,
+    230,
+    1613
+   ],
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.9,
+   "mids_per_second": 177.3,
+   "distinct_per_second": 207
+  },
+  {
+   "transfer": "sdr",
+   "res": 2160,
+   "factor": 8,
+   "sample": "async",
+   "seconds": 60.01,
+   "draws": {
+    "sources": 1786,
+    "repeats": 153,
+    "mids": 12374
+   },
+   "presented_by_phase": [
+    1769,
+    1769,
+    1774,
+    1768,
+    1764,
+    1765,
+    1765
+   ],
+   "dropped_source_frames": 0,
+   "pairs_per_second": 29.64,
+   "mids_per_second": 206.2,
+   "distinct_per_second": 236
+  },
+  {
+   "transfer": "sdr",
+   "res": 1440,
+   "factor": 8,
+   "sample": "sync",
+   "seconds": 20.001,
+   "draws": {
+    "sources": 596,
+    "repeats": 7,
+    "mids": 4168
+   },
+   "presented_by_phase": [
+    597,
+    598,
+    598,
+    597,
+    595,
+    593,
+    590
+   ],
+   "dropped_source_frames": 1,
+   "pairs_per_second": 30,
+   "mids_per_second": 208.4,
+   "distinct_per_second": 238.2
+  },
+  {
+   "transfer": "sdr",
+   "res": 1440,
+   "factor": 8,
+   "sample": "async",
+   "seconds": 20.001,
+   "draws": {
+    "sources": 599,
+    "repeats": 0,
+    "mids": 4194
+   },
+   "presented_by_phase": [
+    600,
+    599,
+    600,
+    600,
+    599,
+    598,
+    598
+   ],
+   "dropped_source_frames": 0,
+   "pairs_per_second": 30,
+   "mids_per_second": 209.7,
+   "distinct_per_second": 239.6
+  },
+  {
+   "transfer": "sdr",
+   "res": 1080,
+   "factor": 8,
+   "sample": "sync",
+   "seconds": 20.001,
+   "draws": {
+    "sources": 597,
+    "repeats": 0,
+    "mids": 4192
+   },
+   "presented_by_phase": [
+    599,
+    599,
+    600,
+    599,
+    600,
+    599,
+    596
+   ],
+   "dropped_source_frames": 0,
+   "pairs_per_second": 30.05,
+   "mids_per_second": 209.6,
+   "distinct_per_second": 239.4
+  },
+  {
+   "transfer": "sdr",
+   "res": 1080,
+   "factor": 8,
+   "sample": "async",
+   "seconds": 20.001,
+   "draws": {
+    "sources": 599,
+    "repeats": 0,
+    "mids": 4200
+   },
+   "presented_by_phase": [
+    600,
+    600,
+    600,
+    600,
+    600,
+    600,
+    600
+   ],
+   "dropped_source_frames": 0,
+   "pairs_per_second": 30,
+   "mids_per_second": 210,
+   "distinct_per_second": 239.9
+  }
+ ]
+}
