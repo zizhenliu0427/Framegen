@@ -85,14 +85,17 @@ class Avc:
 
 
 class Av1Hdr:
-    def __init__(self, size):
+    def __init__(self, size, transfer="pq", full_range=False):
         import av
         self.av, self.size = av, size
+        self.color_range = 2 if full_range else 1
+        self.transfer = {"pq":16, "hlg":18}[transfer]
+        self.black, self.span = (0, 1023) if full_range else (64, 876)
         self.encoder = av.CodecContext.create("av1_nvenc", "w")
         self.encoder.width, self.encoder.height = size
         self.encoder.pix_fmt = "p010le"
         self.encoder.time_base = Fraction(1, 60)
-        self.encoder.color_range, self.encoder.colorspace, self.encoder.color_trc, self.encoder.color_primaries = 1, 9, 16, 9
+        self.encoder.color_range, self.encoder.colorspace, self.encoder.color_trc, self.encoder.color_primaries = self.color_range, 9, self.transfer, 9
         self.encoder.options = {"preset":"p2", "tune":"ull", "rc":"constqp", "qp":"20", "bf":"0", "zerolatency":"1",
                                 "forced-idr":"1", "delay":"0"}
         self.encoder.open()
@@ -100,7 +103,7 @@ class Av1Hdr:
 
     def encode(self, image):
         frame = self.av.VideoFrame(*self.size, "yuv420p10le")
-        luma = (64 + np.asarray(image.convert("L"), np.uint32) * 876 // 255).astype(np.uint16)
+        luma = (self.black + np.asarray(image.convert("L"), np.uint32) * self.span // 255).astype(np.uint16)
         for index, plane in enumerate(frame.planes):
             view = np.ndarray((plane.height, plane.width), np.uint16, buffer=plane, strides=(plane.line_size, 2))
             view[:] = luma if index == 0 else 512
@@ -122,10 +125,10 @@ class Av1Hdr:
             frames = decoder.decode(self.av.Packet(base64.b64decode(packet)))
             assert len(frames) == 1
             frame = frames[0]
-            assert (frame.format.name, frame.color_range, frame.colorspace, frame.color_trc, frame.color_primaries) == ("yuv420p10le", 1, 9, 16, 9)
+            assert (frame.format.name, frame.color_range, frame.colorspace, frame.color_trc, frame.color_primaries) == ("yuv420p10le", self.color_range, 9, self.transfer, 9)
             plane = frame.planes[0]
             luma = np.ndarray((plane.height, plane.width), np.uint16, buffer=plane, strides=(plane.line_size, 2))
-            images.append(Image.fromarray(((luma.astype(np.int32) - 64) * 255 // 876).clip(0, 255).astype(np.uint8)).convert("RGB"))
+            images.append(Image.fromarray(((luma.astype(np.int32) - self.black) * 255 // self.span).clip(0, 255).astype(np.uint8)).convert("RGB"))
         return images
 
 
@@ -136,8 +139,11 @@ def main():
     def image(index):
         return ImageChops.offset(texture, 12 * index, 4 * index)
     stages = (("winVFG", 4, "jpeg"), ("winVFG", 4, "vfg-avc"), ("winVFG", 8, "vfg-avc"), ("winDLSS", 4, "jpeg"), ("winDLSS", 4, "vfg-avc"),
-              ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc"), ("winVFG", 4, "av1-hdr"), ("winDLSS", 4, "av1-hdr"))
-    for method, factor, encoding in (stage for stage in stages if not sys.argv[1:] or stage[2] in sys.argv[1:]):
+              ("winFSR", 2, "jpeg"), ("winFSR", 2, "vfg-avc"), ("winVFG", 4, "av1-hdr"), ("winVFG", 8, "av1-hdr"),
+              ("winVFG", 8, "av1-hdr", "hlg"), ("winDLSS", 4, "av1-hdr"))
+    for method, factor, encoding, *variant in (stage for stage in stages if not sys.argv[1:] or stage[2] in sys.argv[1:]):
+        transfer = variant[0] if variant else "pq"
+        full_range = transfer == "hlg"
         with subprocess.Popen([output / "framegen-windows.exe"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
             try:
                 probe = request(process, {"op": "probe", "provider": method})
@@ -147,7 +153,7 @@ def main():
                     avc = Avc(size)
                 if encoding == "av1-hdr":
                     assert probe.get("hdrAv1")
-                    avc = Av1Hdr(size)
+                    avc = Av1Hdr(size, transfer, full_range)
                 video = encoding in ("vfg-avc", "av1-hdr")
                 samples, spreads, messages = [], [], []
                 def encode(index):
@@ -163,7 +169,7 @@ def main():
                     if encoding == "vfg-avc":
                         message.update(jpegParts=True, fullRange=True)
                     if encoding == "av1-hdr":
-                        message.update(jpegParts=True, fullRange=False, transfer="pq")
+                        message.update(jpegParts=True, fullRange=full_range, transfer=transfer)
                     if first in (0, 7):
                         message["previous"] = encode(first)
                     messages.append(message)
@@ -192,9 +198,16 @@ def main():
                         spreads.append(ImageStat.Stat(frame.crop((24, 24, 616, 336))).stddev[1] / ImageStat.Stat(image(first).crop((24, 24, 616, 336))).stddev[1])
                     samples.append(closest)
                 spread = round(sum(spreads) / len(spreads), 3)
-                print(method, encoding, "closest source-timeline slots", samples, "contrast ratio", spread, flush=True)
+                print(method, encoding, *variant, "closest source-timeline slots", samples, "contrast ratio", spread, flush=True)
                 assert samples == [list(range(1, factor))] * len(samples), "Incorrect or held interpolation phase"
                 assert 0.9 < spread < 1.06, "Interpolated frames changed the source range"
+                if full_range:
+                    try:
+                        request(process, {**messages[-1], "fullRange":False})
+                    except RuntimeError as error:
+                        assert "declared format" in str(error)
+                    else:
+                        raise AssertionError("Accepted a conflicting HDR range declaration")
             finally:
                 process.stdin.close()
 

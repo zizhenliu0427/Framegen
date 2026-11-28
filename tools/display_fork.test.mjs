@@ -34,6 +34,26 @@ test('full refresh can schedule 240 fps on a 240 Hz clock', () => {
   assert.equal(displayPlan(240, true).output_hz, 240);
 });
 
+test('the bundled pacer schedules every eighth of a native 30 fps pair', () => {
+  const pacer = new FhPacer({mode:{factor:8}, delayFloorMs:160, queueCapacity:64, limitToDisplay:false});
+  const phases = new Set();
+  try {
+    for (let tick = 0; tick < 240 * 4; tick++) {
+      const now = tick * 1000 / 240;
+      for (const stage of ['pair', 'mid', 'present']) pacer.costSample(now, stage, 0.05);
+      const requests = tick % 8 === 0 ? pacer.sourceFrame(now, {
+        id:(tick / 8) % 16, ptsMs:now, kind:'motion', motion:1, skipped:0,
+      }) : [];
+      for (const r of [...requests, ...pacer.tick(now).generate]) {
+        if (tick >= 240) phases.add(r.t);
+        pacer.generated(now, r.id, r.id);
+      }
+    }
+    assert.equal(pacer.factor(), 8);
+    assert.deepEqual([...phases].sort(), [1,2,3,4,5,6,7].map(k => k / 8));
+  } finally { pacer.free(); }
+});
+
 test('the Mac HDR anchor shares the isolated control layer and disappears on stop', async t => {
   const element = () => ({
     style: { setProperty() {} },

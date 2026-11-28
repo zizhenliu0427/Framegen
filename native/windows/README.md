@@ -5,7 +5,7 @@
 | 菜单 | 浏览器与滤镜共用的后端 | 已接入倍率 |
 |---|---|---|
 | DLSS-G | `vs-framegen` v0.2.2 的 `vdlssg` 和随包 `dlss45` 第三方兼容运行时 | 2×、4× |
-| NVIDIA VFG | Edge 走 [nvvfx.py](nvvfx.py)：用同一安装包随附的 NVIDIA Video Effects 运行时，NVDEC、CUDA、NVENC 全程在显存，最大 4K。mpv、JPEG 回退和自检不通过时用同版本 `vvfg` | 2×、4×；宿主支持 8×，网页受 pacer 限制 |
+| NVIDIA VFG | Edge 通过 [nvvfx.py](nvvfx.py) 调用 NVIDIA Video Effects，NVDEC、CUDA、NVENC 在显存中处理最高 4K 的视频。mpv 和 JPEG 回退使用 `vvfg` | Edge GPU 宿主支持 2×、4×、8×，桌面启动器支持 2×、4× |
 | FSR 3.1 | FidelityFX SDK v1.1.4 的 AMD 签名 DX12 DLL。OpenCV DIS 从视频估计当前帧到上一帧的运动，深度取常量 | 2× |
 
 ## 安装与使用
@@ -21,7 +21,7 @@
 - **桌面**。运行 `output/windows/Framegen.exe`。WinUI 3 的「本地视频」页可选算法和倍率，再用文件选择器打开视频。「浏览器扩展」页显示本机 Edge 主机的注册状态。GUI 和命令行使用同一个 mpv 启动脚本。其他 VapourSynth 宿主可通过 `providers.interpolate(clip, method, factor, plugin_folder)` 获取视频节点。
 - **桌面自适应**。默认选「自动」，根据片源帧率、播放速度和显示刷新率选择原帧、2× 或 4×。持续掉帧或播放进度落后时先降低插帧工作尺寸，再降低倍率。播放稳定后逐步恢复。Auto 初始短边上限为 1080，原帧保留源分辨率。固定倍率使用源分辨率。FSR 的上限为 2×。
 - **Edge**：加载本仓库 `extension/`，重载扩展并刷新视频页。在 **Picture → Interpolation method** 选择 Windows 项。注册默认根据本地解压目录计算扩展 ID；如果 Edge 的实际 ID 不同，向安装脚本传 `-ExtensionId`。移动仓库后需要重新注册。
-- **浏览器画质**。NVIDIA VFG 的 GPU 宿主支持最长边 3840、最短边上限 2160 的工作尺寸，可选「极致 · 1440p」和「4K · 2160p」。4K30 片源在 4K 工作尺寸、固定 4× 下满速，见[交接记录](../../docs/handoff-2026-11-27.md)「VFG 的 GPU 宿主」一节。其他 Windows 方法支持最长边 1920、最短边上限 1080 的工作尺寸。Ultra 可用到 1080p，High 上限为 720p。1080p 的 JPEG 回复按相位分块发送，单条消息低于 1 MiB。WebGL 2 可用时，从前后原帧恢复稳定区域的颜色和纹理。网页 Auto 会按显示上限、迟到和排队情况调节倍率及工作尺寸。1080p 固定 4× 更依赖本机传输速度。实测范围为可读取的 SDR 视频。
+- **浏览器画质**。NVIDIA VFG 可选 1080p、1440p 和 2160p 工作尺寸。RTX 5090 搭配 240 Hz 显示器实播 4K30 SDR，1080p 和 1440p 工作尺寸在 60 秒内均接近每秒 210 张插帧，原帧保留 4K。2160p 工作尺寸下，4× 可跑满，8× 吞吐见[固定倍率、HDR 和自适应实测](../../docs/handoff-2026-11-28.md)。网页 Auto 根据显示上限、宿主繁忙程度和呈现情况调整倍率与工作尺寸。SDR 的 JPEG 回退最高 1080p、4×。保留 HDR 色彩时使用 10 位 AV1。
 
 ```powershell
 .\native\windows\play-mpv.ps1 'D:\Videos\clip.mkv'

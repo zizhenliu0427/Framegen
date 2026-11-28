@@ -12,8 +12,10 @@ import { WINDOWS_FG, isWindowsFG, maxNativeFactor } from '../../../extension/src
 const [clip, backend, report, resolution = '720', canvas = '4k', rate = 'fixed'] = process.argv.slice(2);
 const binaries = { videoToolbox: 'metalfx/framegen-videotoolbox', metal: 'metalfx/framegen-metalfx', imageio: 'metalfx-research/vt-imageio', turbo: 'metalfx-research/vt-turbo' };
 const pure = ['flyhigh', 'flow', 'flowWebGL'].includes(backend), windows = isWindowsFG(backend), onWindows = process.platform === 'win32';
-if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !['288', '360', '480', '720', ...(pure || windows ? ['1080'] : [])].includes(resolution) || !['4k', 'hd'].includes(canvas) || !['fixed','auto','2', ...(pure ? ['hz'] : [])].includes(rate)) {
-  throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2|hz]');
+const sizes = ['288', '360', '480', '720', ...(pure || windows ? ['1080'] : []), ...(backend === 'winVFG' ? ['1440','2160'] : [])];
+const rates = ['fixed','auto','2', ...(pure ? ['hz'] : []), ...(backend === 'winVFG' ? ['4','8'] : [])];
+if (!clip || !(pure || windows || Object.hasOwn(binaries, backend)) || !report || !sizes.includes(resolution) || !['4k', 'hd'].includes(canvas) || !rates.includes(rate)) {
+  throw Error('Usage: node playback.mjs clip.mp4 backend report.json [resolution] [4k|hd] [fixed|auto|2|4|8|hz]');
 }
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ext = await realpath(join(root, 'extension'));
@@ -33,10 +35,10 @@ const hdrLevels = process.env.FRAMEGEN_BENCH_HDR_LEVELS?.split(',').map(Number);
 const levelsRange = process.env.FRAMEGEN_BENCH_HDR_RANGE || 'limited';
 if (!['full','limited'].includes(levelsRange)) throw Error('Expected full or limited HDR fixture range');
 if (hdrLevels && (!hdrTransfer || hdrLevels.length !== 2 || !hdrLevels.every(Number.isFinite))) throw Error('Expected two HDR luma codes');
-if (hdrTransfer && ((!pure && backend !== 'videoToolbox') || !['pq','hlg'].includes(hdrTransfer))) throw Error('HDR requires flyhigh, flow, flowWebGL or videoToolbox and pq or hlg');
+if (hdrTransfer && ((!pure && !['videoToolbox','winVFG','winDLSS'].includes(backend)) || !['pq','hlg'].includes(hdrTransfer))) throw Error('Unsupported HDR backend or transfer function');
 if (!(sampleSeconds >= 1 && sampleSeconds <= 300)) throw Error('Expected a 1–300 second sample');
 const config = { token, checkAlternation:process.env.FRAMEGEN_BENCH_HDR_ALTERNATION === '1', expected: pure ? '' : windows ? WINDOWS_FG[backend] : backend === 'metal' ? 'Apple' : 'VideoToolbox',
-  method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'hz' ? 'hz' : rate === 'auto' ? 'auto' : rate === '2' ? 2 : maxNativeFactor(backend), res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange, saveTrace };
+  method: pure || windows || backend === 'videoToolbox' ? backend : 'metalFX', factor: rate === 'fixed' ? maxNativeFactor(backend) : Number(rate) || rate, res: Number(resolution), canvas4k: canvas === '4k', sampleSeconds, measureCapture, checkMotion, checkRamp, hdrTransfer, hdrLevels, levelsRange, saveTrace };
 
 async function measure({ token, expected, method, factor, res, canvas4k, sampleSeconds, measureCapture, checkMotion, checkRamp, checkAlternation, hdrTransfer, hdrLevels, levelsRange, saveTrace }) {
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -65,8 +67,10 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     for (let i = 0; i < 20; i++) { try { await request('ping'); break; } catch {} }
     await document.querySelector('video').play();
     await sleep(200);
+    const nativeVfg = method === 'winVFG';
     const settings = {fgMethod:method, res, canvas4k, factor, limitToDisplay:factor === 'auto' || factor === 'hz',
-      duplicateFrames:factor === 'hz' ? 'auto' : 'off', ...(hdrTransfer ? {nativeHdr:'real'} : measureCapture ? {nativeHdr:'off'} : {})};
+      ...(nativeVfg ? {rtxVideo:'off', sr:false, fillDisplay:true} : {}),
+      duplicateFrames:factor === 'hz' || nativeVfg ? 'auto' : 'off', ...(hdrTransfer ? {nativeHdr:'real'} : measureCapture ? {nativeHdr:'off'} : {})};
     await request('configure', settings);
     const device = await request('prepare');
     if (!device.gpu?.includes(expected)) throw Error('Unexpected host: ' + JSON.stringify(device));
@@ -76,9 +80,10 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       source.currentTime = 0; await seek;
     }
     await request('start');
+    if (nativeVfg) await request('measureNativeDraws');
     await sleep(5500);
     if (measureCapture) await request('measureCapture');
-    const firstQuality = measureCapture && source.getVideoPlaybackQuality();
+    const firstQuality = (measureCapture || nativeVfg) && source.getVideoPlaybackQuality();
     const first = await request('snapshot');
     const start = performance.now();
     const startMedia = source.currentTime;
@@ -93,13 +98,24 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       try {
         const state = await request('snapshot');
         samples.push({ms:performance.now()-start, pool:state.status.pool, factor:state.status.factor, rate:state.status.rateLabel,
-          mids:state.status.pacer?.counters.presented_mids, returned:state.stream?.returned});
+          mids:state.nativeDraws?.mids ?? state.status.pacer?.counters.presented_mids, returned:state.stream?.returned,
+          sourceHz:state.status.pacer?.source_hz, displayHz:state.status.pacer?.display?.display_hz,
+          delayMs:state.status.pacer?.delay_ms, mediaTime:source.currentTime});
       } catch {}
     }, 1000);
     await sleep(sampleSeconds * 1000);
     clearInterval(timer);
     const last = await request('snapshot');
     const seconds = (performance.now() - start) / 1000;
+    const draws = nativeVfg ? Object.fromEntries(Object.entries(last.nativeDraws).map(([key, value]) =>
+      [key, value - first.nativeDraws[key]])) : null;
+    const playback = nativeVfg ? {draws, media_start_s:startMedia, media_end_s:source.currentTime, pool:last.status.pool,
+      source_frames:source.getVideoPlaybackQuality().totalVideoFrames-firstQuality.totalVideoFrames,
+      dropped_source_frames:source.getVideoPlaybackQuality().droppedVideoFrames-firstQuality.droppedVideoFrames} : {};
+    const hdrPlayback = hdrTransfer && last.status.hdrVideo && first.status.hdrVideo ? {
+      hdrVideo:last.status.hdrVideo, presented_track_frames:last.status.hdrVideo.frames-first.status.hdrVideo.frames,
+      dropped_track_frames:last.status.hdrVideo.droppedFrames-first.status.hdrVideo.droppedFrames,
+    } : {};
     if (measureCapture) {
       const times = (await request('captureTimes')).sort((a,b) => a-b);
       if (!times.length || last.errors.length || last.status.fgMethod !== method ||
@@ -134,7 +150,8 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     }
     if (hdrTransfer && (!last.stream || last.stream.hdrTransfer !== hdrTransfer ||
         last.status.hdrVideo?.transfer !== hdrTransfer || !(last.status.hdrVideo.frames > first.status.hdrVideo?.frames))) {
-      throw Error('HDR video track failed: ' + JSON.stringify({errors:last.errors, stream:last.stream, track:last.status.hdrVideo}));
+      throw Error('HDR video track failed: ' + JSON.stringify({errors:last.errors, stream:last.stream, track:last.status.hdrVideo,
+        playback, mediaReady:source.readyState, paused:source.paused, counters:last.status.pacer?.counters, samples}));
     }
     if (saveTrace) trace = await request('trace');
     const measured = hdrLevels ? await request('hdrLevels', {checkRamp, sourceFull:levelsRange === 'full'}) : null;
@@ -161,7 +178,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     const completed = last.stream.returned - first.stream.returned;
     const phases = last.stream.presentedPhases?.map((n, i) => n - first.stream.presentedPhases[i]);
     if (!['flyhigh', 'flow', 'flowWebGL'].includes(method) && (last.errors.length || first.stream.lastError || last.stream.lastError || (factor === 'auto' ? !samples.some((s,i) => i && s.mids > samples[i-1].mids) :
-      (completed <= 0 || mids <= 0 || (!hdrTransfer && phases.reduce((a,b) => a + b, 0) !== mids) ||
+      (completed <= 0 || mids <= 0 || (!hdrTransfer && phases.reduce((a,b) => a + b, 0) !== (draws?.mids ?? mids)) ||
        (hdrTransfer && !phases.some(Boolean)))) ||
         [first, last].some(s => (factor !== 'auto' && Math.abs(s.status.pool.height-res)>1) || s.status.fgMethod !== method))) {
       throw Error('Incomplete sample: ' + JSON.stringify({ phases, completed, mids, errors: last.errors, stream:last.stream,
@@ -173,14 +190,19 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       video.currentTime = Math.max(0, video.currentTime - 3);
       await seeked;
       const afterSeek = await request('snapshot');
-      const presented = state => state.stream?.presentedHdrMids ?? state.stream?.presentedPhases?.reduce((total, value) => total + value, 0) ?? 0;
+      const presented = state => state.nativeDraws?.mids ?? state.stream?.presentedHdrMids ?? state.stream?.presentedPhases?.reduce((total, value) => total + value, 0) ?? 0;
       let resumed = false;
       for (let attempt = 0; attempt < 12 && !resumed; ++attempt) {
         await sleep(250);
         const current = await request('snapshot');
         resumed = current.status.hdrVideo?.transfer === hdrTransfer && presented(current) > presented(afterSeek);
       }
-      if (!resumed) throw Error('HDR interpolation did not resume after seek');
+      if (!resumed) {
+        const state = await request('snapshot');
+        throw Error('HDR interpolation did not resume after seek: '+JSON.stringify({media:video.currentTime,
+          paused:video.paused, ready:video.readyState, errors:state.errors, rate:state.status.rateLabel,
+          draws:state.nativeDraws, afterDraws:afterSeek.nativeDraws, stream:state.stream, playback, samples}));
+      }
     }
     await request('stop');
     if (hdrTransfer) {
@@ -205,15 +227,15 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
       return;
     }
     if (factor === 'auto') {
-      await submit({device, res, canvas4k, seconds, factor, samples, first:first.stream, last:last.stream});
+      await submit({device, res, canvas4k, seconds, factor, samples, ...playback, ...hdrPlayback, first:first.stream, last:last.stream});
       return;
     }
     const sourceTicks = last.status.pacer.counters.presented_sources-first.status.pacer.counters.presented_sources;
-    await submit({ device, res, canvas4k, factor, seconds, completed, completed_pairs_per_second: completed / seconds,
+    await submit({ device, res, canvas4k, factor, seconds, completed, completed_pairs_per_second: completed / seconds, ...playback,
       ...(hdrTransfer ? {scheduled_sources:sourceTicks} : {presented_sources:sourceTicks}),
       presented_intermediates: phases.reduce((total, value) => total + value, 0), presented_by_phase: phases, callback_hz: last.status.browserCallbackHz,
       first: first.stream, last: last.stream, counters: last.status.pacer.counters,
-      ...(hdrTransfer ? {hdrVideo:last.status.hdrVideo, presented_track_frames:last.status.hdrVideo.frames-first.status.hdrVideo.frames, measured} : {}) });
+      ...(hdrTransfer ? {...hdrPlayback, measured} : {}) });
   } catch (err) { await submit({ error: String(err) }); }
 }
 
@@ -243,7 +265,8 @@ const server = createServer(async (req, res) => {
     stream.pipe(res);
   } else if (req.url === `/?framegenProductBench=1&framegenBenchToken=${token}`) {
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end(`<video autoplay muted loop style="width:${!visible ? '3840px' : resolution === '1080' ? '1920px' : '1280px'};height:auto" src="/clip.mp4"></video><script>(${measure})(${JSON.stringify(config)})</script>`);
+    const width = !visible || (backend === 'winVFG' && canvas === '4k') ? 3840 : resolution === '1080' ? 1920 : 1280;
+    res.end(`<style>body{margin:0}</style><video autoplay muted loop style="width:${width}px;height:auto" src="/clip.mp4"></video><script>(${measure})(${JSON.stringify(config)})</script>`);
   } else res.writeHead(404).end();
 });
 const profile = await mkdtemp(join(tmpdir(), 'framegen-vt-playback-'));
@@ -262,7 +285,8 @@ try {
     [...(process.env.FRAMEGEN_BENCH_EDGE_ARGS?.split(' ').filter(Boolean) ?? []), ...(visible ? [] : ['--headless=new','--fake-vsync-rate=120']),
       ...(visible && process.env.FRAMEGEN_BENCH_POSITION ? ['--window-position=' + process.env.FRAMEGEN_BENCH_POSITION, '--disable-backgrounding-occluded-windows',
         '--disable-renderer-backgrounding', '--disable-features=CalculateNativeWinOcclusion'] : []), '--mute-audio', '--enable-gpu', onWindows ? '--use-angle=d3d11' : '--use-angle=metal', '--force-device-scale-factor=1',
-      visible ? '--window-size=1440,900' : '--window-size=3880,2250', '--no-first-run', '--disable-sync', '--disable-background-networking', '--autoplay-policy=no-user-gesture-required',
+      ...(visible && backend === 'winVFG' && canvas === '4k' ? ['--start-fullscreen', '--window-size=3840,2160']
+        : [visible ? '--window-size=1440,900' : '--window-size=3880,2250']), '--no-first-run', '--disable-sync', '--disable-background-networking', '--autoplay-policy=no-user-gesture-required',
       '--user-data-dir=' + profile, '--disable-extensions-except=' + ext, '--load-extension=' + ext,
       `http://127.0.0.1:${server.address().port}/?framegenProductBench=1&framegenBenchToken=${token}`], { stdio: 'ignore' });
   exited = new Promise(resolve => edge.once('close', resolve));

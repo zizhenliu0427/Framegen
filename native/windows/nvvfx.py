@@ -258,13 +258,14 @@ class Generator:
 
 
 class GpuFrame:
-    def __init__(self, frame):
+    def __init__(self, frame, color=None):
         (self.luma, self.luma_pitch, self.bits, luma), (self.chroma, self.chroma_pitch, bits, chroma) = \
             (device_plane(plane) for plane in frame.planes)
         if bits != self.bits:
             raise ValueError("Mismatched CUDA frame planes")
         self.frame, self.capsules = frame, (luma, chroma)
-        self.colorspace, self.color_range, self.color_trc = frame.colorspace, frame.color_range, frame.color_trc
+        color = frame if color is None else color
+        self.colorspace, self.color_range, self.color_trc = color.colorspace, color.color_range, color.color_trc
 
     def release(self):
         self.frame = self.capsules = None
@@ -272,7 +273,7 @@ class GpuFrame:
 
 class GpuInput:
     def __init__(self, hdr):
-        self.hdr, self.decoder, self.size = hdr, None, None
+        self.hdr, self.decoder, self.parser, self.size = hdr, None, None, None
 
     def decode(self, request):
         size, full_range = (request["width"], request["height"]), request.get("fullRange")
@@ -283,7 +284,7 @@ class GpuInput:
             frames = [self.frame(request[key], size) if request.get(key) is not None else None
                       for key in ("previous", "current")]
         except Exception:
-            self.decoder = None
+            self.decoder = self.parser = None
             raise
         if frames[1] is None:
             raise ValueError("Missing VFG input")
@@ -308,16 +309,25 @@ class GpuInput:
                 self.decoder = av.CodecContext.create("av1_cuvid", "r", hwaccel=hardware)
                 self.decoder.format = VideoFormat("p010le", *size)
                 self.decoder.flags |= av.codec.context.Flags.low_delay
+                self.parser = av.CodecContext.create("av1", "r")
             else:
                 self.decoder = av.CodecContext.create("h264", "r", hwaccel=hardware)
                 self.decoder.thread_count = 1
             self.size = size
-        frames = self.decoder.decode(av.Packet(base64.b64decode(data, validate=True)))
+        payload = base64.b64decode(data, validate=True)
+        if self.parser is not None:
+            packets = self.parser.parse(payload)
+            if len(packets) != 1:
+                raise ValueError("Expected one AV1 input frame")
+            packet = packets[0]
+        else:
+            packet = av.Packet(payload)
+        frames = self.decoder.decode(packet)
         if len(frames) != 1 or (frames[0].width, frames[0].height) != size or frames[0].format.name != "cuda":
             raise ValueError("Invalid VFG input frame")
         if not self.hdr:
             verify_layout(self.decoder)
-        return GpuFrame(frames[0])
+        return GpuFrame(frames[0], self.parser)
 
 
 class GpuVideo:

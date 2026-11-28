@@ -32,15 +32,16 @@ export class NativeAutoRate {
     this.baseline = null;
   }
 
-  update(now, ceiling, counters, busyPairs, maxQuality) {
+  update(now, ceiling, counters, busyPairs, maxQuality, presentedMids = null) {
     const factor = Math.min(ceiling, this.loadLimit);
     const current = {
       now, factor, sources:counters.sources, requests:counters.requests,
-      late:counters.late_fallbacks, busy:busyPairs,
+      late:counters.late_fallbacks, busy:busyPairs, presentedMids,
     };
     const last = this.baseline;
     if (!last || last.factor !== factor || now - last.now > 4000 || current.sources < last.sources ||
-        current.requests < last.requests || current.busy < last.busy || current.late < last.late) {
+        current.requests < last.requests || current.busy < last.busy || current.late < last.late ||
+        (presentedMids == null) !== (last.presentedMids == null) || presentedMids < last.presentedMids) {
       this.baseline = current;
       this.recoveryWindows = 0;
       return factor;
@@ -52,14 +53,17 @@ export class NativeAutoRate {
       this.recoveryWindows = 0;
       return factor;
     }
-    const misses = Math.max((current.late - last.late) / Math.max(requests, 1), (current.busy - last.busy) / sources);
+    const missedMids = presentedMids != null && factor === 8 && requests > 0 ? 1 - (presentedMids - last.presentedMids) / requests : 0;
+    const misses = Math.max((current.late - last.late) / Math.max(requests, 1), (current.busy - last.busy) / sources, missedMids);
     const quality = Math.min(maxQuality, this.qualityLimit);
-    if (factor > 1 && misses > 0.18) {
+    const needsHeadroom = presentedMids != null && ceiling === 8 && factor < ceiling && quality > QUALITY_STEPS[0] && misses >= 0.05;
+    if (factor > 1 && (misses > 0.18 || needsHeadroom)) {
       if (quality > QUALITY_STEPS[0]) this.qualityLimit = QUALITY_STEPS.findLast(step => step < quality);
       else this.loadLimit = factor / 2;
       this.recoveryWindows = 0;
       this.baseline = null;
-      this.requiredWindows = Math.min(12, this.requiredWindows + 1);
+      this.requiredWindows = presentedMids != null && factor === 8 && quality > 1440
+        ? Math.min(60, Math.max(20, this.requiredWindows * 2)) : Math.min(12, this.requiredWindows + 1);
     } else if ((factor < ceiling || quality < maxQuality) && misses < 0.05) {
       if (++this.recoveryWindows >= this.requiredWindows) {
         if (factor < ceiling) this.loadLimit = factor * 2;
@@ -146,9 +150,8 @@ export class NativeStream {
     this.height = height;
     this.detail = !hdrTransfer && connection.jpegParts && Math.max(width,height) > 1280 ? nativeStaticDetail(width,height) : null;
     this.openedAt = performance.now();
-    // Chromium keeps canvases under 128x129 in software, where drawing a 4K HDR frame reads all of it back on the main
-    // thread (about 13 ms). A GPU canvas scales it there and reads back only the 16x9 sample.
-    this.thumb = hdrTransfer ? new OffscreenCanvas(256, 144).getContext('2d')
+    // A tiny software canvas can read a whole 4K frame back on the main thread before scaling it.
+    this.thumb = hdrTransfer || (connection.resizable && this.vfgTransport) ? new OffscreenCanvas(256, 144).getContext('2d')
       : new OffscreenCanvas(16, 9).getContext('2d', {willReadFrequently:true});
     this.inputs = [];
     this.outputs = [];
@@ -174,7 +177,7 @@ export class NativeStream {
       for (const output of this.outputs) output?.close();
       this.outputs.fill(null);
     }
-    for (const input of this.inputs) { input.frame?.close(); this.releasePair(input); input.frame = input.encoded = null; }
+    for (const input of this.inputs) { input.frame?.close(); this.releasePair(input); input.frame = input.anchor = input.encoded = null; }
   }
   addInput() {
     if (this.hdrTransfer) return this.inputs.push({}) - 1;
@@ -183,9 +186,9 @@ export class NativeStream {
   }
   addOutput() { return this.outputs.push(this.hdrTransfer ? null : new OffscreenCanvas(this.width, this.height)) - 1; }
   nextInput(inUse) { return this.inputs.findIndex((_, i) => i !== this.latest && !inUse.includes(i)); }
-  inputTexture(i) { return this.inputs[i].frame ?? this.inputs[i].canvas; }
+  inputTexture(i) { return this.inputs[i].anchor ?? this.inputs[i].frame ?? this.inputs[i].canvas; }
   outputTexture(i) { return this.outputs[i]; }
-  write(i, video) {
+  write(i, video, copyAnchor = false) {
     if (video.mediaKeys) throw new Error('Native interpolation requires readable, unprotected video');
     const input = this.inputs[i];
     input.frame?.close();
@@ -199,25 +202,64 @@ export class NativeStream {
       throw new Error(this.hdrTransfer ? 'Native HDR requires a consistent BT.2020 PQ or HLG source'
         : 'This native interpolation mode requires SDR video');
     }
-    if (!this.hdrTransfer) input.ctx.drawImage(input.frame, 0, 0, this.width, this.height);
-    if (!this.hdrTransfer && input.frame.displayWidth === this.width && input.frame.displayHeight === this.height) {
-      input.frame.close();
-      input.frame = null;
+    if (!this.hdrTransfer) {
+      input.ctx.drawImage(input.frame, 0, 0, this.width, this.height);
+      const {displayWidth, displayHeight} = input.frame;
+      const sameSize = displayWidth === this.width && displayHeight === this.height;
+      if (copyAnchor && this.vfgTransport && !sameSize) {
+        if (input.anchor?.width !== displayWidth || input.anchor.height !== displayHeight) {
+          input.anchor = new OffscreenCanvas(displayWidth, displayHeight);
+        }
+        input.anchor.getContext('2d', {alpha:false}).drawImage(input.frame, 0, 0);
+      } else input.anchor = null;
+      if (sameSize || input.anchor) {
+        input.frame.close();
+        input.frame = null;
+      }
     }
-    this.thumb.drawImage(this.hdrTransfer ? input.frame : input.canvas, 0, 0, 16, 9);
-    input.sample = this.thumb.getImageData(0, 0, 16, 9).data;
+    const hdrMotion = this.hdrTransfer && this.connection.resizable;
+    const sampleWidth = hdrMotion ? 128 : 16, sampleHeight = hdrMotion ? 72 : 9;
+    this.thumb.drawImage(this.hdrTransfer ? input.frame : input.canvas, 0, 0, sampleWidth, sampleHeight);
+    input.sample = this.thumb.getImageData(0, 0, sampleWidth, sampleHeight).data;
     input.encoded = null;
     this.releasePair(input);
-    input.id = this.session + '/' + ++this.serial;
+    input.sequence = ++this.serial;
+    input.id = this.session + '/' + input.sequence;
+  }
+  discardSource(slot) {
+    const input = this.inputs[slot];
+    input.frame?.close();
+    input.frame = null;
+  }
+  releasePresentedSources(slot) {
+    if (!this.hdrPhases || !this.connection.resizable) return;
+    const sequence = this.inputs[slot].sequence;
+    for (const input of this.inputs) {
+      if (input === this.inputs[this.latest] || !(input.sequence < sequence)) continue;
+      input.frame?.close();
+      input.frame = null;
+      this.releasePair(input);
+    }
   }
   classify(first, last) {
     const a = this.inputs[first].sample, b = this.inputs[last].sample;
+    const histogram = this.hdrTransfer && this.connection.resizable ? (this.motionHistogram ??= new Uint16Array(766)) : null;
+    histogram?.fill(0);
     let total = 0, peak = 0;
     for (let i = 0; i < a.length; i += 4) {
       const d = Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]);
       total += d; peak = Math.max(peak, d);
+      if (histogram) histogram[d]++;
     }
-    const mean = total / (16 * 9 * 765);
+    const samples = a.length / 4;
+    if (histogram) {
+      let outliers = Math.floor(samples / 1000);
+      while (peak > 0 && histogram[peak] <= outliers) {
+        outliers -= histogram[peak];
+        peak--;
+      }
+    }
+    const mean = total / (samples * 765);
     return { kind: mean > 90/765 ? 'cut' : 'motion', mean, max:peak/765, motion:mean*255 };
   }
   push(i) { this.latest = i; return {}; }
@@ -251,6 +293,8 @@ export class NativeStream {
   }
   preparePair(first, last, seconds, factor = 2) {
     const video = this.vfgTransport, pipelined = !!(video || this.hdrPhases);
+    if (!pipelined && this.connection.resizable && (factor > 4 || Math.max(this.width, this.height) > 1920 ||
+        this.width * this.height > 1920 * 1080)) return;
     const depth = pipelined ? this.connection.depth : 1;
     const limit = pipelined ? depth + 1 : factor > 2 && this.connection.jpegParts && Math.max(this.width, this.height) > 1280 ? 1 : 2;
     if (this.inFlight >= limit) {
@@ -369,6 +413,7 @@ export class NativeStream {
   disableVideo(video) {
     if (video !== this.vfgTransport) return;
     this.vfgTransport = null;
+    if (this.connection.resizable) this.connection.vfgAvc = false;
     this.acknowledged = null;
     video.close();
   }
@@ -394,6 +439,11 @@ export class NativeStream {
     return true;
   }
   didPresentOutput(out) { this.presented[this.phases[out] * (this.presented.length + 1) - 1]++; }
+  releaseOutput(out) {
+    if (!this.hdrPhases || !this.connection.resizable) return;
+    this.outputs[out]?.close();
+    this.outputs[out] = null;
+  }
   report() {
     return {
       inputs:this.inputs.length, outputs:this.outputs.length, returned:this.returned, skippedBusy:this.busyPairs,
@@ -465,6 +515,7 @@ export async function openNativePlayer(kind) {
     const hdrFrames = connection.hdrAv1 || (kind === 'videoToolbox' && reply.hdrVP9 === true && await supportsNativeHdrFrames());
     return {
       kind, hdrFrames, maxFactor, maxQuality:windows && HOST_SIDES.includes(reply.maxShortSide) ? reply.maxShortSide : 720,
+      get jpegOnly() { return kind === 'winVFG' && connection.resizable && !connection.vfgAvc; },
       class:windows ? WINDOWS_FG[kind] : kind === 'videoToolbox' ? 'VideoToolbox' : 'MetalFX', name:reply.device, f16:false, timestamps:false,
       adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
       createPacer:options => new FhPacer({...pacerDefaults(), ...options}),

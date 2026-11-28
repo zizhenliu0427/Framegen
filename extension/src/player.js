@@ -305,6 +305,7 @@ export class Player {
     const spec = { width, height, fgMethod: c.fgMethod || 'flyhigh', res: c.res, repair: this.repairLevel(), render: c.renderCubic ? 'bicubic' : 'bilinear',
       guard: !!c.guard, video: this.videoMode(), anime: !!c.anime, filterDuplicates: c.duplicateFrames !== 'off', tune: null };
     if (spec.fgMethod === 'flowWebGL') spec.webglMotion720 = !!c.webglMotion720;
+    if (this.nativeJpegOnly) spec.nativeJpeg = true;
     if (this.nativeHdrTrack) {
       spec.hdrTransfer = this.nativeSource;
       if (this.engineHdrMethod) spec.video = false;
@@ -313,7 +314,11 @@ export class Player {
     return spec;
   }
 
-  nativeMaxFactor() { return Math.min(maxNativeFactor(this.cfg.fgMethod), this.backend?.maxFactor ?? 4); }
+  get nativeJpegOnly() { return this.backend?.jpegOnly && !this.nativeHdrTrack; }
+  get nativeQualityLimit() { return Math.min(this.backend?.maxQuality ?? 720, this.nativeJpegOnly ? 1080 : Infinity); }
+  nativeMaxFactor() {
+    return Math.min(maxNativeFactor(this.cfg.fgMethod), this.backend?.maxFactor ?? 4, this.nativeJpegOnly ? 4 : 8);
+  }
 
   nativeFactor() {
     const max = this.nativeMaxFactor();
@@ -340,13 +345,15 @@ export class Player {
           if (ceiling === factor && report.source_hz * factor > cap + 0.01) ceiling /= 2;
         }
       }
-      const hostLimit = this.backend?.maxQuality ?? 720;
+      const hostLimit = this.nativeQualityLimit;
       this.metalAutoRate ??= new NativeAutoRate(hostLimit);
       const maxQuality = Math.min(hostLimit, this.cfg.res, ...this.wantedPoolDims());
       const warming = isWindowsFG(this.backend?.kind) && now-this.stream.openedAt < 4000 &&
         (this.stream.firstReplyAt == null || now-this.stream.firstReplyAt < 800);
       this.metalAutoFactor = warming ? Math.min(ceiling, this.metalAutoRate.loadLimit) :
-        this.metalAutoRate.update(now, ceiling, report.counters, this.stream.busyPairs, maxQuality);
+        this.metalAutoRate.update(now, ceiling, report.counters, this.stream.busyPairs, maxQuality,
+          this.backend.kind === 'winVFG' && this.cfg.limitToDisplay !== false && report.display?.measured
+            ? this.stream.presented?.reduce((total, count) => total + count, 0) : null);
     }
     if (this.nativeFactor() !== before) this.ensurePacer(now);
   }
@@ -363,10 +370,14 @@ export class Player {
     if (nativeFactor > 1 && this.nativeHdrTrack) delayFloorMs = nativeFactor >= 4 ? 160 : 150;
     if (nativeFactor > 1 && isWindowsFG(this.backend?.kind)) {
       delayFloorMs = Math.max(w,h) > 1280 ? (nativeFactor >= 4 ? 160 : 125) : (nativeFactor >= 4 ? 100 : 75);
+      if (this.nativeHdrTrack && this.backend.kind === 'winVFG' && this.backend.maxQuality > 1080)
+        delayFloorMs = Math.max(w,h) > 2560 ? 125 : 85;
     }
     return {
       mode: native ? {factor:nativeFactor} : mode,
       ...(delayFloorMs ? {delayFloorMs} : {}),
+      // At 240 Hz the native presentation delay can queue over 40 frames before the first is due.
+      ...(nativeFactor > 4 ? {queueCapacity:nativeFactor * 8} : {}),
       fpsLimit: c.factor === 'auto' ? c.fpsLimit : null,
       limitToDisplay: c.limitToDisplay !== false,
       fillDisplay: c.fillDisplay === true,
@@ -570,10 +581,11 @@ export class Player {
       return [Math.max(4,w-w%4), Math.max(2,h-h%2)];
     }
     if (isNativeBackend(this.backend?.kind)) {
-      const hostLimit = this.backend.maxQuality ?? 720;
+      const hostLimit = this.nativeQualityLimit;
       const limit = this.cfg.factor === 'auto' ? this.metalAutoRate?.qualityLimit ?? hostLimit : hostLimit;
       const size = bridgeSize(...dims, Math.min(this.cfg.res, limit), hostLimit);
-      return this.nativeHdrTrack ? size.map(side => Math.max(2, side - side % 2)) : size;
+      return this.nativeHdrTrack || (this.backend.kind === 'winVFG' && this.backend.maxQuality > 1080 && !this.nativeJpegOnly)
+        ? size.map(side => Math.max(2, side - side % 2)) : size;
     }
     if (this.backend?.kind === 'webgl2') return dims;
     const stable = this.poolDims;
@@ -962,7 +974,7 @@ export class Player {
         cadence.resetPattern();
         return;
       }
-      this.source.write(slot, video);
+      this.source.write(slot, video, this.backend.kind === 'winVFG' && this.nativeFactor() === 8);
       if (stream instanceof HdrStream) this.checkHdrReferences(now);
       // the first frame after a start goes up at once: the canvas appears with the picture the video shows and holds
       // it for the presentation delay, after which the Pacer's frames follow it forwards. Appearing with the Pacer's
@@ -972,7 +984,10 @@ export class Player {
       if (this.prev >= 0) {
         const c = await this.backend.nudge.wrap(stream.classify(this.prev, slot, pts - cadence.offsetMs));
         if (!this.running || epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
-        if (this.cfg.duplicateFrames === 'auto' && cadence.omitDuplicate(c)) return;
+        if (this.cfg.duplicateFrames === 'auto' && cadence.omitDuplicate(c)) {
+          if (slot !== this.lastShownSource) stream.discardSource?.(slot);
+          return;
+        }
         kind = c.kind;
         motion = c.motion;
         if (this.spec.filterDuplicates && this.spec.anime && !c.busy) {
@@ -1056,7 +1071,8 @@ export class Player {
     while (slots.length < count) slots.push({ token: null, freeAt: 0 });
     let slot = slots.findIndex(output => output.freeAt <= now);
     if (slot < 0) {
-      if (count >= MAX_OUTPUTS) return -1;
+      const limit = this.backend?.kind === 'winVFG' && this.nativeFactor() === 8 ? 32 : MAX_OUTPUTS;
+      if (count >= limit) return -1;
       slot = this.stream.addOutput();
       slots[slot] = { token: null, freeAt: 0 };
       this.presenter?.invalidate();
@@ -1165,21 +1181,24 @@ export class Player {
           if (this.present(this.stream.outputTexture(slot), now)) this.stream.didPresentOutput?.(slot);
           this.outputSlots[slot].token = null;
           this.outputSlots[slot].freeAt = 0;
+          this.stream.releaseOutput?.(slot);
         } else if (this.lastShownSource >= 0) {
           this.present(this.stream.inputTexture(this.lastShownSource), now, { source: this.lastShownSource });
         } else {
           this.overlay.passthrough();
         }
       } else {
-        this.present(this.stream.inputTexture(f.source), now, { source: f.source });
+        const drawn = this.present(this.stream.inputTexture(f.source), now, { source: f.source });
+        if (drawn && !this.cfg.compare) this.stream.releasePresentedSources?.(f.source);
       }
       // The Pacer consumes entries in deadline order. Older mids cannot be presented after this tick.
       if (this.nativeHdrTrack || this.backend?.kind === 'webgl2' || isNativeBackend(this.backend?.kind)) {
         this.lastPresentDue = tick.present.due_ms;
-        for (const slot of this.outputSlots) {
+        for (const [index, slot] of this.outputSlots.entries()) {
           if (slot.token !== null && slot.due < tick.present.due_ms) {
             slot.token = null;
             slot.freeAt = 0;
+            this.stream.releaseOutput?.(index);
           }
         }
       }

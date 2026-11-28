@@ -121,6 +121,7 @@ async function measurePresentedMotion(stream) {
 }
 
 export function installBenchBridge({ token, settings, player, version, biggestVideo }) {
+  let nativeDraws;
   const reply = (id, ok, value, error) => window.postMessage({
     source: 'framegen-product-bench-extension', token, id, ok, value, error,
   }, location.origin);
@@ -154,12 +155,32 @@ export function installBenchBridge({ token, settings, player, version, biggestVi
         case 'snapshot':
           return {
             schemaVersion: 3,
+            ...(nativeDraws && {nativeDraws:{...nativeDraws}}),
             extensionVersion: version,
             status: player.status(),
             stream: player.stream ? player.stream.report() : null,
             engine: player.backend ? player.backend.report() : null,
             errors: errors.map(e => ({ ...e })),
           };
+        case 'measureNativeDraws': {
+          if (nativeDraws) return true;
+          const shown = [], present = player.present;
+          nativeDraws = {sources:0, repeats:0, mids:0};
+          player.present = function(frame, now, options) {
+            const accepted = present.call(this, frame, now, options);
+            if (accepted) {
+              const slot = options?.source;
+              if (!(slot >= 0)) nativeDraws.mids++;
+              else {
+                const id = this.stream?.inputs?.[slot]?.id;
+                if (id != null && shown[slot] === id) nativeDraws.repeats++;
+                else { nativeDraws.sources++; shown[slot] = id; }
+              }
+            }
+            return accepted;
+          };
+          return true;
+        }
         case 'measureCapture': {
           const source = player.source;
           if (!source || source.benchCapture) return;

@@ -98,6 +98,82 @@ test('a native reply from before a seek cannot mark an output ready on the new t
   assert.deepEqual(player.outputSlots, []);
 });
 
+test('VFG can release the SDR decoder frame while keeping a full-resolution source for presentation', t => {
+  class Canvas {
+    constructor(width, height) { Object.assign(this, {width, height}); }
+    getContext() { return {drawImage: frame => { this.source = frame; }}; }
+  }
+  class Frame {
+    constructor({width, height}) { Object.assign(this, {displayWidth:width, displayHeight:height, colorSpace:{}}); }
+    close() { this.closed = true; }
+  }
+  for (const [key, value] of Object.entries({OffscreenCanvas:Canvas, VideoFrame:Frame})) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, {configurable:true, value});
+    t.after(() => original ? Object.defineProperty(globalThis, key, original) : delete globalThis[key]);
+  }
+  const stream = Object.create(NativeStream.prototype);
+  const canvas = new Canvas(1920,1080);
+  Object.assign(stream, {width:1920, height:1080, inputs:[{canvas, ctx:canvas.getContext()}], vfgTransport:{},
+    thumb:{drawImage() {}, getImageData:() => ({data:[]})}});
+  const write = (width, height, copy) => stream.write(0, {width,height}, copy);
+  write(3840,2160,true);
+  const anchor = stream.inputTexture(0);
+  assert.deepEqual([anchor.width, anchor.height, anchor.source.closed], [3840,2160,true]);
+  write(3840,2160,true);
+  assert.equal(stream.inputTexture(0), anchor);
+  write(2560,1440,true);
+  assert.equal(stream.inputTexture(0).width, 2560);
+  write(3840,2160,false);
+  assert.ok(stream.inputTexture(0) instanceof Frame);
+  write(1920,1080,true);
+  assert.equal(stream.inputTexture(0), canvas);
+});
+
+test('an SDR AVC failure reduces GPU VFG to the JPEG size and rate before the next pair', () => {
+  const player = Object.create(Player.prototype);
+  player.settings = {cfg:{fgMethod:'winVFG', factor:8, limitToDisplay:false, res:2160}};
+  const video = {close() {}};
+  const connection = {resizable:true, vfgAvc:true};
+  player.backend = {kind:'winVFG', maxQuality:2160, maxFactor:8, get jpegOnly() { return !connection.vfgAvc; }};
+  player.wantedPoolDims = () => [3839,2159];
+  const stream = Object.assign(Object.create(NativeStream.prototype), {connection, vfgTransport:video,width:3840,height:2160});
+  assert.deepEqual([player.nativeFactor(), player.poolDimsNow()], [8,[3838,2158]]);
+  stream.disableVideo(video);
+  stream.preparePair(0, 1, 1/30, 8);
+  assert.equal(player.nativeFactor(), 4);
+  assert.deepEqual(player.poolDimsNow(), [1920,1080]);
+});
+
+test('retiring HDR source frames preserves the displayed anchor and the next pair input', () => {
+  const frame = () => ({closed:false, close() { this.closed = true; }});
+  const stream = Object.create(NativeStream.prototype);
+  const frames = Array.from({length:4}, frame), phase = frame(), shown = frame();
+  Object.assign(stream, {hdrTransfer:'pq', hdrPhases:{}, connection:{resizable:true}, latest:1, outputs:[shown],
+    inputs:frames.map((value, sequence) => ({frame:value, sequence}))});
+  stream.inputs[0].mid = {images:[phase]};
+  stream.releasePresentedSources(2);
+  assert.deepEqual(frames.map(value => value.closed), [true,false,false,false]);
+  assert.equal(phase.closed, true);
+  assert.equal(stream.inputs[1].frame, frames[1]);
+  stream.discardSource(3);
+  stream.releaseOutput(0);
+  assert.equal(frames[3].closed, true);
+  assert.equal(shown.closed, true);
+  assert.equal(stream.outputTexture(0), null);
+});
+
+test('HDR motion samples distinguish compressed duplicate noise from a moving thin edge', () => {
+  const sample = new Uint8Array(128 * 72 * 4);
+  const current = sample.slice();
+  const stream = Object.assign(Object.create(NativeStream.prototype), {hdrTransfer:'pq', connection:{resizable:true},
+    inputs:[{sample},{sample:current}]});
+  for (let pixel = 0; pixel < 9; pixel++) current[pixel * 4] = 50;
+  assert.equal(stream.classify(0, 1).max, 0);
+  for (let row = 20; row < 48; row++) current[(row * 128 + 60) * 4] = 200;
+  assert.equal(stream.classify(0, 1).max, 200 / 765);
+});
+
 test('resizing the native stream serializes access to the host and ignores the old reply', async () => {
   let complete, notified;
   const started = new Promise(resolve => { notified = resolve; });
@@ -189,6 +265,23 @@ test('native Auto recovers from bypass on new source frames and observes the qua
   assert.equal(policy.qualityLimit, 720);
 });
 
+test('native 8× Auto accounts for missed refreshes when the host returned its phases on time', () => {
+  for (const monitor of [true, false]) {
+    const policy = new NativeAutoRate(2160);
+    policy.loadLimit = 8;
+    policy.update(0, 8, {sources:0, requests:0, late_fallbacks:0}, 0, 2160, monitor ? 0 : null);
+    policy.update(2000, 8, {sources:60, requests:420, late_fallbacks:0}, 0, 2160, monitor ? 330 : null);
+    assert.equal(policy.qualityLimit, monitor ? 1440 : 2160);
+    assert.equal(policy.loadLimit, 8);
+    if (monitor) assert.ok(policy.requiredWindows * 1600 >= 30000);
+  }
+  const policy = new NativeAutoRate(2160);
+  for (let window = 0; window <= 1; window++)
+    policy.update(window * 2000, 8, {sources:60*window, requests:180*window, late_fallbacks:0}, 6*window, 2160, 180*window);
+  assert.equal(policy.loadLimit, 4);
+  assert.equal(policy.qualityLimit, 1440);
+});
+
 test('native Auto ignores held frames, counter resets, and samples spanning a long pause', () => {
   const {policy, sample} = measureAuto(720);
   sample({requests:0, skipped:20});
@@ -224,6 +317,10 @@ test('the player applies automatic display and FPS caps to the native scheduler 
   cfg.limitToDisplay = false;
   assert.deepEqual(player.poolDimsNow(), [1280, 720]);
   assert.deepEqual(player.pacerOptions().mode, {factor:4});
+  assert.equal(player.pacerOptions().queueCapacity, undefined);
+  cfg.factor = 8;
+  player.nativeMaxFactor = () => 8;
+  assert.deepEqual([player.pacerOptions().mode, player.pacerOptions().queueCapacity], [{factor:8}, 64]);
 });
 
 test('Windows VFG and DLSS move a stream with another geometry to a fresh host unless it resizes in place', async t => {
@@ -266,6 +363,7 @@ test('Windows VFG and DLSS move a stream with another geometry to a fresh host u
   resizable = true;
   const vfg = await openNativePlayer('winVFG');
   assert.equal(vfg.maxQuality, 2160);
+  assert.equal(vfg.maxFactor, 8);
   const small = vfg.openStream({width:1280, height:720});
   const opened = ports.length;
   assert.equal(vfg.openStream({width:3840, height:2160}).connection, small.connection);

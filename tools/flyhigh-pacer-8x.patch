@@ -1,0 +1,14 @@
+diff --git a/crates/flyhigh-engine/src/pacer/mod.rs b/crates/flyhigh-engine/src/pacer/mod.rs
+--- a/crates/flyhigh-engine/src/pacer/mod.rs
++++ b/crates/flyhigh-engine/src/pacer/mod.rs
+@@ -246,7 +246,9 @@ impl PacerOptions {
+     pub fn validate(&self) -> Result<(), OptionsError> {
+         let err = |field, reason: String| Err(OptionsError { field, reason });
+         match self.mode {
+-            RateMode::Factor(f) if !(1..=6).contains(&f) => return err("mode", format!("factor {f} is not 1..=6")),
++            RateMode::Factor(f) if !(1..=6).contains(&f) && f != 8 => {
++                return err("mode", format!("factor {f} is not 1..=6 or 8"))
++            }
+             RateMode::Target(fps) if rate::target_fps(fps).is_none() => {
+                 return err("mode", format!("target {fps} is not a positive rate"))
+             }
