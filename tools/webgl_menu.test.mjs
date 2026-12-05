@@ -54,7 +54,7 @@ test('GL only reuses luminance for the same uninterrupted, unmodified source fra
   Object.assign(stream, {
     inputs:['a','b','c'], size:[16,9], samples:[],
     gl:{ bindTexture() {}, texSubImage2D() {} },
-    thumbnail:{ drawImage() {}, getImageData:() => ({data:new Uint8ClampedArray(16*9*4)}) },
+    requestSample() {},
     flow:{ estimate:(a,b,cached) => reuse.push([a,b,cached]) },
   });
   const video = {videoWidth:16, videoHeight:9};
@@ -130,7 +130,7 @@ test('WebGL enters a dissolve, rebuilds the next motion pair and clears history 
 
 test('a fast fade crosses the cut threshold without suppressing its intermediate frames', () => {
   const stream = Object.create(WebGLFlowStream.prototype);
-  Object.assign(stream, {inputs:['a','b','c'], samples:[-40,0,40].map(v => dissolveSample(v)),
+  Object.assign(stream, {inputs:['a','b','c'], samples:[-40,0,40].map(v => dissolveSample(v)), pending:[],
     flow:{ estimate() {} }});
   stream.reset();
   stream.push(0,0);
@@ -139,4 +139,55 @@ test('a fast fade crosses the cut threshold without suppressing its intermediate
   assert.equal(stream.classify(1,2,66).kind, 'motion');
   assert.equal(stream.classify(1,0,66).kind, 'cut');
   assert.equal(stream.classify(1,2,5000).kind, 'cut');
+});
+
+test('GL classifies a pair once both thumbnails are read back', async () => {
+  const stream = Object.create(WebGLFlowStream.prototype);
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  Object.assign(stream, {inputs:['a','b'], samples:[dissolveSample(0), null], pending:[null, pending], flow:{ estimate() {} }});
+  stream.reset();
+  const result = stream.classify(0, 1, 33);
+  assert.ok(result instanceof Promise);
+  stream.samples[1] = dissolveSample(60);
+  stream.pending[1] = null;
+  release();
+  assert.equal((await result).kind, 'cut');
+});
+
+function queuedGL() {
+  const gl = {SYNC_GPU_COMMANDS_COMPLETE:1, SYNC_STATUS:2, SIGNALED:3, QUERY_RESULT_AVAILABLE:4, QUERY_RESULT:5,
+    busyUntil:0, deletedQueries:0,
+    isContextLost:() => false, getParameter:() => false, flush() {},
+    createQuery:() => ({}), beginQuery() {}, endQuery() {}, getQueryParameter:() => false,
+    deleteQuery() { gl.deletedQueries++; },
+    fenceSync:() => ({at:Math.max(gl.busyUntil, performance.now())}), deleteSync() {},
+    getSyncParameter:sync => performance.now() >= sync.at ? gl.SIGNALED : 0,
+    work(ms) { gl.busyUntil = Math.max(gl.busyUntil, performance.now()) + ms; },
+  };
+  return gl;
+}
+
+test('a timer query that never completes hands GPU timing to fences', async () => {
+  const gl = queuedGL(), stream = Object.create(WebGLFlowStream.prototype);
+  Object.assign(stream, {gl, timer:{TIME_ELAPSED_EXT:1, GPU_DISJOINT_EXT:2}});
+  assert.equal(await stream.measure(() => gl.work(1)), null);
+  assert.equal(stream.timer, null);
+  assert.equal(gl.deletedQueries, 1);
+  const settle = async (busy, ms) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      gl.work(busy);
+      const cost = await stream.measure(() => gl.work(ms));
+      if (cost !== null) return cost;
+    }
+    return null;
+  };
+  const idle = await settle(0, 12);
+  assert.ok(idle >= 12 && idle < 20, `idle GPU: ${idle} ms`);
+  const queued = await settle(40, 6);
+  assert.ok(queued >= 6 && queued < 14, `behind other work: ${queued} ms`);
+  const blocked = stream.measure(() => gl.work(2));
+  const until = performance.now() + 10;
+  while (performance.now() < until);
+  assert.equal(await blocked, null);
 });

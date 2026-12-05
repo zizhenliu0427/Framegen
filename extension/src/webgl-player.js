@@ -3,7 +3,25 @@ import { CostSampler, pacerDefaults } from '../engine/adapters.js';
 import { LegacyFlowWebGL } from './legacy-flow-webgl.js';
 
 const attributes = { alpha:false, depth:false, stencil:false, antialias:false };
-const sampleWidth = 16, sampleHeight = 9;
+const sampleWidth = 16, sampleHeight = 9, sampleBytes = sampleWidth * sampleHeight * 4;
+// Some ArkWeb and Haitai pages never complete a timer query, and Chromium completes queries and fences in order, so one
+// stuck query stalls every later fence. Past this the stream stops timing with queries and times with fences.
+const queryDeadlineMs = 300;
+const fenceDeadlineMs = 1000;
+const fenceSlackMs = 3;
+
+const signaled = (gl, sync) => gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
+
+// Chained timers are clamped to 4 ms after five levels. Starting each timer from a message task keeps polls about 1 ms
+// apart.
+function pollUntil(step) {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => setTimeout(() => {
+    if (step()) channel.port1.close();
+    else channel.port2.postMessage(null);
+  }, 1);
+  channel.port2.postMessage(null);
+}
 
 // In a dissolve, the RGB changes at fixed positions share one positive rate across the picture.
 export function isLinearDissolve(older, first, last, previousGap, gap) {
@@ -35,9 +53,10 @@ export class WebGLFlowStream {
     this.inputs = [];
     this.outputs = [];
     this.samples = [];
+    this.pending = [];
+    this.sampler = null;
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     this.size = [width, height];
-    this.thumbnail = new OffscreenCanvas(sampleWidth, sampleHeight).getContext('2d', {willReadFrequently:true});
     this.generated = 0;
     this.reset();
     this.addInput();
@@ -78,13 +97,65 @@ export class WebGLFlowStream {
     gl.bindTexture(gl.TEXTURE_2D, this.inputs[slot]);
     try {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      this.thumbnail.drawImage(source, 0, 0, sampleWidth, sampleHeight);
-      this.samples[slot] = this.thumbnail.getImageData(0, 0, sampleWidth, sampleHeight).data;
     } catch (error) {
       this.scaler = null;
-      this.thumbnail.canvas.width = sampleWidth;
       throw error;
     }
+    this.requestSample(slot);
+  }
+
+  createSampler() {
+    const gl = this.gl, texture = gl.createTexture(), read = gl.createFramebuffer(), draw = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, sampleWidth, sampleHeight);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, draw);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return {texture, read, draw, idle:[]};
+  }
+
+  // The thumbnail is scaled on the GPU and read back through a fence: a synchronous read waits for the upload, which
+  // took 13 to 36 ms a frame on the main thread in Haitai.
+  requestSample(slot) {
+    const gl = this.gl, [width, height] = this.size, sampler = this.sampler ??= this.createSampler();
+    this.samples[slot] = null;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sampler.read);
+    gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.inputs[slot], 0);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sampler.draw);
+    gl.blitFramebuffer(0, 0, width, height, 0, 0, sampleWidth, sampleHeight, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, sampler.draw);
+    let buffer = sampler.idle.pop();
+    if (!buffer) {
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, sampleBytes, gl.STREAM_READ);
+    }
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    gl.readPixels(0, 0, sampleWidth, sampleHeight, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const issued = performance.now();
+    const pending = new Promise(resolve => pollUntil(() => {
+      const live = !this.closed && !gl.isContextLost();
+      if (live && !signaled(gl, sync) && performance.now() - issued < fenceDeadlineMs) return false;
+      const data = new Uint8ClampedArray(sampleBytes);
+      if (live) {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+        gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, data);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        sampler.idle.push(buffer);
+      } else gl.deleteBuffer(buffer);
+      gl.deleteSync(sync);
+      if (this.pending[slot] === pending) {
+        this.samples[slot] = data;
+        this.pending[slot] = null;
+      }
+      resolve();
+      return true;
+    }));
+    this.pending[slot] = pending;
   }
 
   isDissolve(slot, pts) {
@@ -92,6 +163,12 @@ export class WebGLFlowStream {
   }
 
   classify(first, last, pts) {
+    const waiting = [this.pending[first], this.pending[last]].filter(Boolean);
+    if (waiting.length) return Promise.all(waiting).then(() => this.compare(first, last, pts));
+    return this.compare(first, last, pts);
+  }
+
+  compare(first, last, pts) {
     const a = this.samples[first], b = this.samples[last];
     let sum = 0, peak = 0;
     for (let i = 0; i < a.length; i += 4) {
@@ -106,23 +183,54 @@ export class WebGLFlowStream {
 
   measure(draw) {
     const gl = this.gl, ext = this.timer;
-    if (!ext) { draw(); return null; }
-    const query = gl.createQuery();
+    if (!ext) return this.fenceCost(draw);
+    const query = gl.createQuery(), issued = performance.now();
     gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
     try { draw(); } finally { gl.endQuery(ext.TIME_ELAPSED_EXT); }
     return new Promise(resolve => {
       const poll = () => {
-        if (this.closed || gl.isContextLost() || gl.getParameter(ext.GPU_DISJOINT_EXT)) {
+        if (this.closed || gl.isContextLost() || this.timer !== ext || gl.getParameter(ext.GPU_DISJOINT_EXT)) {
           gl.deleteQuery(query);
           resolve(null);
         } else if (gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
           const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
           gl.deleteQuery(query);
           resolve(ns / 1e6);
+        } else if (performance.now() - issued > queryDeadlineMs) {
+          this.timer = null;
+          gl.deleteQuery(query);
+          resolve(null);
         } else setTimeout(poll, 5);
       };
       setTimeout(poll, 5);
     });
+  }
+
+  // Without timer queries, the cost runs from the last poll before the fence ahead of the work signaled to the poll that
+  // sees the fence after it. If either poll ran late, a task such as a video upload held the main thread. That sample
+  // would be inflated, so it is dropped.
+  fenceCost(draw) {
+    const gl = this.gl, before = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    try { draw(); } catch (error) {
+      gl.deleteSync(before);
+      throw error;
+    }
+    const after = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    const issued = performance.now();
+    let start = NaN, last = issued;
+    return new Promise(resolve => pollUntil(() => {
+      const now = performance.now(), sharp = now - last <= fenceSlackMs;
+      const done = ms => { gl.deleteSync(before); gl.deleteSync(after); resolve(ms); return true; };
+      if (this.closed || gl.isContextLost() || now - issued > fenceDeadlineMs) return done(null);
+      if (Number.isNaN(start) && signaled(gl, before)) {
+        if (!sharp) return done(null);
+        start = last;
+      }
+      if (!Number.isNaN(start) && signaled(gl, after)) return done(sharp ? now - start : null);
+      last = now;
+      return false;
+    }));
   }
 
   push(slot, pts, timed = false) {
@@ -174,7 +282,17 @@ export class WebGLFlowStream {
     return true;
   }
   report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size}; }
-  free() { this.closed = true; this.flow.destroy(); }
+  free() {
+    this.closed = true;
+    const gl = this.gl, sampler = this.sampler;
+    if (sampler) {
+      for (const buffer of sampler.idle) gl.deleteBuffer(buffer);
+      gl.deleteFramebuffer(sampler.read);
+      gl.deleteFramebuffer(sampler.draw);
+      gl.deleteTexture(sampler.texture);
+    }
+    this.flow.destroy();
+  }
 }
 
 export async function openWebGLPlayer(canvas) {
