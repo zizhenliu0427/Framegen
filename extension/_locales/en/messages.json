@@ -605,6 +605,9 @@
   "no_adapter_help": {
     "message": "The browser gives WebGPU no GPU right now. Restart the browser (after a driver reset, for example when a game crashed, it stays off until then); if it persists, check that WebGPU is hardware accelerated on chrome://gpu and update the GPU driver."
   },
+  "webgl_unavailable_help": {
+    "message": "This browser has no WebGPU, and WebGL 2 could not start on this page just now. Reload the page; if it persists, restart the browser."
+  },
   "unknown_gpu": {
     "message": "unknown GPU"
   },

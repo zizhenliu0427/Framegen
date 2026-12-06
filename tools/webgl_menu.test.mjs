@@ -5,6 +5,7 @@ import { Profiles } from '../extension/src/profiles.js';
 import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
 import { isLinearDissolve, WebGLFlowStream } from '../extension/src/webgl-player.js';
 import { runnableMethod } from '../extension/src/native-methods.js';
+import { t } from '../extension/src/i18n.js';
 
 globalThis.chrome = {runtime:{getURL:path => path}};
 const { Player, NO_WEBGPU_KEY } = await import('../extension/src/player.js');
@@ -84,6 +85,21 @@ test('a browser version without a WebGPU adapter is asked once, and the popup re
     assert.equal(NO_WEBGPU_KEY in stored, false);
   } finally { globalThis.chrome = saved; }
   assert.match(read('../extension/popup.js'), /status\.webgl \? 'WebGL 2' : 'WebGPU'/);
+});
+
+test('a failed WebGL 2 context is tried again, and without WebGPU the error names WebGL', async () => {
+  const results = [null, {getExtension:() => null, getParameter:() => 'Maleoon 916', RENDERER:0}];
+  const saved = globalThis.document;
+  globalThis.document = {createElement:() => ({addEventListener() {}, getContext:() => results.shift()})};
+  const cfg = Profiles.sanitizeSettings({});
+  const player = new Player({settings:{cfg, ready:Promise.resolve(), set(values) { Object.assign(cfg, values); }}, hooks:{}});
+  player.webgpuUsable = false;
+  try {
+    await assert.rejects(player.ensureBackend(), error => error.message === t('webgl_unavailable_help'));
+    assert.equal(player.webglAvailable, false);
+    assert.equal(player.hasWebGL2(), true);
+    assert.equal(player.webglName, 'Maleoon 916');
+  } finally { globalThis.document = saved; }
 });
 
 test('GL estimates once per input pair and renders the requested phase using its own slots', () => {

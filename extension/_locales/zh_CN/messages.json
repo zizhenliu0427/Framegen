@@ -605,6 +605,9 @@
   "no_adapter_help": {
     "message": "WebGPU 当前无法使用 GPU。驱动重置后（例如游戏崩溃）请重启浏览器。若问题持续，请在 chrome://gpu 检查硬件加速并更新 GPU 驱动。"
   },
+  "webgl_unavailable_help": {
+    "message": "此浏览器没有 WebGPU，本页面刚才也无法启动 WebGL 2。请刷新页面；若问题持续，请重启浏览器。"
+  },
   "unknown_gpu": {
     "message": "未知 GPU"
   },

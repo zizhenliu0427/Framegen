@@ -203,13 +203,22 @@ export class Player {
     try { this.settings.set({ fgMethod: method }, { persist: false }); } finally { this.choosingMethod = false; }
   }
 
+  // Only a success is kept: a context can fail while the GPU process restarts, and a page that cached that kept
+  // asking WebGPU (Haitai, a Bilibili video page).
   hasWebGL2() {
-    if (this.webglAvailable === undefined) {
-      const gl = document.createElement('canvas').getContext('webgl2');
+    if (!this.webglAvailable) {
+      const canvas = document.createElement('canvas');
+      let reason = '';
+      canvas.addEventListener('webglcontextcreationerror', e => { reason = e.statusMessage; }, { once: true });
+      const gl = canvas.getContext('webgl2');
       this.webglAvailable = !!gl;
-      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-      if (gl) this.webglName = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!gl) {
+        log('WebGL 2 unavailable', reason);
+        return false;
+      }
+      const debug = gl.getExtension('WEBGL_debug_renderer_info');
+      this.webglName = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
     return this.webglAvailable;
   }
@@ -247,6 +256,7 @@ export class Player {
           this.backend = backend;
           return backend;
         }
+        if (this.webgpuUsable === false) throw new Error(t('webgl_unavailable_help'));
         if (!navigator.gpu) throw new Error(t('gpu_help'));
         // the engine would fail on the same empty answer with wgpu's backend dump instead of something a viewer can act on
         const adapter = await navigator.gpu.requestAdapter().catch(() => null);

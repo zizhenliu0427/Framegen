@@ -605,6 +605,9 @@
   "no_adapter_help": {
     "message": "WebGPUで利用できるGPUが見つかりません。GPUドライバーのリセット後などは、ブラウザを再起動してください。続く場合はchrome://gpuでハードウェアアクセラレーションを確認し、GPUドライバーを更新してください。"
   },
+  "webgl_unavailable_help": {
+    "message": "このブラウザーにはWebGPUがなく、このページでWebGL 2を開始できませんでした。ページを再読み込みし、続く場合はブラウザーを再起動してください。"
+  },
   "unknown_gpu": {
     "message": "不明なGPU"
   },
