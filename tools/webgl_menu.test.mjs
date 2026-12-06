@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Profiles } from '../extension/src/profiles.js';
 import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
-import { isLinearDissolve, WebGLFlowStream } from '../extension/src/webgl-player.js';
+import { isLinearDissolve, planarConversion, WebGLFlowStream } from '../extension/src/webgl-player.js';
 import { runnableMethod } from '../extension/src/native-methods.js';
 import { t } from '../extension/src/i18n.js';
 
@@ -250,6 +250,61 @@ test('GL classifies a pair once both thumbnails are read back', async () => {
   stream.pending[1] = null;
   release();
   assert.equal((await result).kind, 'cut');
+});
+
+const convert = ({toRgb, offset}, yuv) => {
+  const v = yuv.map((c, i) => c / 255 - offset[i]);
+  return [0, 1, 2].map(row => Math.round(255 * Math.min(1, Math.max(0, toRgb[row] * v[0] + toRgb[3 + row] * v[1] + toRgb[6 + row] * v[2]))));
+};
+
+const near = (actual, expected) => assert.ok(actual.every((v, i) => Math.abs(v - expected[i]) <= 1), `${actual} vs ${expected}`);
+
+test('I420 planes convert as Chromium does, with BT.601 limited range when the frame names no matrix', () => {
+  const unnamed = planarConversion({matrix:null, fullRange:null});
+  near(convert(unnamed, [235, 128, 128]), [255, 255, 255]);
+  near(convert(unnamed, [16, 128, 128]), [0, 0, 0]);
+  near(convert(unnamed, [81, 90, 240]), [255, 0, 0]);
+  near(convert(planarConversion({matrix:'bt709', fullRange:false}), [63, 102, 240]), [255, 0, 0]);
+  near(convert(planarConversion({matrix:'bt709', fullRange:true}), [255, 128, 128]), [255, 255, 255]);
+  assert.equal(planarConversion({matrix:'rgb'}), null);
+});
+
+test('a software-decoded I420 frame is copied out as planes, and any other frame is uploaded as an image', async () => {
+  const saved = {VideoFrame:globalThis.VideoFrame, HTMLVideoElement:globalThis.HTMLVideoElement};
+  const frames = [], calls = [];
+  let format = 'I420';
+  globalThis.HTMLVideoElement = class { constructor(src) { Object.assign(this, {currentSrc:src, videoWidth:6, videoHeight:4}); } };
+  globalThis.VideoFrame = class {
+    constructor() { Object.assign(this, {format, visibleRect:{width:6, height:4}, colorSpace:{matrix:null, fullRange:null}}); frames.push(this); }
+    async copyTo(bytes, {layout}) { calls.push(['copy', bytes.length, layout.map(plane => [plane.offset, plane.stride])]); }
+    close() { this.closed = true; }
+  };
+  try {
+    const gl = {TEXTURE_2D:1, R8:2, RED:3, UNSIGNED_BYTE:4, UNPACK_ALIGNMENT:5, TEXTURE_MIN_FILTER:6, TEXTURE_MAG_FILTER:7, LINEAR:8,
+      TEXTURE_WRAP_S:9, TEXTURE_WRAP_T:10, CLAMP_TO_EDGE:11, RGBA:12,
+      createTexture:() => ({}), deleteTexture() {}, bindTexture() {}, texStorage2D() {}, texParameteri() {}, pixelStorei() {},
+      texSubImage2D(...args) { calls.push(args.length === 10 ? ['plane', args[4], args[5], args[9]] : ['image']); }};
+    const stream = Object.create(WebGLFlowStream.prototype);
+    Object.assign(stream, {gl, size:[6, 4], inputs:['a'], inputTargets:['target-a'], samples:[],
+      requestSample(slot) { calls.push(['sample', slot]); },
+      flow:{convertPlanes(planes, target, conversion) { calls.push(['convert', planes.length, target, conversion.offset[0] > 0]); }}});
+    const video = new HTMLVideoElement('blob:av1');
+    await stream.write(0, video);
+    assert.deepEqual(calls, [['copy', 36, [[0, 6], [24, 3], [30, 3]]], ['plane', 6, 4, 0], ['plane', 3, 2, 24], ['plane', 3, 2, 30],
+      ['convert', 3, 'target-a', true], ['sample', 0]]);
+    assert.ok(frames[0].closed);
+    assert.equal(stream.report.call({...stream, inputs:[], outputs:[], flow:{levels:[{size:[1, 1]}]}}).planar, true);
+    calls.length = 0;
+    format = 'RGBA';
+    const hardware = new HTMLVideoElement('blob:hevc');
+    assert.equal(stream.write(0, hardware), undefined);
+    assert.equal(stream.write(0, hardware), undefined);
+    assert.deepEqual(calls, [['image'], ['sample', 0], ['image'], ['sample', 0]]);
+    assert.equal(frames.length, 2, 'a source whose frames are not I420 is not asked again');
+    assert.ok(frames[1].closed);
+  } finally {
+    Object.assign(globalThis, saved);
+  }
 });
 
 function queuedGL() {

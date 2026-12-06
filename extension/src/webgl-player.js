@@ -14,6 +14,20 @@ const slowPairMs = 8;
 
 const signaled = (gl, sync) => gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
 
+// Chromium converts a frame without a matrix as BT.601 limited range: drawImage of such an AV1 frame matched it within
+// one level, and BT.709 was off by up to 21.
+const lumaWeights = {bt709:[0.2126, 0.0722], bt470bg:[0.299, 0.114], smpte170m:[0.299, 0.114], 'bt2020-ncl':[0.2627, 0.0593]};
+
+export function planarConversion({matrix, fullRange} = {}) {
+  const weights = matrix == null ? lumaWeights.smpte170m : lumaWeights[matrix];
+  if (!weights) return null;
+  const [kr, kb] = weights, kg = 1 - kr - kb, luma = fullRange ? 1 : 255 / 219, chroma = fullRange ? 1 : 255 / 224;
+  return {
+    toRgb:[luma, luma, luma, 0, -2 * kb * (1 - kb) / kg * chroma, 2 * (1 - kb) * chroma, 2 * (1 - kr) * chroma, -2 * kr * (1 - kr) / kg * chroma, 0],
+    offset:[fullRange ? 0 : 16 / 255, 128 / 255, 128 / 255],
+  };
+}
+
 // Chained timers are clamped to 4 ms after five levels. Starting each timer from a message task keeps polls about 1 ms
 // apart.
 function pollUntil(step) {
@@ -53,6 +67,7 @@ export class WebGLFlowStream {
     this.gl = gl;
     this.flow = new LegacyFlowWebGL(gl, width, height, {limitMotion720: webglMotion720});
     this.inputs = [];
+    this.inputTargets = [];
     this.outputs = [];
     this.samples = [];
     this.pending = [];
@@ -77,19 +92,103 @@ export class WebGLFlowStream {
   }
   addInput() {
     const gl = this.gl;
-    const {texture} = this.flow.target(this.size, gl.RGBA8);
+    const target = this.flow.target(this.size, gl.RGBA8);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return this.inputs.push(texture) - 1;
+    this.inputTargets.push(target);
+    return this.inputs.push(target.texture) - 1;
   }
   addOutput() { return this.outputs.push(this.flow.addOutput()) - 1; }
   inputTexture(i) { return this.inputs[i]; }
   outputTexture(i) { return this.outputs[i].texture; }
 
+  // Returns a promise while the planes of a software-decoded frame are copied out (see planarFrame).
   write(slot, video) {
     if (slot === this.cachedLumaSlot) this.cachedLumaSlot = -1;
+    const planar = this.planarFrame(video);
+    if (planar) return this.writePlanes(slot, video, planar);
+    this.writeImage(slot, video);
+  }
+
+  // A software-decoded frame (AV1 in Haitai) is I420 in memory, and the browser converts it on the CPU or in the GPU
+  // process. On a Maleoon 916 a 4K frame took 45 ms of main thread drawn to the scaling canvas, and 27 ms of GPU process
+  // as texSubImage2D of the video; copying its planes out and converting them in a pass took 3 ms and 6 ms.
+  planarFrame(video) {
+    if (typeof VideoFrame !== 'function' || typeof HTMLVideoElement !== 'function' || !(video instanceof HTMLVideoElement)) return null;
+    const key = `${video.currentSrc} ${video.videoWidth}x${video.videoHeight}`;
+    if (this.planarKey !== key) {
+      this.planarKey = key;
+      this.planar = undefined;
+    }
+    if (this.planar === false) return null;
+    let frame;
+    try { frame = new VideoFrame(video); } catch { return null; }
+    const conversion = frame.format === 'I420' && !frame.rotation && !frame.flip ? planarConversion(frame.colorSpace) : null;
+    if (!conversion) {
+      frame.close();
+      this.planar = false;
+      return null;
+    }
+    this.planar = true;
+    return {frame, conversion};
+  }
+
+  async writePlanes(slot, video, {frame, conversion}) {
+    const previous = this.planeWrite;
+    let finished;
+    this.planeWrite = new Promise(resolve => { finished = resolve; });
+    try {
+      await previous;
+      const {width, height} = frame.visibleRect, planes = this.planeTextures(width, height);
+      await frame.copyTo(planes.bytes, {layout:planes.layout});
+      if (this.closed) return;
+      const gl = this.gl;
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      planes.textures.forEach((texture, i) => {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ...planes.sizes[i], gl.RED, gl.UNSIGNED_BYTE, planes.bytes, planes.layout[i].offset);
+      });
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      this.flow.convertPlanes(planes.textures, this.inputTargets[slot], conversion);
+    } catch {
+      if (this.closed) return;
+      this.planar = false;
+      this.writeImage(slot, video);
+      return;
+    } finally {
+      frame.close();
+      finished();
+    }
+    this.requestSample(slot);
+  }
+
+  planeTextures(width, height) {
+    if (this.planes?.width === width && this.planes.height === height) return this.planes;
+    this.freePlanes();
+    const gl = this.gl, chroma = [(width + 1) >> 1, (height + 1) >> 1];
+    const lumaBytes = width * height, chromaBytes = chroma[0] * chroma[1], sizes = [[width, height], chroma, chroma];
+    const textures = sizes.map(size => {
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, ...size);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return texture;
+    });
+    return this.planes = {width, height, sizes, textures, bytes:new Uint8Array(lumaBytes + 2 * chromaBytes),
+      layout:[{offset:0, stride:width}, {offset:lumaBytes, stride:chroma[0]}, {offset:lumaBytes + chromaBytes, stride:chroma[0]}]};
+  }
+
+  freePlanes() {
+    for (const texture of this.planes?.textures ?? []) this.gl.deleteTexture(texture);
+    this.planes = null;
+  }
+
+  writeImage(slot, video) {
     const gl = this.gl, [width, height] = this.size;
     let source = video;
     if (width !== (video.videoWidth ?? video.displayWidth) || height !== (video.videoHeight ?? video.displayHeight)) {
@@ -291,9 +390,10 @@ export class WebGLFlowStream {
     this.generated += 3;
     return true;
   }
-  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size, flushPasses:!!this.flow.flushPasses}; }
+  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size, flushPasses:!!this.flow.flushPasses, planar:this.planar === true}; }
   free() {
     this.closed = true;
+    this.freePlanes();
     const gl = this.gl, sampler = this.sampler;
     if (sampler) {
       for (const buffer of sampler.idle) gl.deleteBuffer(buffer);

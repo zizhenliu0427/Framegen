@@ -9,7 +9,7 @@ import { FlyHighHdrStream } from './flyhigh-hdr.js';
 import { FlowHdrStream } from './flow-hdr.js';
 import { WebGLHdrStream } from './webgl-hdr.js';
 import { OpticalFlowStream } from './optical-flow.js';
-import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
+import { openWebGLPlayer, WebGLFlowStream, WebGLPresenter } from './webgl-player.js';
 import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
 import { isEngineHdrMethod, isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor, runnableMethod } from './native-methods.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
@@ -926,7 +926,7 @@ export class Player {
     const slot = this.stream.nextInput([]);
     if (slot < 0) return;
     if (this.source.probe) this.source.probe(slot, video);
-    else this.source.write(slot, video);
+    else this.source.write(slot, video)?.catch(e => log('probe skipped', e?.name || e));
   }
 
   preparing(on) {
@@ -1039,7 +1039,13 @@ export class Player {
         cadence.resetPattern();
         return;
       }
-      this.source.write(slot, video, this.backend.kind === 'winVFG' && this.nativeFactor() === 8);
+      const written = this.source.write(slot, video, this.backend.kind === 'winVFG' && this.nativeFactor() === 8);
+      // a seek while the planes are copied resets the pipeline: the frame from before it would reach the new Pacer
+      // with an older time, and in Haitai a looping AV1 video stopped generating at its first loop
+      if (written && stream instanceof WebGLFlowStream) {
+        await written;
+        if (!this.running || epoch !== this.epoch || stream !== this.stream || cadence !== this.cadence) return;
+      }
       if (stream instanceof HdrStream) this.checkHdrReferences(now);
       // the first frame after a start goes up at once: the canvas appears with the picture the video shows and holds
       // it for the presentation delay, after which the Pacer's frames follow it forwards. Appearing with the Pacer's
@@ -1365,8 +1371,13 @@ export class Player {
         try { this.present(frame, performance.now()); } finally { frame.close(); }
         return;
       }
-      this.source.write(slot, this.video);
-      this.present(this.stream.inputTexture(slot), performance.now(), { source: slot });
+      const stream = this.stream, written = this.source.write(slot, this.video);
+      if (written) {
+        return written.then(() => {
+          if (epoch === this.epoch && this.stream === stream && this.video?.paused) this.present(stream.inputTexture(slot), performance.now(), { source: slot });
+        });
+      }
+      this.present(stream.inputTexture(slot), performance.now(), { source: slot });
     }).catch(e => {
       if (epoch === this.epoch && this.running && e?.name !== 'OperationError') this.fail(t('redraw_failed'), e);
     });

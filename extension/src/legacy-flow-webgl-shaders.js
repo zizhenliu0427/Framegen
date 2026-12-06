@@ -481,3 +481,17 @@ void main() {
     ivec2 p = pixel();
     result = texelFetch(source, ivec2(p.x, textureSize(source, 0).y - 1 - p.y), 0);
 }`;
+
+// An 8-bit I420 frame scaled to an input texture; plane row zero is the top of the picture, as in an uploaded video.
+export const fromPlanes = `#version 300 es
+precision highp float;
+uniform sampler2D lumaPlane, bluePlane, redPlane;
+uniform mat3 toRgb;
+uniform vec3 offset;
+uniform vec2 targetSize;
+out vec4 result;
+void main() {
+    vec2 uv = gl_FragCoord.xy / targetSize;
+    vec3 yuv = vec3(texture(lumaPlane, uv).r, texture(bluePlane, uv).r, texture(redPlane, uv).r);
+    result = vec4(clamp(toRgb * (yuv - offset), 0.0, 1.0), 1.0);
+}`;

@@ -144,6 +144,24 @@ export class LegacyFlowWebGL {
     this.draw(this.display, {framebuffer:null, size:this.size}, [texture]);
   }
 
+  convertPlanes(planes, target, {toRgb, offset}) {
+    const gl = this.gl;
+    if (!this.planar) {
+      const vertex = compile(gl, gl.VERTEX_SHADER, shaders.vertex);
+      try {
+        const pass = makePass(gl, vertex, shaders.fromPlanes, ['lumaPlane', 'bluePlane', 'redPlane']);
+        this.planar = {...pass, toRgb:gl.getUniformLocation(pass.program, 'toRgb'), offset:gl.getUniformLocation(pass.program, 'offset'),
+          targetSize:gl.getUniformLocation(pass.program, 'targetSize')};
+        this.passes.push(this.planar);
+      } finally { gl.deleteShader(vertex); }
+    }
+    gl.useProgram(this.planar.program);
+    gl.uniformMatrix3fv(this.planar.toRgb, false, toRgb);
+    gl.uniform3fv(this.planar.offset, offset);
+    gl.uniform2f(this.planar.targetSize, ...target.size);
+    this.draw(this.planar, target, planes);
+  }
+
   addOutput() { return this.target(this.size, this.gl.RGBA8); }
 
   add4xOutput(outputs = Array.from({length:3}, () => this.addOutput())) {
