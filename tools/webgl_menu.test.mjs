@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Profiles } from '../extension/src/profiles.js';
 import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
 import { isLinearDissolve, WebGLFlowStream } from '../extension/src/webgl-player.js';
+import { runnableMethod } from '../extension/src/native-methods.js';
 
 globalThis.chrome = {runtime:{getURL:path => path}};
 const { Player } = await import('../extension/src/player.js');
@@ -29,6 +30,29 @@ test('both menus select the same persisted WebGL mode and use the WebGL pipeline
   player.ensureStream(1280, 720);
   assert.equal(calls.length, 1);
   assert.equal(Profiles.sanitizeSettings({}).fgMethod, 'flyhigh');
+});
+
+test('a browser without WebGPU runs WebGL Flow for the methods that need WebGPU', () => {
+  for (const method of ['flyhigh', 'flow', 'flowLegacy']) {
+    assert.equal(runnableMethod(method, false), 'flowWebGL');
+    assert.equal(runnableMethod(method, true), method);
+  }
+  for (const method of ['flowWebGL', 'winVFG', 'metalFX']) assert.equal(runnableMethod(method, false), method);
+  assert.equal(runnableMethod(Profiles.sanitizeSettings({}).fgMethod, false), 'flowWebGL');
+});
+
+test('the default method starts WebGL Flow without storing it where WebGPU has no adapter', async () => {
+  const run = async adapter => {
+    const cfg = Profiles.sanitizeSettings({}), sets = [];
+    const settings = {cfg, ready:Promise.resolve(), set(values, options) { sets.push([values, options]); Object.assign(cfg, values); }};
+    const player = new Player({settings, hooks:{}});
+    player.webglAvailable = true;
+    Object.defineProperty(globalThis.navigator, 'gpu', {value:{requestAdapter:async () => adapter}, configurable:true});
+    try { await player.useRunnableMethod(); } finally { delete globalThis.navigator.gpu; }
+    return {kind:player.requestedBackend, sets};
+  };
+  assert.deepEqual(await run(null), {kind:'webgl2', sets:[[{fgMethod:'flowWebGL'}, {persist:false}]]});
+  assert.deepEqual(await run({}), {kind:'engine', sets:[]});
 });
 
 test('GL estimates once per input pair and renders the requested phase using its own slots', () => {

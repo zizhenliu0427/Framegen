@@ -11,7 +11,7 @@ import { WebGLHdrStream } from './webgl-hdr.js';
 import { OpticalFlowStream } from './optical-flow.js';
 import { openWebGLPlayer, WebGLPresenter } from './webgl-player.js';
 import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
-import { isEngineHdrMethod, isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor } from './native-methods.js';
+import { isEngineHdrMethod, isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor, runnableMethod } from './native-methods.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
 import { makeReadable, isCorsError } from './capture.js';
 import { Presenter } from './present.js';
@@ -174,8 +174,31 @@ export class Player {
   }
 
   // ---------- backend ----------
+  // A browser without a WebGPU adapter (Haitai on HarmonyOS has navigator.gpu but no adapter) runs WebGL Flow for the
+  // methods that need WebGPU. The stored choice stays for a browser that gains one.
+  async useRunnableMethod() {
+    if (this.webgpuUsable === undefined && this.requestedBackend === 'engine') {
+      this.webgpuUsable = !!(await navigator.gpu?.requestAdapter().catch(() => null));
+    }
+    const method = runnableMethod(this.cfg.fgMethod, this.webgpuUsable !== false);
+    if (method === this.cfg.fgMethod || !this.hasWebGL2()) return;
+    log('no WebGPU adapter: using', method);
+    this.choosingMethod = true;
+    try { this.settings.set({ fgMethod: method }, { persist: false }); } finally { this.choosingMethod = false; }
+  }
+
+  hasWebGL2() {
+    if (this.webglAvailable === undefined) {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      this.webglAvailable = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    return this.webglAvailable;
+  }
+
   async ensureBackend() {
     await this.settings.ready;
+    await this.useRunnableMethod();
     const kind = this.requestedBackend;
     if (this.backendLoading && this.loadingKind !== kind) {
       try { await this.backendLoading; } catch { /* the newly selected backend can still start */ }
@@ -241,15 +264,8 @@ export class Player {
   // Adapter info for the popup before any device exists: no device, no weights.
   async probeAdapter() {
     if (isNativeBackend(this.requestedBackend)) return this.backend?.kind === this.requestedBackend;
-    if (this.wantsWebGL) {
-      if (this.backend?.kind === 'webgl2') return true;
-      if (this.webglAvailable === undefined) {
-        const gl = document.createElement('canvas').getContext('webgl2');
-        this.webglAvailable = !!gl;
-        gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      }
-      return this.webglAvailable;
-    }
+    if (!this.backend) await this.useRunnableMethod();
+    if (this.wantsWebGL) return this.backend?.kind === 'webgl2' || this.hasWebGL2();
     if (this.backend || this.sys.gpu !== '-') return true;
     if (!navigator.gpu) return false;
     try {
@@ -1237,7 +1253,7 @@ export class Player {
       (this.stream instanceof HdrStream || this.engineHdrMethod);
     const switchBackend = (changed.has('fgMethod') || changed.has('fg')) &&
       (this.backend ? (this.backend.kind || 'engine') : this.loadingKind) !== this.requestedBackend;
-    if ((switchBackend || restartHdr) && (this.running || this.isPreparing)) {
+    if (!this.choosingMethod && (switchBackend || restartHdr) && (this.running || this.isPreparing)) {
       const video = this.video;
       this.stop();
       this.overlay.hideInstant();

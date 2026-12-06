@@ -1,0 +1,362 @@
+--- a/crates/flyhigh-engine/src/pacer/control.rs
++++ b/crates/flyhigh-engine/src/pacer/control.rs
+@@ -190,6 +190,18 @@
+         self.pressure < o.recovery_below && self.strain_penalty == 0
+     }
+ 
++    /// Whether the next `step` would raise the penalty or the strain penalty.
++    pub fn overloaded(&self, o: &ControlOptions) -> bool {
++        self.pressure > o.penalty_up || self.strain_pressure > o.penalty_up
++    }
++
++    /// Drops the pressure a failed trial of a higher factor built up: those drops were the trial's, not the factor's
++    /// Auto returns to.
++    pub fn forgive(&mut self) {
++        self.pressure = 0.0;
++        self.strain_pressure = 0.0;
++    }
++
+     pub fn probe_reset(&mut self, now: f64, o: &ControlOptions) {
+         self.probe_attempts = 0;
+         self.probe_next_at = now + o.probe_initial_ms;
+--- a/crates/flyhigh-engine/src/pacer/mod.rs
++++ b/crates/flyhigh-engine/src/pacer/mod.rs
+@@ -344,6 +344,36 @@
+ /// not: 60 fps on a 75 Hz display shows every fourth frame twice, and 75 pictures at their own media time are even.
+ const AUTO_GRID_MIN_RATIO: f64 = 1.15;
+ const AUTO_HOLD_MS: f64 = 1000.0;
++/// A GPU that clocks down at light load measures its work slower the less it is given: a MateBook's Maleoon 916 in
++/// WebGL took 21 ms a pair and 6 a mid at x2 and 13 and 3 at x4, where it also dropped fewer frames (1 in 240 against
++/// 12 to 18), so estimates made at x2 kept Auto there. Auto tries the next factor the estimates rule out for
++/// `AUTO_TRIAL_MS`, first `AUTO_TRIAL_FIRST_MS` after it starts planning, while the controller is calm and that factor
++/// is estimated within `AUTO_TRIAL_COST` of the interval. A trial with no more than `AUTO_TRIAL_BAD` of its frames
++/// dropped or late, and no overload, becomes the budget's floor until a mode change; a failed one is forgiven its
++/// drops and the next waits twice as long, `AUTO_TRIAL_ATTEMPTS` times at most.
++const AUTO_TRIAL_FIRST_MS: f64 = 2500.0;
++const AUTO_TRIAL_MS: f64 = 3000.0;
++const AUTO_TRIAL_RISE_MS: f64 = 2500.0;
++const AUTO_TRIAL_MAX_GAP_MS: f64 = 30_000.0;
++const AUTO_TRIAL_ATTEMPTS: u32 = 4;
++const AUTO_TRIAL_COST: f64 = 1.5;
++const AUTO_TRIAL_BAD: f64 = 0.03;
++
++#[derive(Clone, Copy, Debug)]
++struct AutoTrial {
++    /// The floor that lifts Auto to `factor`.
++    floor: u32,
++    factor: u32,
++    asked: f64,
++    running: Option<TrialRun>,
++}
++
++#[derive(Clone, Copy, Debug)]
++struct TrialRun {
++    since: f64,
++    bad: u64,
++    allowed: f64,
++}
+ 
+ #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+ pub struct Counters {
+@@ -372,6 +402,11 @@
+     pub stalls: u64,
+     pub host_stalls: u64,
+     pub probes: u64,
++    /// Trials of a factor the estimates ruled out (see `AUTO_TRIAL_MS`), and those that failed.
++    #[serde(default, skip_serializing_if = "is_zero")]
++    pub auto_trials: u64,
++    #[serde(default, skip_serializing_if = "is_zero")]
++    pub auto_trials_failed: u64,
+     pub rate_transitions: u64,
+     pub rate_plan_resets: u64,
+     pub history_breaks: u64,
+@@ -379,6 +414,10 @@
+     pub resets: u64,
+ }
+ 
++fn is_zero(n: &u64) -> bool {
++    *n == 0
++}
++
+ /// Everything the Pacer decided and measured.
+ #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+ pub struct PacerReport {
+@@ -469,6 +508,11 @@
+     /// Auto runs on the exact grid (see `auto_grid_hz`).
+     auto_exact: bool,
+     auto_exact_votes: u32,
++    /// The floor a passed trial set (see `AUTO_TRIAL_MS`), 0 before one.
++    auto_proven: u32,
++    auto_trial: Option<AutoTrial>,
++    auto_trial_next_at: f64,
++    auto_trial_fails: u32,
+     /// The latest time any event carried: what the report's `settle_active` is judged at before the first tick.
+     seen: f64,
+     last_tick: Option<f64>,
+@@ -516,6 +560,10 @@
+             auto_changed_at: f64::NEG_INFINITY,
+             auto_exact: false,
+             auto_exact_votes: 0,
++            auto_proven: 0,
++            auto_trial: None,
++            auto_trial_next_at: f64::NEG_INFINITY,
++            auto_trial_fails: 0,
+             seen: f64::NEG_INFINITY,
+             last_tick: None,
+             last_present_wall: f64::NEG_INFINITY,
+@@ -545,6 +593,8 @@
+         self.queue.set_capacity(opts.queue_capacity);
+         if mode_changed {
+             self.control.reset(now, &self.control_opts);
++            self.auto_trial = None;
++            self.auto_trial_next_at = f64::NEG_INFINITY;
+             self.delay_ms = opts.start_delay_ms();
+             self.reset_output_cadence(true);
+         }
+@@ -580,6 +630,10 @@
+         self.control.reset(now, &self.control_opts);
+         self.mid_cost.reset();
+         self.pair_cost.reset();
++        self.auto_proven = 0;
++        self.auto_trial = None;
++        self.auto_trial_next_at = f64::NEG_INFINITY;
++        self.auto_trial_fails = 0;
+     }
+ 
+     /// The host's loop stood still for `ms` (the Pacer also infers stalls from tick gaps).
+@@ -874,6 +928,7 @@
+                     self.control.charge_strain(now, d, self.display.floor_ms(), &self.control_opts);
+                 }
+             }
++            self.auto_trial_watch(now);
+             self.control.step(now, &self.control_opts);
+         }
+         Tick { present, generate, factor: self.factor, dropped }
+@@ -1146,6 +1201,92 @@
+     }
+ 
+     fn auto_policy(&self, source_hz: f64, motion_adaptive: bool) -> rate::AutoPolicy {
++        self.auto_policy_floored(source_hz, motion_adaptive, self.auto_floor())
++    }
++
++    fn auto_floor(&self) -> u32 {
++        self.auto_proven.max(self.auto_trial.map_or(0, |t| t.floor))
++    }
++
++    /// Frames dropped (but for a mode change's settling) or shown late so far.
++    fn bad_frames(&self) -> u64 {
++        let c = &self.counters;
++        c.drops.saturating_sub(c.drops_settle_exempt) + c.late_fallbacks
++    }
++
++    /// Starts, times out and judges trials of a higher factor (see `AUTO_TRIAL_MS`), once per source frame.
++    fn auto_trial_step(&mut self, now: f64, source_hz: f64) {
++        if let Some(trial) = self.auto_trial {
++            match trial.running {
++                None if now - trial.asked > AUTO_TRIAL_RISE_MS => {
++                    self.auto_trial = None;
++                    self.auto_trial_next_at = now + AUTO_TRIAL_FIRST_MS;
++                }
++                Some(run) if now - run.since >= AUTO_TRIAL_MS => self.auto_trial_end(now, true),
++                _ => {}
++            }
++            return;
++        }
++        if self.auto_trial_next_at == f64::NEG_INFINITY {
++            self.auto_trial_next_at = now + AUTO_TRIAL_FIRST_MS;
++        }
++        if now < self.auto_trial_next_at
++            || self.auto_trial_fails >= AUTO_TRIAL_ATTEMPTS
++            || !self.control.settled(now)
++            || self.control.penalty() > 0
++            || !self.control.gpu_keeping_up(&self.control_opts)
++            || self.mid_cost.value() == 0.0
++            || self.pair_cost.value() == 0.0
++            || source_hz <= 0.0
++        {
++            return;
++        }
++        let motion = self.opts.motion_adaptive;
++        let current = self.auto_policy(source_hz, motion).factor;
++        let Some((floor, factor)) = (self.auto_floor().max(2) + 1..=self.opts.max_factor.min(6))
++            .map(|floor| (floor, self.auto_policy_floored(source_hz, motion, floor).factor))
++            .find(|&(_, factor)| factor > current)
++        else {
++            return;
++        };
++        let cost = rate::active_interval_cost(factor, self.mid_cost(), 0.0, self.pair_cost());
++        if cost > AUTO_TRIAL_COST * 1000.0 / source_hz {
++            return;
++        }
++        self.auto_trial = Some(AutoTrial { floor, factor, asked: now, running: None });
++        self.counters.auto_trials += 1;
++    }
++
++    /// Ends a running trial early on overload or once more frames went bad than it allows.
++    fn auto_trial_watch(&mut self, now: f64) {
++        let Some(AutoTrial { running: Some(run), .. }) = self.auto_trial else {
++            return;
++        };
++        let overloaded = self.control.overloaded(&self.control_opts);
++        if overloaded || (self.bad_frames() - run.bad) as f64 > run.allowed {
++            if overloaded {
++                self.control.forgive();
++            }
++            self.auto_trial_end(now, false);
++        }
++    }
++
++    fn auto_trial_end(&mut self, now: f64, passed: bool) {
++        let Some(trial) = self.auto_trial.take() else {
++            return;
++        };
++        if passed {
++            self.auto_proven = self.auto_proven.max(trial.floor);
++            self.auto_trial_next_at = now + AUTO_TRIAL_FIRST_MS;
++        } else {
++            self.auto_trial_fails += 1;
++            self.counters.auto_trials_failed += 1;
++            let gap = AUTO_TRIAL_FIRST_MS * 2f64.powi(self.auto_trial_fails as i32);
++            self.auto_trial_next_at = now + gap.min(AUTO_TRIAL_MAX_GAP_MS);
++        }
++    }
++
++    fn auto_policy_floored(&self, source_hz: f64, motion_adaptive: bool, gpu_floor: u32) -> rate::AutoPolicy {
+         let display = display::measure_display_hz(self.display.policy_sample_ms(), self.opts.min_present_interval_ms);
+         auto_factor(&AutoInputs {
+             max_factor: self.opts.max_factor,
+@@ -1166,6 +1307,7 @@
+             motion_avg: self.motion_avg,
+             motion_adaptive,
+             penalty: self.control.penalty(),
++            gpu_floor,
+         })
+     }
+ 
+@@ -1355,7 +1497,16 @@
+         let source_hz = self.source.auto_source_hz();
+         let (n, run, probe) = match self.opts.mode {
+             RateMode::Auto => {
++                self.auto_trial_step(now, source_hz);
+                 let (mut n, runnable) = self.auto_settled_factor(now, source_hz);
++                let bad = self.bad_frames();
++                if let Some(trial) = self.auto_trial.as_mut() {
++                    if trial.running.is_none() && n >= trial.factor {
++                        let expected = trial.factor as f64 * source_hz * AUTO_TRIAL_MS / 1000.0;
++                        let allowed = (AUTO_TRIAL_BAD * expected).max(2.0);
++                        trial.running = Some(TrialRun { since: now, bad, allowed });
++                    }
++                }
+                 let mut run = runnable || (n > 1 && self.control.gpu_keeping_up(&self.control_opts));
+                 let mut probe = false;
+                 if run {
+--- a/crates/flyhigh-engine/src/pacer/rate.rs
++++ b/crates/flyhigh-engine/src/pacer/rate.rs
+@@ -296,6 +296,9 @@
+     pub motion_avg: f64,
+     pub motion_adaptive: bool,
+     pub penalty: u32,
++    /// A factor the GPU ran without trouble although the estimates ruled it out (see `Pacer::auto_trial_step`): the
++    /// budget does not step below it, and it counts as runnable.
++    pub gpu_floor: u32,
+ }
+ 
+ #[derive(Clone, Copy, Debug, PartialEq)]
+@@ -330,6 +333,7 @@
+     let unique = i.unique_interval_ms;
+     let mut factor = i.max_factor.clamp(1, 6);
+     while factor > 2
++        && factor > i.gpu_floor
+         && (unique_interval_cost(factor, mid, 0.0, i.source_hz, pair, unique) > unique * 0.85
+             || active_interval_cost(factor, mid, 0.0, pair) > active_interval * 0.85)
+     {
+@@ -396,8 +400,9 @@
+         (None, None) => factor.saturating_sub(i.penalty).max(1),
+     };
+     let runnable = factor > 1
+-        && unique_interval_cost(factor, mid, 0.0, i.source_hz, pair, unique) <= unique * 1.1
+-        && active_interval_cost(factor, mid, 0.0, pair) <= active_interval * 1.1;
++        && (factor <= i.gpu_floor
++            || unique_interval_cost(factor, mid, 0.0, i.source_hz, pair, unique) <= unique * 1.1
++                && active_interval_cost(factor, mid, 0.0, pair) <= active_interval * 1.1);
+     AutoPolicy { factor, unique_hz, presentation_hz: mixed_presentation_hz(i.source_hz, unique_hz, factor), runnable }
+ }
+ 
+--- a/crates/flyhigh-engine/tests/pacer.rs
++++ b/crates/flyhigh-engine/tests/pacer.rs
+@@ -276,6 +276,7 @@
+         motion_avg: 10.0,
+         motion_adaptive: true,
+         penalty,
++        gpu_floor: 0,
+     };
+     let f = |s, d, p| auto_factor(&inputs(s, d, p)).factor;
+     // 60 fps on 240 Hz: x4, then x2 (x3 would judder), then x1
+@@ -680,3 +681,67 @@
+     assert!(game.report.counters.late_fallbacks <= 2, "the in-betweens are still ready in time");
+     assert!(game.seconds.iter().skip(2).all(|s| s.mids > 0), "and it still generates");
+ }
++
++// 30 fps on 120 Hz with a GPU that clocks down at light load (a MateBook's Maleoon 916 in WebGL): a pair measures 22 ms
++// and a mid 6 at x2 but 13 and 3 at x4, so estimates made at x2 rule x4 out. With `slow_at_4` x4 is really too slow
++// instead: its in-betweens never arrive in time. Returns the factor at the end of every second and the Pacer.
++fn clocked_down_session(slow_at_4: bool, seconds: usize) -> (Vec<u32>, u32, Pacer) {
++    let mut pacer = Pacer::new(&PacerOptions::default()).unwrap();
++    let (tick, interval) = (1000.0 / 120.0, 1000.0 / 30.0);
++    let (mut next_source, mut next_cost, mut n, mut outputs) = (5.0, 50.0, 0u32, 0u32);
++    let (mut factors, mut penalty_max) = (Vec::new(), 0);
++    let mut answer = |pacer: &mut Pacer, now: f64, requests: Vec<Request>| {
++        for r in requests {
++            if !(slow_at_4 && pacer.factor() >= 4 && !r.retime) {
++                outputs += 1;
++                pacer.generated(now, r.id, Frame::Output(outputs));
++            }
++        }
++    };
++    for i in 0..seconds * 120 {
++        let now = i as f64 * tick;
++        while next_source <= now {
++            let pts_ms = n as f64 * interval;
++            let f = SourceFrame { id: n % 16, pts_ms, kind: IntervalKind::Motion, motion: Some(10.0), skipped: 0 };
++            let requests = pacer.source_frame(next_source, f);
++            answer(&mut pacer, next_source, requests);
++            n += 1;
++            next_source += interval;
++        }
++        if next_cost <= now {
++            let (pair, mid) = if pacer.factor() >= 4 { (13.0, 3.0) } else { (22.0, 6.0) };
++            pacer.cost_sample(now, Stage::Pair, pair);
++            pacer.cost_sample(now, Stage::Mid, mid);
++            next_cost += 250.0;
++        }
++        let t = pacer.display_tick(now);
++        answer(&mut pacer, now, t.generate);
++        penalty_max = penalty_max.max(pacer.penalty());
++        if i % 120 == 119 {
++            factors.push(t.factor);
++        }
++    }
++    (factors, penalty_max, pacer)
++}
++
++#[test]
++fn auto_tries_the_factor_a_clocked_down_gpu_underestimates_and_keeps_it() {
++    let (factors, penalty_max, pacer) = clocked_down_session(false, 20);
++    assert_eq!(factors[1], 2, "the estimates made at x2 rule x4 out: {factors:?}");
++    assert!(factors[8..].iter().all(|&f| f == 4), "a trial shows x4 runs, and it stays: {factors:?}");
++    let c = &pacer.report().counters;
++    assert_eq!((c.auto_trials, c.auto_trials_failed), (1, 0));
++    assert_eq!(penalty_max, 0);
++    assert_eq!(c.late_fallbacks, 0);
++}
++
++#[test]
++fn a_failed_trial_returns_to_the_lower_factor_without_a_penalty() {
++    let (factors, penalty_max, pacer) = clocked_down_session(true, 70);
++    let c = &pacer.report().counters;
++    assert_eq!((c.auto_trials, c.auto_trials_failed), (4, 4), "{factors:?}");
++    assert_eq!(penalty_max, 0, "the trial's late frames are not the lower factor's");
++    assert!(factors.iter().filter(|&&f| f >= 4).count() <= 1, "each trial ends within a second: {factors:?}");
++    assert!(factors[40..].iter().all(|&f| f == 2), "{factors:?}");
++    assert!(c.late_fallbacks < 4 * 20, "{}", c.late_fallbacks);
++}
