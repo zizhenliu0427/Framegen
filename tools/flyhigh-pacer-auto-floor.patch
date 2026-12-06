@@ -1,0 +1,164 @@
+--- a/crates/flyhigh-engine/src/pacer/costs.rs
++++ b/crates/flyhigh-engine/src/pacer/costs.rs
+@@ -4,10 +4,15 @@
+ /// Median of the last 16 timestamp samples, joined with attack and slow release: GPU timestamps exclude queue
+ /// backlog, so a slower content-dependent sample is real work and must tighten admission at once; relaxation is
+ /// gradual so one fast scene does not re-inflate the factor.
++///
++/// The attack waits for a second slow sample, and the first two samples start the value at their lower one. A
++/// Maleoon 916 in WebGL times a mid at 5 to 15 ms now and then among 1 to 2 ms ones, and the first pair after a
++/// start at 72 ms among 20 ms ones: at one sample a second, each held Auto below the factor the GPU ran for 10 s.
+ #[derive(Default, Debug, Clone)]
+ pub struct RollingCost {
+     samples: VecDeque<f64>,
+     value: f64,
++    last: f64,
+ }
+ 
+ impl RollingCost {
+@@ -25,10 +30,12 @@
+         let mut sorted: Vec<f64> = self.samples.iter().copied().collect();
+         sorted.sort_by(f64::total_cmp);
+         let median = sorted[(sorted.len() - 1) / 2];
+-        self.value = if self.value == 0.0 {
++        let confirmed = if self.last > 0.0 { ms.min(self.last) } else { ms };
++        self.last = ms;
++        self.value = if self.value == 0.0 || self.samples.len() <= 2 {
+             median
+-        } else if ms > self.value {
+-            self.value * 0.5 + ms * 0.5
++        } else if confirmed > self.value {
++            self.value * 0.5 + confirmed * 0.5
+         } else {
+             self.value * 0.9 + median * 0.1
+         };
+@@ -51,5 +58,6 @@
+     pub fn reset(&mut self) {
+         self.samples.clear();
+         self.value = 0.0;
++        self.last = 0.0;
+     }
+ }
+--- a/crates/flyhigh-engine/src/pacer/rate.rs
++++ b/crates/flyhigh-engine/src/pacer/rate.rs
+@@ -394,11 +394,18 @@
+     // the even cadence removes, and a run that had drawn a penalty showed it for six seconds (17 % of the pictures
+     // off pace); with no even factor left above x1 it steps down one at a time
+     let evens: Vec<u32> = even_of.map_or(Vec::new(), |n| (2..=factor).rev().filter(|f| n % f == 0).collect());
++    let stepped_from = factor;
+     factor = match (evens.get(i.penalty as usize), evens.last()) {
+         (Some(&f), _) => f,
+         (None, Some(&last)) => last.saturating_sub(i.penalty + 1 - evens.len() as u32).max(1),
+         (None, None) => factor.saturating_sub(i.penalty).max(1),
+     };
++    // x1 shows no in-betweens at all: while x2 fits the GPU within a source interval the penalty stops there. A drop
++    // at x2 skips one in-between, which x1 never shows (Haitai on a MateBook: drops at a GPU hiccup took Auto from x4
++    // straight to x1 for 6 s, where x2 ran at 30 in-betweens a second)
++    if i.penalty > 0 && stepped_from >= 2 && active_interval_cost(2, mid, 0.0, pair) <= active_interval {
++        factor = factor.max(2);
++    }
+     let runnable = factor > 1
+         && (factor <= i.gpu_floor
+             || unique_interval_cost(factor, mid, 0.0, i.source_hz, pair, unique) <= unique * 1.1
+--- a/crates/flyhigh-engine/src/pacer/mod.rs
++++ b/crates/flyhigh-engine/src/pacer/mod.rs
+@@ -601,11 +601,14 @@
+         Ok(())
+     }
+ 
+-    /// A seek, a decoder gap, a new source: forget the history, keep the estimators' knowledge of the display.
++    /// A seek, a decoder gap, a new source: forget the history, keep the estimators' knowledge of the display. The
++    /// decoder and the queue refill afterwards, which is no GPU limit: drops are exempt for `settle_ms` (a looping
++    /// clip drew a penalty at every loop).
+     pub fn reset(&mut self, now: f64) {
+         self.log(TraceEvent::Reset { t: now });
+         self.counters.resets += 1;
+         self.source.reset();
++        self.control.settle(now, self.opts.settle_ms);
+         self.control.reset(now, &self.control_opts);
+         self.reset_output_cadence(true);
+         self.queue.reset();
+--- a/crates/flyhigh-engine/tests/pacer.rs
++++ b/crates/flyhigh-engine/tests/pacer.rs
+@@ -145,16 +145,27 @@
+ #[test]
+ fn costs_attack_fast_and_relax_slowly() {
+     let mut c = RollingCost::default();
+-    c.push(2.0);
++    for _ in 0..3 {
++        c.push(2.0);
++    }
+     assert_eq!(c.value(), 2.0);
++    c.push(12.0);
++    c.push(2.0);
++    assert_eq!(c.value(), 2.0, "a lone slow sample among fast ones is not taken");
++    c.push(6.0);
+     c.push(6.0);
+-    assert_eq!(c.value(), 4.0, "a slower sample is real work: halfway at once");
++    assert_eq!(c.value(), 4.0, "a second slower sample is real work: halfway at once");
+     for _ in 0..20 {
+         c.push(2.0);
+     }
+     assert!(c.value() > 2.0 && c.value() < 2.5, "relaxation is gradual: {}", c.value());
+     c.push(500.0);
+     assert!(c.value() < 2.5, "samples above 80 ms are artefacts");
++    let mut cold = RollingCost::default();
++    for ms in [72.0, 20.0, 19.0] {
++        cold.push(ms);
++    }
++    assert_eq!(cold.value(), 20.0, "a slow first sample after a start does not set the estimate on its own");
+ }
+ 
+ #[test]
+@@ -279,10 +290,31 @@
+         gpu_floor: 0,
+     };
+     let f = |s, d, p| auto_factor(&inputs(s, d, p)).factor;
+-    // 60 fps on 240 Hz: x4, then x2 (x3 would judder), then x1
+-    assert_eq!((f(60.0, 240.0, 0), f(60.0, 240.0, 1), f(60.0, 240.0, 2)), (4, 2, 1));
++    // 60 fps on 240 Hz: x4, then x2 (x3 would judder), and x2 again while it fits the GPU
++    assert_eq!((f(60.0, 240.0, 0), f(60.0, 240.0, 1), f(60.0, 240.0, 2)), (4, 2, 2));
+     // 24 fps on 120 Hz has no even factor between x5 and x1: one step at a time
+     assert_eq!((f(24.0, 120.0, 0), f(24.0, 120.0, 1)), (5, 4));
++    // a MateBook's GPU after a hiccup, 30 fps on 120 Hz: the costs allow x2 (31.9 ms of 33.3), the drops keep it there
++    let slow = |pair: f64, mid: f64, penalty| {
++        auto_factor(&AutoInputs { pair_cost_ms: pair, mid_cost_ms: mid, ..inputs(30.0, 120.0, penalty) }).factor
++    };
++    assert_eq!((slow(23.5, 8.4, 0), slow(23.5, 8.4, 1), slow(23.5, 8.4, 3)), (2, 2, 2));
++    assert_eq!(slow(30.0, 8.0, 1), 1, "x1 where x2 does not fit the source interval either");
++}
++
++#[test]
++fn drops_while_a_seek_refills_draw_no_penalty() {
++    // a looping clip on a MateBook (Haitai, 30 fps on 120 Hz): for half a second after the seek the ticks came up to
++    // 33 ms apart, too short for stalls, while the decoder refilled
++    let trace = synth(9_000.0, 30.0, 2.0, 3.0, |t| if (5000.0..5600.0).contains(&t) { 33.3 } else { 1000.0 / 120.0 });
++    let mut events = trace.events.clone();
++    events.push(TraceEvent::Reset { t: 4999.0 });
++    events.sort_by(|a, b| a.t().total_cmp(&b.t()));
++    let r = run(&Trace { events, ..trace }, &PacerOptions::default());
++    let c = &r.report.counters;
++    let seen = (r.penalty_max, c.drops, c.drops_settle_exempt, c.drops_stall_exempt);
++    assert_eq!(r.penalty_max, 0, "a seek's refill is not a GPU limit: {seen:?}");
++    assert!(c.drops_settle_exempt > 0, "{seen:?}");
+ }
+ 
+ #[test]
+@@ -467,7 +499,7 @@
+     // a display loop that stalls 70 ms five times every two seconds whatever is generated (Firefox with a page
+     // element over the canvas): the drops after the stalls first draw a penalty, the stalls go on at the lower factor,
+     // and the penalty is lifted instead of sitting at x1
+-    let trace = synth(24_000.0, 24.0, 2.0, 3.0, |t| if t.rem_euclid(400.0) < 8.4 { 70.0 } else { 1000.0 / 120.0 });
++    let trace = synth(24_000.0, 24.0, 2.0, 3.0, |t| if t.rem_euclid(400.0) < 8.4 { 33.3 } else { 1000.0 / 120.0 });
+     let r = run(&trace, &PacerOptions::default());
+     let late = &r.seconds[8..23];
+     let full = late.iter().filter(|s| s.factor >= 4).count();
+@@ -478,7 +510,7 @@
+ #[test]
+ fn a_saturated_loop_steps_auto_down_and_a_clean_stretch_recovers_it() {
+     // ticks slow to 30 ms (3.6 x the floor) for three seconds: frames pile up, several due per tick
+-    let trace = synth(28_000.0, 24.0, 2.0, 3.0, |t| if (3000.0..6000.0).contains(&t) { 30.0 } else { 1000.0 / 120.0 });
++    let trace = synth(28_000.0, 24.0, 2.0, 3.0, |t| if (3000.0..6000.0).contains(&t) { 33.3 } else { 1000.0 / 120.0 });
+     let r = run(&trace, &PacerOptions::default());
+     assert!(r.seconds[2].penalty == 0 && r.seconds[2].factor == 5, "{:?}", r.seconds[2]);
+     assert!(r.seconds[3].penalty >= 1, "the first step lands within the first overloaded second: {:?}", r.seconds[3]);
