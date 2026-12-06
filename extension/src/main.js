@@ -293,9 +293,11 @@ export async function boot() {
         const v = player.video || biggestVideo();
         const respond = async () => {
           const hasAdapter = await player.probeAdapter();
-          const { gpu, integrated } = player.sys;
+          const webgl = player.backend?.kind === 'webgl2' || (!player.backend && (player.wantsWebGL || player.webgpuUsable === false));
+          const { integrated } = player.sys;
+          const gpu = player.sys.gpu !== '-' ? player.sys.gpu : webgl ? player.webglName ?? '-' : '-';
           try {
-            sendResponse({ hasAdapter, gpu, integrated, blocked: !!player.blocked });
+            sendResponse({ hasAdapter, gpu, integrated, webgl, blocked: !!player.blocked });
           } catch { /* popup closed */ }
         };
         if (player.isRunning()) respond();

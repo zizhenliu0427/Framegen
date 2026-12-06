@@ -36,6 +36,20 @@ const UI_INTERVAL_MS = 1000 / 15;
 const HUD_INTERVAL_MS = 400;
 const TUNE_IDLE_POLL_MS = 3000, TUNE_FORCE_AFTER_MS = 120000;
 const rateNumber = value => Number(value.toFixed(2));
+// Haitai and Huawei Browser on HarmonyOS have navigator.gpu but never an adapter, and each request logs "Failed to
+// create WebGPU Context Provider". The answer is kept for this browser version (the user agent) and asked again after
+// an update or an extension update.
+export const NO_WEBGPU_KEY = 'noWebGPU';
+export async function webgpuAdapterAvailable() {
+  if (!navigator.gpu) return false;
+  const storage = globalThis.chrome?.storage?.local;
+  const known = await storage?.get(NO_WEBGPU_KEY).catch(() => null);
+  if (known?.[NO_WEBGPU_KEY] === navigator.userAgent) return false;
+  const adapter = await navigator.gpu.requestAdapter().catch(() => null);
+  if (!adapter) await storage?.set({ [NO_WEBGPU_KEY]: navigator.userAgent }).catch(() => {});
+  else if (known?.[NO_WEBGPU_KEY]) await storage?.remove(NO_WEBGPU_KEY).catch(() => {});
+  return !!adapter;
+}
 
 function anchorWindowMs(report, span, playbackRate) {
   const hz = report?.plan?.output_hz, source = report?.source_hz;
@@ -179,7 +193,8 @@ export class Player {
   // methods that need WebGPU. The stored choice stays for a browser that gains one.
   async useRunnableMethod() {
     if (this.webgpuUsable === undefined && this.requestedBackend === 'engine') {
-      this.webgpuUsable = !!(await navigator.gpu?.requestAdapter().catch(() => null));
+      this.webgpuProbe ??= webgpuAdapterAvailable();
+      this.webgpuUsable = await this.webgpuProbe;
     }
     const method = runnableMethod(this.cfg.fgMethod, this.webgpuUsable !== false);
     if (method === this.cfg.fgMethod || !this.hasWebGL2()) return;
@@ -192,6 +207,8 @@ export class Player {
     if (this.webglAvailable === undefined) {
       const gl = document.createElement('canvas').getContext('webgl2');
       this.webglAvailable = !!gl;
+      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+      if (gl) this.webglName = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     }
     return this.webglAvailable;
@@ -266,7 +283,7 @@ export class Player {
   async probeAdapter() {
     if (isNativeBackend(this.requestedBackend)) return this.backend?.kind === this.requestedBackend;
     if (!this.backend) await this.useRunnableMethod();
-    if (this.wantsWebGL) return this.backend?.kind === 'webgl2' || this.hasWebGL2();
+    if (this.wantsWebGL || this.webgpuUsable === false) return this.backend?.kind === 'webgl2' || this.hasWebGL2();
     if (this.backend || this.sys.gpu !== '-') return true;
     if (!navigator.gpu) return false;
     try {

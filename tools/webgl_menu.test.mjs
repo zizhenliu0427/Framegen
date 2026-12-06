@@ -7,7 +7,7 @@ import { isLinearDissolve, WebGLFlowStream } from '../extension/src/webgl-player
 import { runnableMethod } from '../extension/src/native-methods.js';
 
 globalThis.chrome = {runtime:{getURL:path => path}};
-const { Player } = await import('../extension/src/player.js');
+const { Player, NO_WEBGPU_KEY } = await import('../extension/src/player.js');
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('both menus select the same persisted WebGL mode and use the WebGL pipeline', () => {
@@ -53,6 +53,37 @@ test('the default method starts WebGL Flow without storing it where WebGPU has n
   };
   assert.deepEqual(await run(null), {kind:'webgl2', sets:[[{fgMethod:'flowWebGL'}, {persist:false}]]});
   assert.deepEqual(await run({}), {kind:'engine', sets:[]});
+});
+
+test('a browser version without a WebGPU adapter is asked once, and the popup reports WebGL', async () => {
+  const stored = {}, requests = [];
+  const storage = {
+    get:async key => (key in stored ? {[key]:stored[key]} : {}),
+    set:async values => { Object.assign(stored, values); },
+    remove:async key => { delete stored[key]; },
+  };
+  const saved = globalThis.chrome;
+  globalThis.chrome = {...saved, storage:{local:storage}};
+  const open = async (adapter, fg) => {
+    const cfg = Profiles.sanitizeSettings({fg}), settings = {cfg, ready:Promise.resolve(), set(values) { Object.assign(cfg, values); }};
+    const player = new Player({settings, hooks:{}});
+    player.webglAvailable = true;
+    Object.defineProperty(globalThis.navigator, 'gpu', {value:{requestAdapter:async () => { requests.push(1); return adapter; }}, configurable:true});
+    try { return {player, hasAdapter:await player.probeAdapter()}; } finally { delete globalThis.navigator.gpu; }
+  };
+  try {
+    for (const fg of [true, false]) {
+      const {player, hasAdapter} = await open(null, fg);
+      assert.equal(hasAdapter, true);
+      assert.equal(player.webgpuUsable, false);
+    }
+    assert.equal(requests.length, 1);
+    assert.equal(stored[NO_WEBGPU_KEY], navigator.userAgent);
+    stored[NO_WEBGPU_KEY] = 'an older browser';
+    assert.equal((await open({info:{}, features:new Set()}, true)).player.webgpuUsable, true);
+    assert.equal(NO_WEBGPU_KEY in stored, false);
+  } finally { globalThis.chrome = saved; }
+  assert.match(read('../extension/popup.js'), /status\.webgl \? 'WebGL 2' : 'WebGPU'/);
 });
 
 test('GL estimates once per input pair and renders the requested phase using its own slots', () => {

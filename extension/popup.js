@@ -29,6 +29,7 @@ function render(status) {
   $('details').hidden = !status?.hasAdapter;
   $('gpuNotice').hidden = !status?.hasAdapter || !status.integrated;
   if (status?.hasAdapter) {
+    writeText('api', status.webgl ? 'WebGL 2' : 'WebGPU');
     writeText('gpu', status.gpu && status.gpu !== '-' ? status.gpu : t('popup_gpu_name_unavailable'));
   }
 }

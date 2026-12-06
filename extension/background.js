@@ -1,5 +1,7 @@
 'use strict';
 
+chrome.runtime.onInstalled.addListener(() => chrome.storage.local.remove('noWebGPU').catch(() => {}));
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== 'fcOpenOptions') return undefined;
 
