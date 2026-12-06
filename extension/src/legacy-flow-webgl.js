@@ -188,20 +188,24 @@ export class LegacyFlowWebGL {
     this.frames = [first, last];
     const bank = continuous ? (this.reversed ? 0 : 1) : undefined;
     const [fine] = this.levels;
-    this.draw(this.prepare, fine.luma, this.reversed ? [last, first] : this.frames, {bank, levelSize:fine.size});
+    // A Maleoon 916 (HarmonyOS, Haitai at 120 Hz) runs the passes of one flush as one block, and the compositor waits
+    // behind it: one estimate in three missed a vsync, one in 100 with each pass flushed on its own. A desktop GPU gains
+    // nothing and its GPU process pays for every flush, so the stream turns this on only for slow pairs.
+    const draw = this.flushPasses ? (...args) => { this.draw(...args); this.gl.flush(); } : this.draw.bind(this);
+    draw(this.prepare, fine.luma, this.reversed ? [last, first] : this.frames, {bank, levelSize:fine.size});
     for (let i = 1; i < this.levels.length; i++) {
       const finer = this.levels[i-1];
-      this.draw(this.down, this.levels[i].luma, [finer.luma.texture], {levelSize:finer.size, bank});
+      draw(this.down, this.levels[i].luma, [finer.luma.texture], {levelSize:finer.size, bank});
     }
     for (let i = this.levels.length - 1; i >= 0; i--) {
       const level = this.levels[i], parent = this.levels[i+1];
       const pass = level.rowTarget ? this.searchRows : i === 0 ? this.fine : this.coarse;
-      this.draw(pass, level.rowTarget ?? level.vectors,
+      draw(pass, level.rowTarget ?? level.vectors,
         [level.luma.texture, parent?.vectors.texture ?? fine.vectors.texture], {hasParent:!!parent, levelSize:level.size});
-      if (level.rowTarget) this.draw(this.chooseRow,level.vectors,[this.rowWinners.texture]);
+      if (level.rowTarget) draw(this.chooseRow,level.vectors,[this.rowWinners.texture]);
     }
-    this.draw(this.filter, this.clean, [fine.luma.texture, fine.vectors.texture], {levelSize:fine.size, reversed:this.reversed});
-    if (this.guided) this.draw(this.guide, this.guided, [...this.frames, this.clean.texture]);
+    draw(this.filter, this.clean, [fine.luma.texture, fine.vectors.texture], {levelSize:fine.size, reversed:this.reversed});
+    if (this.guided) draw(this.guide, this.guided, [...this.frames, this.clean.texture]);
   }
 
   blendPair(first, last) {

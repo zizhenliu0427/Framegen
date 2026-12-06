@@ -72,6 +72,32 @@ test('GL estimates once per input pair and renders the requested phase using its
   assert.equal(stream.generate(0.5, 0), false);
 });
 
+test('GL flushes each estimate pass after two timed pairs slower than a 120 Hz frame', async () => {
+  const draws = [], flushes = [];
+  const flow = Object.create(LegacyFlowWebGL.prototype);
+  Object.assign(flow, {
+    gl:{flush:() => flushes.push(draws.length)}, prepare:'prepare', down:'down', filter:'filter', clean:{texture:0},
+    levels:[32,16].map(size => ({size:[size,size], luma:{texture:1}, vectors:{texture:2}})),
+    draw(pass) { draws.push(pass); },
+  });
+  const stream = Object.create(WebGLFlowStream.prototype);
+  const costs = [12, 3, 12, 12, 2];
+  Object.assign(stream, {inputs:['a','b','c'], outputs:[], generated:0, samples:[], slowPairs:0, flow, measure(draw) { draw(); return Promise.resolve(costs.shift()); }});
+  stream.reset();
+  stream.push(0, 0);
+  const on = [];
+  for (let i = 0; i < 5; i++) {
+    await stream.pushTimed((i + 1) % 3, 33 * (i + 1)).cost;
+    on.push(!!flow.flushPasses);
+  }
+  assert.deepEqual(on, [false, false, false, true, true], 'one slow sample is not enough, and a fast one later does not undo it');
+  draws.length = flushes.length = 0;
+  stream.push(0, 200);
+  assert.equal(flushes.length, draws.length);
+  assert.deepEqual(flushes, draws.map((_, i) => i + 1));
+  assert.equal(stream.report().flushPasses, true);
+});
+
 test('GL only reuses luminance for the same uninterrupted, unmodified source frame', () => {
   const stream = Object.create(WebGLFlowStream.prototype);
   const reuse = [];

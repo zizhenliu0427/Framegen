@@ -9,6 +9,8 @@ const sampleWidth = 16, sampleHeight = 9, sampleBytes = sampleWidth * sampleHeig
 const queryDeadlineMs = 300;
 const fenceDeadlineMs = 1000;
 const fenceSlackMs = 3;
+// Two timed pairs in a row slower than a 120 Hz frame turn on flushing each pass of the estimate (LegacyFlowWebGL).
+const slowPairMs = 8;
 
 const signaled = (gl, sync) => gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
 
@@ -58,6 +60,7 @@ export class WebGLFlowStream {
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     this.size = [width, height];
     this.generated = 0;
+    this.slowPairs = 0;
     this.reset();
     this.addInput();
     this.addInput();
@@ -253,9 +256,16 @@ export class WebGLFlowStream {
         this.cachedLumaSlot = slot;
       }
     };
-    if (timed) return {cost:this.measure(draw)};
-    draw();
-    return {};
+    if (!timed) {
+      draw();
+      return {};
+    }
+    const cost = this.measure(draw);
+    if (!this.flow.flushPasses) cost.then(ms => {
+      this.slowPairs = ms > slowPairMs ? this.slowPairs + 1 : 0;
+      if (this.slowPairs >= 2) this.flow.flushPasses = true;
+    });
+    return {cost};
   }
   pushTimed(slot, pts) { return this.push(slot, pts, true); }
   generate(t, slot) {
@@ -281,7 +291,7 @@ export class WebGLFlowStream {
     this.generated += 3;
     return true;
   }
-  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size}; }
+  report() { return {inputs:this.inputs.length, outputs:this.outputs.length, flowGenerated:this.generated, motionSize:this.flow.levels[0].size, flushPasses:!!this.flow.flushPasses}; }
   free() {
     this.closed = true;
     const gl = this.gl, sampler = this.sampler;
