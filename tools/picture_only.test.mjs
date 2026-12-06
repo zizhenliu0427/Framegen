@@ -274,11 +274,13 @@ for (const waitingOn of ['classification', 'cadence stats']) {
     const newFrame = frame(4);
     oldReadback.resolve({ kind: 'motion' });
     await oldFrame;
-    const skippedFrame = frame(5);
-    next.resolve({ kind: 'motion' });
-    await Promise.all([newFrame, skippedFrame]);
+    await frame(5);
     assert.equal(classifyCalls, 1);
-    assert.equal(interp.pushed, 3);
+    next.resolve({ kind: 'motion' });
+    await newFrame;
+    for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
+    assert.equal(classifyCalls, 2);
+    assert.equal(interp.pushed, 4);
     player.stop();
   });
 }

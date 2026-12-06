@@ -112,6 +112,7 @@ export class Player {
     this.compareRing = [];
     this.lastShownSource = -1;
     this.busyEpoch = null;
+    this.waitingFrame = null;
     this.cadence = new DuplicateCadence();
     this.sourceIntervalMs = 42;
     this.stats = this.freshStats();
@@ -946,8 +947,23 @@ export class Player {
   }
 
   // ---------- source frames ----------
-  async onVideoFrame(metadata, epoch) {
+  onVideoFrame(metadata, epoch) {
     this.armVideoFrames(epoch);
+    return this.takeVideoFrame(metadata, epoch);
+  }
+
+  // A frame that arrives while the last one still waits on the GPU is taken as soon as that one finishes; a newer frame
+  // replaces it. In Huawei Browser the thumbnail fence waits behind the previous pair, 25 ms and at times over 33, and
+  // dropping the frame that arrived meanwhile lost up to 9 of 30 source frames a second.
+  takeWaitingFrame() {
+    const frame = this.waitingFrame;
+    this.waitingFrame = null;
+    if (frame && this.busyEpoch === null && this.running && frame.epoch === this.epoch) {
+      this.takeVideoFrame(frame.metadata, frame.epoch);
+    }
+  }
+
+  async takeVideoFrame(metadata, epoch) {
     if (this.nativeSource === undefined && this.detectsHdr) {
       this.updateNativeHdr();
       if (this.showOriginalHdr()) return;
@@ -957,7 +973,10 @@ export class Player {
     if (video.videoWidth !== this.overlay.sourceWidth || video.videoHeight !== this.overlay.sourceHeight) this.layoutOverlay(null);
     if (!this.overlay.fitSupported) return;
     if (!this.needsCanvas()) { this.overlay.passthrough(); return; }
-    if (this.busyEpoch !== null) return;
+    if (this.busyEpoch !== null) {
+      this.waitingFrame = { metadata, epoch };
+      return;
+    }
     this.busyEpoch = epoch;
     let stream;
     try {
@@ -1058,6 +1077,7 @@ export class Player {
       }
     } finally {
       if (this.busyEpoch === epoch) this.busyEpoch = null;
+      this.takeWaitingFrame();
     }
   }
 

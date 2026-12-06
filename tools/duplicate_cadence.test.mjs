@@ -133,3 +133,27 @@ test('one 60 fps clip can switch from 24 to 60 to 30 to 50 without dropping a ne
   }
   assert.ok(frames.every((f, i) => i === 0 || f.ptsMs > frames[i - 1].ptsMs));
 });
+
+test('a frame that arrives while the last one waits on the GPU is taken after it, and a newer one replaces it', async () => {
+  const { player, frames, pushed } = fixture('off', false);
+  const frame = (ordinal, value) => {
+    player.video.value = value;
+    return player.onVideoFrame({ presentedFrames: ordinal, mediaTime: (ordinal - 1) / 30 }, player.epoch);
+  };
+  await frame(1, 0);
+  const classify = player.stream.classify;
+  let release;
+  player.stream.classify = (...args) => new Promise(resolve => { release = () => resolve(classify(...args)); });
+  const second = frame(2, 1);
+  await frame(3, 2);
+  await frame(4, 3);
+  assert.deepEqual(pushed, [0]);
+  player.stream.classify = classify;
+  release();
+  await second;
+  for (let i = 0; i < 5; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(pushed, [0, 1, 3]);
+  assert.deepEqual(frames.map(f => f.ptsMs), [0, 1000 / 30, 3000 / 30]);
+  assert.equal(player.busyEpoch, null);
+  assert.equal(player.waitingFrame, null);
+});
