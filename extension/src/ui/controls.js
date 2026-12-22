@@ -70,7 +70,8 @@ const CSS = `
   .fc-side:focus-visible{outline:1px solid rgba(255,255,255,.72)!important;outline-offset:-2px!important}
   .fc-side[data-active="true"]{background:var(--fc-green)!important;color:#fff!important}
   .fc-side[data-active="true"]:hover{background:#20cd85!important}
-  .fc-side[data-preparing="true"]{animation:fc-prep 1.1s ease-in-out infinite!important}
+  .fc-side[data-preparing="true"],.fc-side[data-preparing="true"]:hover{background:rgba(255,255,255,.24)!important;
+    animation:fc-prep 1.1s ease-in-out infinite!important}
   @keyframes fc-prep{0%,100%{opacity:1}50%{opacity:.45}}
   .fc-side[data-open="true"]{background:rgba(255,255,255,.11)!important;color:#fff!important}
   .fc-side svg{display:block!important;margin:auto!important}
@@ -117,6 +118,9 @@ const CSS = `
   .fc-seg button:hover{color:#f4f5f5}
   .fc-seg button:focus-visible{outline:2px solid var(--fc-green);outline-offset:1px}
   .fc-seg button[aria-checked="true"]{background:#33373c;color:#fff}
+  .fc-peak{display:flex;flex-direction:column;gap:4px;flex:none}
+  .fc-peak canvas{width:196px;height:8px;padding:0 3px;box-sizing:border-box;border-radius:2px}
+  .fc-peak canvas[hidden]{display:none}
   .fc-version{color:#747980;font:400 10px/1 system-ui}
   .fc-icon-link{width:28px;height:28px;display:flex;align-items:center;justify-content:center;
     border-radius:7px;color:#92979e;text-decoration:none;outline:none;
@@ -208,7 +212,13 @@ const CSS = `
     text-decoration:none;border-radius:4px;transition:color .12s}
   .fc-engine-link b{color:#a3a8af;font-weight:600;transition:color .12s}
   .fc-engine-link:hover,.fc-engine-link:hover b{color:#f2f3f3}
-  .fc-engine-link:focus-visible{outline:2px solid #19c37d;outline-offset:2px}`;
+  .fc-engine-link:focus-visible{outline:2px solid #19c37d;outline-offset:2px}
+  /* Firefox stalls the display while a moving, filtered or will-change layer shows over the canvas */
+  @supports (-moz-appearance:none){
+    .fc-controls-root .fc-controls-stage{transform:none!important;transition:none!important;will-change:auto!important}
+    .fc-controls-root .fc-control-surface{filter:none!important}
+    .fc-controls-root .fc-settings-clip{will-change:auto!important}
+  }`;
 
 export class Controls {
   constructor({ version, settings, host, log }) {
@@ -615,6 +625,10 @@ export class Controls {
       <label class="fc-row"><span data-i18n="macHdrFix"></span><input class="fc-sw" type="checkbox" id="fcMacHdr"></label>
       <label class="fc-row"><span data-i18n="nativeHdr"></span><select class="fc-sel" id="fcNativeHdr"><option value="original" data-i18n="original_hdr"></option><option value="fix" data-i18n="gentle_hdr"></option><option value="real" data-i18n="real_hdr"></option><option value="off" data-i18n="off"></option></select></label>
       <label class="fc-row"><span data-i18n="nativeHdrGain"></span><select class="fc-sel" id="fcNativeHdrGain"><option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+      <div class="fc-row" id="fcHdrPeakRow"><span><span data-i18n="hdr_peak">HDR peak</span>
+        <small data-i18n="hdr_peak_short_hint">The brightest patch that still outshines its left one</small></span>
+        <div class="fc-peak"><canvas id="fcHdrLevels" width="190" height="8" hidden></canvas>
+        <div class="fc-seg" id="fcHdrPeak" role="radiogroup" aria-label="HDR peak" data-i18n-aria-label="hdr_peak"></div></div></div>
       </div>
       <div class="fc-view" data-view="settings">
       <div class="fc-row fc-profile-row"><span><span data-i18n="profile">Profile</span><small data-i18n="profile_short_hint">Apply a saved setup</small></span>
@@ -628,6 +642,8 @@ export class Controls {
       <label class="fc-row"><span data-i18n="autoSite"></span><input class="fc-sw" type="checkbox" id="fcAuto"></label>
       <label class="fc-row"><span data-i18n="autoSmall"></span><input class="fc-sw" type="checkbox" id="fcAutoSmall"></label>
       <label class="fc-row"><span data-i18n="autoAds"></span><input class="fc-sw" type="checkbox" id="fcAutoAds"></label>
+      <label class="fc-row"><span><span data-i18n="auto_start">Auto-start on playback</span><small data-i18n="auto_start_short_hint">Start automatically when a video plays</small></span>
+        <input class="fc-sw" type="checkbox" id="fcAutoStart"></label>
       <div class="fc-row"><span><span data-i18n="output_rate">Output rate</span><small data-i18n="output_short_hint">How playback is paced</small></span>
         <select class="fc-sel" id="fcFactor">
           <option value="auto" data-i18n="auto_recommended">Auto · recommended</option>
@@ -656,6 +672,12 @@ export class Controls {
           <option value="1080" data-i18n="ultra">Ultra</option>
           <option value="1440" data-i18n="extreme">Extreme</option>
           <option value="2160" data-i18n="uhd">4K</option>
+        </select></div>
+      <div class="fc-row"><span><span data-i18n="max_res">Maximum output resolution</span><small data-i18n="max_res_short_hint">Largest picture drawn</small></span>
+        <select class="fc-sel" id="fcMaxRes">
+          <option value="1080" data-i18n="max_res_1080">1080p · default</option>
+          <option value="1440" data-i18n="max_res_1440">1440p · 2K</option>
+          <option value="2160" data-i18n="max_res_2160">2160p · 4K</option>
         </select></div>
       <div class="fc-divider"></div>
       <label class="fc-row"><span><span data-i18n="fps_counter">FPS counter</span><small data-i18n="fps_counter_short_hint">Show frame rate and render time</small></span>
@@ -698,6 +720,13 @@ export class Controls {
       button.dataset.i18n = label;
       sharpness.append(button);
     });
+    const peak = q('#fcHdrPeak');
+    for (const value of Profiles.HDR_PEAKS) {
+      const button = radioButton();
+      button.dataset.value = String(value);
+      button.textContent = `${value}×`;
+      peak.append(button);
+    }
     this.clip.appendChild(panel);
     this.panel = panel;
     this.enhanceCustomSelects(panel);
@@ -742,8 +771,13 @@ export class Controls {
     q('#fcDuplicateFrames').onchange = e => set({ duplicateFrames: e.currentTarget.value });
     q('#fcAutoSmall').onchange = e => set({ autoSmall: e.currentTarget.checked });
     q('#fcAutoAds').onchange = e => set({ autoAds: e.currentTarget.checked });
+    q('#fcAutoStart').onchange = e => set({ autoStart: e.currentTarget.checked });
     q('#fcSR').onchange = e => set({ sr: e.currentTarget.checked });
     q('#fcHDR').onchange = e => set({ hdr: e.currentTarget.checked });
+    q('#fcHdrPeak').onclick = e => {
+      const option = e.target.closest('button');
+      if (option) set({ hdrPeak: Number(option.dataset.value) });
+    };
     q('#fcLooks').onclick = e => {
       const look = e.target.closest('.fc-look');
       if (look) set({ pictureMode: look.dataset.mode });
@@ -756,6 +790,7 @@ export class Controls {
     q('#fcWatermark').onchange = e => set({ showWatermark: e.currentTarget.checked });
     q('#fcWarnings').onchange = e => set({ showWarnings: e.currentTarget.checked });
     q('#fcRes').onchange = e => set({ res: Number(e.currentTarget.value) });
+    q('#fcMaxRes').onchange = e => set({ maxRes: Number(e.currentTarget.value) });
   }
 
   syncPanel() {
@@ -776,6 +811,7 @@ export class Controls {
     }
     const factor = panel.querySelector('#fcFactor');
     const resolution = panel.querySelector('#fcRes');
+    const maxResolution = panel.querySelector('#fcMaxRes');
     const nativeMetal = cfg.fg && isNativeMethod(cfg.fgMethod);
     const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(cfg.fgMethod)).map(String)];
     for (const option of factor.options) option.disabled = nativeMetal ? !factors.includes(option.value) : option.value === '8';
@@ -786,7 +822,10 @@ export class Controls {
     for (const option of resolution.options) option.disabled = Number(option.value) > ceiling;
     resolution.value = String(Math.min(cfg.res, ceiling));
     this.syncCustomSelect(resolution);
+    maxResolution.value = String(cfg.maxRes);
+    this.syncCustomSelect(maxResolution);
     panel.querySelector('#fcFG').checked = cfg.fg;
+    panel.querySelector('#fcAutoStart').checked = cfg.autoStart;
     panel.querySelector('#fcSR').checked = cfg.sr;
     panel.querySelector('#fcShowFps').checked = cfg.showFps;
     panel.querySelector('#fcWatermark').checked = cfg.showWatermark;
@@ -826,6 +865,15 @@ export class Controls {
     this.syncCustomSelect(duplicates);
     q('#fcAutoSmall').checked = cfg.autoSmall;
     q('#fcAutoAds').checked = cfg.autoAds;
+    for (const option of panel.querySelectorAll('#fcHdrPeak button')) {
+      option.setAttribute('aria-checked', String(Number(option.dataset.value) === cfg.hdrPeak));
+    }
+    q('#fcHdrPeakRow').hidden = !cfg.hdr || hdr.disabled;
+    const levels = q('#fcHdrLevels');
+    if (cfg.hdr && levels.hidden && !this.levelsPending) {
+      this.levelsPending = true;
+      this.host.drawHdrLevels(levels).then(drawn => { levels.hidden = !drawn; this.levelsPending = false; });
+    }
     this.syncProfileSelection();
   }
 

@@ -15,11 +15,14 @@ const customSettings = Object.freeze({
   anime: false,
   debug: true,
   res: 1080,
+  maxRes: 2160,
   hoverReveal: false,
   compare: true,
   fg: false,
+  autoStart: false,
   sr: true,
   hdr: true,
+  hdrPeak: 3,
   sharpness: 0,
   pictureMode: 'original',
   showFps: false,
@@ -104,6 +107,8 @@ test('sanitizing clamps, rounds and drops unknown keys', () => {
   assert.equal(Profiles.sanitizeFpsLimit(null), null);
   assert.equal(Profiles.sanitizeSettings({ sharpness: '3' }).sharpness, 3);
   assert.equal(Profiles.sanitizeSettings({ sharpness: 4 }).sharpness, 0);
+  assert.equal(Profiles.sanitizeSettings({ hdrPeak: '1.5' }).hdrPeak, 1.5);
+  assert.equal(Profiles.sanitizeSettings({ hdrPeak: 3.2 }).hdrPeak, 2);
 });
 
 test('schema 4 stores load, lose the removed keys and are written back as schema 5', () => {

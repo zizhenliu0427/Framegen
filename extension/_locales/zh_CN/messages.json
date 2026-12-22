@@ -410,6 +410,15 @@
   "upscale_short_hint": {
     "message": "神经网络两倍超分"
   },
+  "hdr_peak": {
+    "message": "HDR 峰值"
+  },
+  "hdr_peak_short_hint": {
+    "message": "选仍比左侧更亮的最亮色块"
+  },
+  "hdr_peak_hint": {
+    "message": "高光相对 SDR 白提升的幅度。超出显示器能显示的范围后会被截断，层次变平、颜色发白；播放器画质面板中的测试色条可显示这一界限。"
+  },
   "hdr_short_hint": {
     "message": "提升 HDR 画面的高光亮度"
   },
@@ -617,6 +626,12 @@
   "cors_unreadable": {
     "message": "Framegen：因 CORS 限制无法读取视频"
   },
+  "protected_video": {
+    "message": "Framegen：此视频受 DRM 保护，浏览器不向扩展提供画面"
+  },
+  "no_frames": {
+    "message": "Framegen：浏览器未提供此视频的画面"
+  },
   "redraw_failed": {
     "message": "Framegen：无法重新绘制已暂停的视频"
   },
@@ -682,6 +697,9 @@
   },
   "warning_auto_gpu": {
     "message": "GPU 无法维持两倍帧率，请降低画质"
+  },
+  "warning_browser_limit": {
+    "message": "浏览器每秒只绘制此页面 {rate} 次。请关闭浏览器的节能或省电模式"
   },
   "warning_fixed_gpu": {
     "message": "当前画质下 GPU 能维持 {actual} 倍帧率，设置值为 {requested} 倍。"
@@ -796,5 +814,38 @@
   },
   "real_hdr": {
     "message": "真实 HDR（实验性）"
+  },
+  "max_res": {
+    "message": "最大输出分辨率"
+  },
+  "max_res_hint": {
+    "message": "Framegen 绘制的最大画面尺寸。超过时由浏览器将画面拉伸到播放器大小。在 1440p 或 4K 屏幕上观看同分辨率视频时可调高：4K 画面占用的显存和 GPU 时间约为 1080p 的四倍。将 1080p 视频超分到 4K 的负担更重，在中端显卡上帧率可能减半。"
+  },
+  "max_res_short_hint": {
+    "message": "绘制的最大画面"
+  },
+  "max_res_1080": {
+    "message": "1080p · 默认"
+  },
+  "max_res_1440": {
+    "message": "1440p · 2K"
+  },
+  "max_res_2160": {
+    "message": "2160p · 4K"
+  },
+  "auto_start": {
+    "message": "播放时自动开启"
+  },
+  "auto_start_hint": {
+    "message": "在您正在观看的视频上自动启动 Framegen：有声音、以播放器尺寸播放、时长一分钟以上的视频或直播。广告、静音预览、悬浮小窗、通话和 DRM 视频不会自动启动。在某个视频上关闭 Framegen 后，该视频将保持关闭。"
+  },
+  "auto_start_short_hint": {
+    "message": "视频开始播放时自动启用"
+  },
+  "starting": {
+    "message": "Framegen：正在启动…"
+  },
+  "starting_kernels": {
+    "message": "Framegen：正在准备着色器 {done}/{total}"
   }
 }

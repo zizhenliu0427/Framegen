@@ -1,14 +1,16 @@
-import { EngineBackend, loadEngine } from '../extension/src/engine.js';
+import { EngineBackend, loadEngine, MODEL } from '../extension/src/engine.js';
 
 const root = new URL('../extension/engine/', import.meta.url);
-const urls = Object.fromEntries([
-  ['graph', 'graph.json'],
-  ['manifest', 'flyhighfg.json'], ['weights', 'flyhighfg.bin'],
-].map(([key, file]) => [key, new URL(file, root).href]));
+const urls = {
+  [MODEL]: Object.fromEntries([
+    ['graph', 'graph2.json'],
+    ['manifest', 'flyhighfg2.json'], ['weights', 'flyhighfg2.bin'],
+  ].map(([key, file]) => [key, new URL(file, root).href])),
+};
 
 export function phaseCases(width, height) {
   const common = EngineBackend.prototype.sessionOptions({
-    width, height, res: 480, video: false, repair: 1, render: 'bicubic', guard: true,
+    width, height, res: 480, fixed: true, video: false, repair: 1, render: 'bicubic', guard: true,
   });
   if (!common.fastRender || common.internal.every((n, i) => Math.ceil(n / 32) === Math.ceil([width, height][i] / 32))) {
     throw new Error('The padded network resolution must be smaller than the frame');

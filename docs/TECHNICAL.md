@@ -1,6 +1,8 @@
-# Framegen - technical notes
+# Framegen 1.x runtime - technical notes
 
-Everything in the hot path is ours:
+Framegen 2.0 and later run on the FlyHigh engine ([architecture.md](architecture.md)). These notes cover the runtime
+of Framegen 1.x, which stays in this repository and on npm as [`framegen`](https://www.npmjs.com/package/framegen)
+(`packages/rt`). The extension keeps only its 2x upscaler, TinySR (`extension/rt`).
 
 - **The model** - a distilled, slimmed RIFE-family student (IFNet_m, arbitrary
   timestep) trained by us; 2.9 MB of weights (v7 small, the default).
@@ -94,15 +96,16 @@ cross-origin iframe players):
 ## Repo layout
 
 ```
-extension/               Chrome extension (content.js = full pipeline)
-web/rt/rt.js             WGSL inference runtime (the heart of the project)
+extension/               the browser extension, on the FlyHigh engine (docs/architecture.md)
+web/rt/rt.js             the 1.x WGSL inference runtime
 web/rt/sr.js             TinySR 2x upscaler kernels
 web/player.html          standalone real-time player demo (+ worker)
-web/rt_test.html         parity harness vs the ONNX reference (+built-in bench)
-crates/rife-wgpu         same kernels on native wgpu (Rust)
+web/rt_test.html         parity harness vs the ONNX reference (+ built-in bench)
+crates/rife-core         backend-neutral frame type and interpolation trait
+crates/rife-wgpu         the same kernels on native wgpu (Rust)
 crates/framegen-native   native TensorRT path + candle correctness oracle
 packages/rt              the runtime as an npm library (npm "framegen", MIT)
-tools/                   training (distill/SR), export, benchmarks, packaging
+tools/                   training (distill/SR), export, benchmarks, packaging, tests
 docs/                    measurements and phase notes
 ```
 
@@ -117,13 +120,11 @@ EMA-VFI targets (`tools/make_teacher_v7.py` generates them).
 blobs the runtime loads. Frames are extracted with `tools/extract_frames.py`
 from any movies you have locally.
 
-## Known limitations
+## Limits
 
-- **Chrome only** (WebGPU + shader-f16; the UI also uses base-select).
-- **DRM sites (Netflix, Crunchyroll/EME) cannot work** - the browser hands us
-  black frames by design. YouTube and plain `<video>`/MSE sites are fine.
-- SDR sources only get *simulated* HDR (inverse tone mapping, RTX-Video-HDR
-  style, or the real RTX Video HDR in RTX Video mode) - the browser never
-  exposes true HDR video data.
-- Interpolation is honest about impossible cases: 5 fps sources have too little
-  information between frames; artifacts on fast motion are expected there.
+- DRM sites (Netflix, Crunchyroll, anything on EME) hand every extension black frames; Framegen says so and leaves the
+  video alone. YouTube and plain
+  `<video>`/MSE sites are fine.
+- SDR sources only get *simulated* HDR (inverse tone mapping, or the real RTX Video HDR in RTX Video mode).
+- Interpolation cannot recover what a very low frame rate leaves out: at 5 fps there is too little information between
+  frames, and fast motion shows artifacts.

@@ -7,13 +7,15 @@ import { isNativeMethod } from './native-methods.js';
 const SCHEMA_VERSION = 5;
 const STORE_KEY = 'fcProfileStore';
 const SETTINGS_KEYS = Object.freeze([
-  'factor', 'targetFps', 'fpsLimit', 'anime', 'debug', 'res', 'hoverReveal', 'compare',
-  'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay',
+  'factor', 'targetFps', 'fpsLimit', 'anime', 'debug', 'res', 'maxRes', 'hoverReveal', 'compare',
+  'fg', 'autoStart', 'sr', 'hdr', 'hdrPeak', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay',
   'rtxVideo', 'rtxUnblock', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'canvas4k', 'webglMotion720', 'autoSmall', 'autoAds',
   'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'fgMethod', 'duplicateFrames',
 ]);
 const OUTPUT_RATES = Object.freeze(['auto', 'hz', 'target', 2, 3, 4, 5, 6]);
 const RESOLUTIONS = Object.freeze([288, 360, 480, 720, 1080, 1440, 2160]);
+const MAX_RESOLUTIONS = Object.freeze([1080, 1440, 2160]);
+const HDR_PEAKS = Object.freeze([1.5, 2, 3, 4]);
 const TARGET_FPS_MIN = 2;
 const TARGET_FPS_MAX = 1000;
 const FPS_LIMIT_PRESETS = Object.freeze([
@@ -28,11 +30,14 @@ const DEFAULT_SETTINGS = Object.freeze({
   anime: true,
   debug: false,
   res: 480,
+  maxRes: 1080,
   hoverReveal: true,
   compare: false,
   fg: true,
+  autoStart: false,
   sr: false,
   hdr: false,
+  hdrPeak: 2,
   sharpness: 0,
   pictureMode: 'original',
   showFps: true,
@@ -52,7 +57,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   autoAds: false,
   limitToDisplay: true,
   motionAdaptive: true,
-  periodicRepair: true,
+  periodicRepair: false,
   cadenceSmoothing: false,
   renderCubic: true,
   fgMethod: 'flyhigh',
@@ -129,6 +134,7 @@ function sanitizeFactor(value) {
 function sanitizeSettings(value = {}) {
   const source = value && typeof value === 'object' ? value : {};
   const numericResolution = Number(source.res);
+  const numericMaxResolution = Number(source.maxRes);
   const targetFps = source.factor === 'fps60'
     ? 60
     : source.factor === 'fps120'
@@ -141,11 +147,14 @@ function sanitizeSettings(value = {}) {
     anime: booleanValue(source.anime, DEFAULT_SETTINGS.anime),
     debug: booleanValue(source.debug, DEFAULT_SETTINGS.debug),
     res: RESOLUTIONS.includes(numericResolution) ? numericResolution : DEFAULT_SETTINGS.res,
+    maxRes: MAX_RESOLUTIONS.includes(numericMaxResolution) ? numericMaxResolution : DEFAULT_SETTINGS.maxRes,
     hoverReveal: booleanValue(source.hoverReveal, DEFAULT_SETTINGS.hoverReveal),
     compare: booleanValue(source.compare, DEFAULT_SETTINGS.compare),
     fg: booleanValue(source.fg, DEFAULT_SETTINGS.fg),
+    autoStart: booleanValue(source.autoStart, DEFAULT_SETTINGS.autoStart),
     sr: booleanValue(source.sr, DEFAULT_SETTINGS.sr),
     hdr: booleanValue(source.hdr, DEFAULT_SETTINGS.hdr),
+    hdrPeak: HDR_PEAKS.includes(Number(source.hdrPeak)) ? Number(source.hdrPeak) : DEFAULT_SETTINGS.hdrPeak,
     sharpness: [0, 1, 2, 3].includes(Number(source.sharpness)) ? Number(source.sharpness) : DEFAULT_SETTINGS.sharpness,
     pictureMode: Object.hasOwn(PICTURE_MODES, source.pictureMode) ? source.pictureMode : 'original',
     showFps: booleanValue(source.showFps, DEFAULT_SETTINGS.showFps),
@@ -217,9 +226,12 @@ function settingsWithCompatibilityDefaults(value, compatibilitySettings = DEFAUL
   const fallback = sanitizeSettings(compatibilitySettings);
   return {
     ...source,
+    maxRes: hasOwn(source, 'maxRes') ? source.maxRes : fallback.maxRes,
+    autoStart: hasOwn(source, 'autoStart') ? source.autoStart : fallback.autoStart,
     fpsLimit: hasOwn(source, 'fpsLimit') ? source.fpsLimit : fallback.fpsLimit,
     showWarnings: hasOwn(source, 'showWarnings') ? source.showWarnings : fallback.showWarnings,
     sharpness: hasOwn(source, 'sharpness') ? source.sharpness : fallback.sharpness,
+    hdrPeak: hasOwn(source, 'hdrPeak') ? source.hdrPeak : fallback.hdrPeak,
   };
 }
 
@@ -317,7 +329,7 @@ function loadStore(rawStore, currentSettings = DEFAULT_SETTINGS) {
     throw new ProfileStoreError('profile store must be an object');
   }
   if (rawStore.schemaVersion === SCHEMA_VERSION) {
-    const normalized = normalizeStore(rawStore);
+    const normalized = normalizeStore(rawStore, cleanCurrent);
     return {
       store: normalized,
       needsWrite: JSON.stringify(normalized) !== JSON.stringify(rawStore),
@@ -441,6 +453,8 @@ export const Profiles = Object.freeze({
   SETTINGS_KEYS,
   OUTPUT_RATES,
   RESOLUTIONS,
+  MAX_RESOLUTIONS,
+  HDR_PEAKS,
   TARGET_FPS_MIN,
   TARGET_FPS_MAX,
   FPS_LIMIT_PRESETS,

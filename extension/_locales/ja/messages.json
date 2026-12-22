@@ -410,6 +410,15 @@
   "upscale_short_hint": {
     "message": "AIで解像度を2倍に拡大"
   },
+  "hdr_peak": {
+    "message": "HDRピーク"
+  },
+  "hdr_peak_short_hint": {
+    "message": "左隣より明るく見える最も明るいパッチを選択"
+  },
+  "hdr_peak_hint": {
+    "message": "ハイライトをSDRの白からどこまで明るくするか。ディスプレイが表示できる範囲を超えると白飛びし、階調が失われて色が薄くなります。プレーヤーの画質パネルにあるテストパッチで限界を確認できます。"
+  },
   "hdr_short_hint": {
     "message": "HDR画面の明部を明るく"
   },
@@ -617,6 +626,12 @@
   "cors_unreadable": {
     "message": "Framegen：CORSの制限により動画を読み取れません"
   },
+  "protected_video": {
+    "message": "Framegen：この動画はDRMで保護されているため、ブラウザは拡張機能にフレームを渡しません"
+  },
+  "no_frames": {
+    "message": "Framegen：ブラウザからこの動画のフレームを取得できません"
+  },
   "redraw_failed": {
     "message": "Framegen：一時停止中の動画を再描画できませんでした"
   },
@@ -682,6 +697,9 @@
   },
   "warning_auto_gpu": {
     "message": "GPUが2倍の生成にも追いつきません。生成品質を下げてください"
+  },
+  "warning_browser_limit": {
+    "message": "ブラウザがこのページを毎秒{rate}回しか描画していません。省電力機能をオフにしてください"
   },
   "warning_fixed_gpu": {
     "message": "この品質ではGPUが維持できるのは{actual}倍です（設定は{requested}倍）。"
@@ -796,5 +814,38 @@
   },
   "real_hdr": {
     "message": "リアル HDR（実験的）"
+  },
+  "max_res": {
+    "message": "最大出力解像度"
+  },
+  "max_res_hint": {
+    "message": "Framegen が描画する最大の画像サイズです。これを超える場合はブラウザがプレーヤーのサイズまで引き伸ばします。1440p や 4K の画面で同じ解像度の動画を見るときに上げてください。4K の画像は 1080p の約 4 倍のビデオメモリと GPU 時間を使います。1080p の動画を 4K にアップスケールする場合はさらに重く、ミドルクラスの GPU ではフレームレートが半分になることがあります。"
+  },
+  "max_res_short_hint": {
+    "message": "描画する最大サイズ"
+  },
+  "max_res_1080": {
+    "message": "1080p · 標準"
+  },
+  "max_res_1440": {
+    "message": "1440p · 2K"
+  },
+  "max_res_2160": {
+    "message": "2160p · 4K"
+  },
+  "auto_start": {
+    "message": "再生時に自動で開始"
+  },
+  "auto_start_hint": {
+    "message": "視聴中の動画で Framegen を自動的に開始します。対象は、音声ありでプレーヤーサイズで再生中の、1 分以上の動画またはライブ配信です。広告、ミュートのプレビュー、ミニプレーヤー、通話、DRM 動画では開始しません。動画で Framegen をオフにすると、その動画ではオフのままです。"
+  },
+  "auto_start_short_hint": {
+    "message": "動画の再生開始時に自動で有効化"
+  },
+  "starting": {
+    "message": "Framegen: 起動中…"
+  },
+  "starting_kernels": {
+    "message": "Framegen: シェーダーを準備中 {done}/{total}"
   }
 }

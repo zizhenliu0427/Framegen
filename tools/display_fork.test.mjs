@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+globalThis.chrome = { runtime: { getURL: path => path } };
+const { Player, nearlyDoublesSource } = await import('../extension/src/player.js');
 import { FhPacer, initSync } from '../extension/engine/flyhigh_web.js';
 
 initSync({ module: readFileSync(new URL('../extension/engine/flyhigh_web_bg.wasm', import.meta.url)) });
 
-function displayPlan(hz, fillDisplay) {
-  const pacer = new FhPacer({ mode: 'display_hz', fillDisplay, motionAdaptive: false });
+function displayPlan(hz, fillDisplay, factor = 'hz') {
+  const player = Object.assign(Object.create(Player.prototype), {
+    settings: { cfg: { factor, targetFps: 120, fillDisplay, motionAdaptive: false } }, backend: { kind: 'webgl2' } });
+  const pacer = new FhPacer(player.pacerOptions());
   let frame = 0, output = 0;
   try {
     for (let tick = 0; tick < 1500; tick++) {
@@ -18,16 +22,22 @@ function displayPlan(hz, fillDisplay) {
         frame++;
       }
       for (const request of pacer.tick(now).generate) pacer.generated(now, request.id, output++);
+      if (!player.nearDouble && nearlyDoublesSource(pacer.report())) {
+        player.nearDouble = true;
+        pacer.setOptions(now, player.pacerOptions());
+      }
     }
     return pacer.report().plan;
   } finally { pacer.free(); }
 }
 
 test('a 60 fps source on a 118.7 Hz ProMotion clock qualifies for interpolation', () => {
-  const plan = displayPlan(118.7, false);
-  assert.ok(plan.interpolation_allowed);
-  assert.equal(plan.display.display_hz, 120);
-  assert.ok(Math.abs(plan.output_hz - 118.7) < 0.1);
+  for (const factor of ['hz', 'target']) {
+    const plan = displayPlan(118.7, false, factor);
+    assert.ok(plan.interpolation_allowed, factor);
+    assert.ok(Math.abs(plan.output_hz - 118.7) < 0.1);
+  }
+  assert.equal(displayPlan(75, false).state, 'no_two_x_display');
 });
 
 test('full refresh can schedule 240 fps on a 240 Hz clock', () => {
@@ -89,4 +99,30 @@ test('the Mac HDR anchor shares the isolated control layer and disappears on sto
   layout(true);
   overlay.hideInstant();
   assert.equal(anchor.style.display, 'none');
+});
+
+test('a restart that takes longer than the fade of the stopped canvas keeps its canvas', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { Overlay } = await import('../extension/src/overlay.js');
+  const overlay = new Overlay({ log() {} });
+  overlay.canvas = { style: {} };
+  overlay.fadeOut(() => true);
+  overlay.canvas = { style: {} };
+  overlay.show();
+  t.mock.timers.tick(1000);
+  assert.equal(overlay.canvas.style.display, 'block');
+  overlay.fadeOut(() => true);
+  t.mock.timers.tick(1000);
+  assert.equal(overlay.canvas.style.display, 'none');
+});
+
+test('the first HDR frame on the video track ends the preparing state', () => {
+  const player = Object.create(Player.prototype);
+  let preparing = true, visible = false;
+  Object.defineProperty(player, 'nativeHdrTrack', { value: true });
+  Object.assign(player, { settings: { cfg: {} }, presenter: {}, stream: null, stats: { presents: 0, fpsWin: [] },
+    hooks: { splitX: () => 0.5 }, wantsUpscale: () => false, preparing(on) { preparing = on; },
+    overlay: { fitSupported: true, get visible() { return visible; }, reveal() { visible = true; return true; } } });
+  assert.equal(player.present({}, 0), true);
+  assert.equal(preparing, false);
 });

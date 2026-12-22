@@ -8,7 +8,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   const $ = (id) => document.getElementById(id);
   const BOOLEAN_FIELDS = Object.freeze([
-    'autoSmall', 'autoAds', 'canvas4k', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
+    'autoSmall', 'autoAds', 'canvas4k', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'autoStart', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
     'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'compare', 'debug',
   ]);
   const FPS_LIMIT_PRESETS = Profiles.FPS_LIMIT_PRESETS;
@@ -224,7 +224,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
       targetFps: Number($('targetFps').value),
       fpsLimit: fpsLimitFromSlider(),
       res: Number($('res').value),
+      maxRes: Number($('maxRes').value),
       sharpness: Number($('sharpness').value),
+      hdrPeak: Number($('hdrPeak').value),
       pictureMode: $('pictureMode').value,
     };
     for (const key of BOOLEAN_FIELDS) candidate[key] = $(key).checked;
@@ -241,7 +243,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     $('fpsLimit').value = String(Profiles.fpsLimitPresetIndex(clean.fpsLimit));
     updateFpsLimitPresentation();
     $('res').value = String(clean.res);
+    $('maxRes').value = String(clean.maxRes);
     $('sharpness').value = String(clean.sharpness);
+    $('hdrPeak').value = String(clean.hdrPeak);
     $('pictureMode').value = clean.pictureMode;
     $('nativeHdr').value = clean.nativeHdr;
     $('nativeHdrGain').value = String(clean.nativeHdrGain);
