@@ -18,8 +18,8 @@ import { makeReadable, isCorsError, framesReadable } from './capture.js';
 import { Presenter } from './present.js';
 import { calibratedCurve, sourceTransfer } from './native-hdr.js';
 import { rtxSupported } from './rtx-video.js';
-import { IS_MAC } from './overlay.js';
-import { GpuBusy } from './gpu-busy.js';
+import { GPU_BUSY_SUPPORTED, GpuBusy } from './gpu-busy.js';
+import { PlaybackLog } from './playback-log.js';
 import { Profiles } from './profiles.js';
 import { Upscaler } from './upscale.js';
 import { PaintedFrames } from './painted-frames.js';
@@ -188,6 +188,7 @@ export class Player {
     this.onRateChange = () => this.resetPipeline('rate change', false);
     this.onPlayState = () => this.holdGpu();
     this.gpuBusy = new GpuBusy(() => this.wantsGpuBusy(), { log });
+    this.playbackLog = new PlaybackLog();
   }
 
   freshStats() {
@@ -937,7 +938,7 @@ export class Player {
   }
 
   wantsGpuBusy() {
-    return IS_MAC && this.cfg.gpuBusy && this.cfg.fg && this.running && !!this.stream && !!this.video && !this.video.paused && !document.hidden;
+    return GPU_BUSY_SUPPORTED && this.cfg.gpuBusy && this.cfg.fg && this.running && !!this.stream && !!this.video && !this.video.paused && !document.hidden;
   }
 
   holdGpu() {
@@ -1145,6 +1146,7 @@ export class Player {
     this.running = false;
     this.holdGpu();
     this.gpuBusy?.free();
+    this.playbackLog?.stop();
     this.cancelLoops();
     this.busyEpoch = null;
     this.releaseInterpolation();
@@ -1550,6 +1552,7 @@ export class Player {
       }
       // showFps is the switch for the plate itself; Debug only picks the verbose text
       if (!this.isPreparing) this.notices.setHud(this.hudText(), this.cfg.showFps);
+      if (this.cfg.playbackLog && !video?.paused) this.playbackLog?.sample(this.logEntry());
       this.hooks.onStatus();
     }
   }
@@ -1606,6 +1609,7 @@ export class Player {
     }
     if (!this.cfg.compare) this.compareRing = [];
     if (changed.has('gpuBusy') && !this.cfg.gpuBusy) this.gpuBusy?.free();
+    if (changed.has('playbackLog') && !this.cfg.playbackLog) this.playbackLog?.stop();
     if (changed.has('debug')) this.syncRecording();
     if (changed.has('showFps') || changed.has('debug')) this.notices.hudVisible(this.running && this.cfg.showFps);
     if (changed.has('showWarnings') && !this.cfg.showWarnings) this.notices.hideWarnings();
@@ -1718,6 +1722,20 @@ export class Player {
   // ---------- readouts ----------
   report() {
     try { return this.pacer ? this.pacer.report() : null; } catch { return null; }
+  }
+
+  logEntry() {
+    const r = this.report(), c = this.cfg, v = this.video, s = this.stream?.report?.();
+    const round = (value, digits = 1) => Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+    return {
+      fps: this.outputFps(), target_fps: round(r?.plan?.requested_hz ?? r?.plan?.output_hz), source_fps: round(r?.source_hz, 2),
+      source_size: v ? `${v.videoWidth}x${v.videoHeight}` : null, frame_size: this.spec ? `${this.spec.width}x${this.spec.height}` : null,
+      network_size: s?.internal_width ? `${s.internal_width}x${s.internal_height}` : null,
+      quality: c.res, model: this.spec?.model ?? this.spec?.fgMethod ?? null,
+      pair_ms: round(r?.pair_cost_ms), mid_ms: round(r?.mid_cost_ms, 2), present_ms: round(r?.present_cost_ms, 2),
+      factor: this.stats.factor, state: r?.plan?.state ?? null, clamp: r?.plan?.clamp ?? null, drops: this.stats.drops,
+      display_hz: round(r?.display?.raw_hz), hold_rate: c.holdRate, gpu_busy: GPU_BUSY_SUPPORTED && c.gpuBusy, upscale: c.sr, sharpness: c.sharpness,
+    };
   }
 
   rateLabel(message = t) {

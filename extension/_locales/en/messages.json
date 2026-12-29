@@ -134,17 +134,20 @@
   "unlimited": {
     "message": "Unlimited"
   },
+  "more_info": {
+    "message": "What this does"
+  },
   "hold_rate": {
     "message": "Hold frame rate"
   },
   "hold_rate_hint": {
-    "message": "Use the whole GPU before lowering the frame rate. Helps when the system slows the GPU down; video may stutter if the GPU cannot keep up."
+    "message": "Keeps the frame rate up when the GPU gets busy instead of lowering it early. Turn it on if the frame rate suddenly drops during a video. If the GPU really cannot keep up, the picture may stutter."
   },
   "gpu_busy": {
     "message": "Keep GPU at full speed"
   },
   "gpu_busy_hint": {
-    "message": "Mac only. Gives the GPU a little extra work during playback so macOS does not lower its clock. Uses more power and runs warmer."
+    "message": "Mac only. macOS may slow the GPU down during a video to save power, which drops frames. This prevents it. It uses more power and runs warmer, so turn it off on battery."
   },
   "full_refresh": {
     "message": "Full refresh rate"
@@ -325,6 +328,24 @@
   },
   "compare_hint": {
     "message": "Split view: the original on the left, the processed picture on the right."
+  },
+  "playback_log": {
+    "message": "Playback log"
+  },
+  "playback_log_hint": {
+    "message": "Records frame rate, model, timings and limits during playback, on this device only. No page addresses or titles. Entries older than a day are removed. Off in private windows."
+  },
+  "log_export": {
+    "message": "Export log"
+  },
+  "log_clear": {
+    "message": "Clear log"
+  },
+  "log_empty": {
+    "message": "No log yet."
+  },
+  "log_cleared": {
+    "message": "Log cleared."
   },
   "debug": {
     "message": "Debug overlay"

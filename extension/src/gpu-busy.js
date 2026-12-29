@@ -9,6 +9,8 @@ const SHADER = `
   for (var i = 0u; i < steps.x; i++) { x = fract(sin(x) * 43.7 + f32(i) * 0.01); }
   value[0] = x;
 }`;
+export const GPU_BUSY_SUPPORTED = !!globalThis.navigator?.gpu
+  && (globalThis.navigator.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator.platform));
 const IN_FLIGHT = 2;
 const TARGET_MS = 12;
 const MIN_STEPS = 1000;

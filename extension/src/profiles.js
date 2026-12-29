@@ -8,7 +8,7 @@ const SCHEMA_VERSION = 5;
 const STORE_KEY = 'fcProfileStore';
 const SETTINGS_KEYS = Object.freeze([
   'factor', 'targetFps', 'fpsLimit', 'anime', 'debug', 'res', 'maxRes', 'hoverReveal', 'compare',
-  'fg', 'autoStart', 'sr', 'hdr', 'hdrPeak', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay', 'holdRate', 'gpuBusy',
+  'fg', 'autoStart', 'sr', 'hdr', 'hdrPeak', 'sharpness', 'pictureMode', 'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'guard', 'fillDisplay', 'holdRate', 'gpuBusy', 'playbackLog',
   'rtxVideo', 'rtxUnblock', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'webglMotion720', 'autoSmall', 'autoAds',
   'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'fgMethod', 'duplicateFrames',
 ]);
@@ -48,6 +48,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   fillDisplay: false,
   holdRate: false,
   gpuBusy: false,
+  playbackLog: false,
   rtxVideo: 'auto',
   rtxUnblock: true,
   nativeHdr: 'original',
@@ -167,6 +168,7 @@ function sanitizeSettings(value = {}) {
     fillDisplay: booleanValue(source.fillDisplay, DEFAULT_SETTINGS.fillDisplay),
     holdRate: booleanValue(source.holdRate, DEFAULT_SETTINGS.holdRate),
     gpuBusy: booleanValue(source.gpuBusy, DEFAULT_SETTINGS.gpuBusy),
+    playbackLog: booleanValue(source.playbackLog, DEFAULT_SETTINGS.playbackLog),
     rtxVideo: source.rtxVideo === 'off' ? 'off' : 'auto',
     rtxUnblock: booleanValue(source.rtxUnblock, DEFAULT_SETTINGS.rtxUnblock),
     nativeHdr: ['off', 'fix', 'real'].includes(source.nativeHdr) ? source.nativeHdr : 'original',

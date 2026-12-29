@@ -1,7 +1,7 @@
 import { createPageFix, createRtxOutput } from './rtx-video.js';
 import { uiLayer } from './ui/layer.js';
 
-export const IS_MAC = globalThis.navigator?.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator?.platform);
+const IS_MAC = globalThis.navigator?.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator?.platform);
 let hdrAnchor = null;
 function syncHdrAnchor(r, visible) {
   if (!visible || !IS_MAC) { if (hdrAnchor) hdrAnchor.style.display = 'none'; return; }

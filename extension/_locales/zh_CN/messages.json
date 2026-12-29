@@ -134,17 +134,20 @@
   "unlimited": {
     "message": "无限制"
   },
+  "more_info": {
+    "message": "功能说明"
+  },
   "hold_rate": {
     "message": "锁定帧率"
   },
   "hold_rate_hint": {
-    "message": "先用满 GPU，再考虑降低帧率。适合系统自动降低 GPU 频率的情况；GPU 跟不上时画面可能卡顿。"
+    "message": "GPU 忙的时候，尽量保持帧率，不提前减帧。看视频时帧率突然下降，可以打开它。如果 GPU 真的跟不上，画面可能会卡顿。"
   },
   "gpu_busy": {
     "message": "保持 GPU 全速"
   },
   "gpu_busy_hint": {
-    "message": "仅限 Mac。播放时让 GPU 多做一点活，避免 macOS 降低频率。会更耗电、更热。"
+    "message": "仅限 Mac。macOS 有时会在播放中放慢 GPU 来省电，造成掉帧，打开后可以避免。会更耗电、更热，用电池时建议关闭。"
   },
   "full_refresh": {
     "message": "使用完整刷新率"
@@ -325,6 +328,24 @@
   },
   "compare_hint": {
     "message": "分屏显示，左侧为原画面，右侧为处理后的画面。"
+  },
+  "playback_log": {
+    "message": "播放日志"
+  },
+  "playback_log_hint": {
+    "message": "播放时记录帧率、模型、耗时和限帧情况，只保存在本机，不含网址和标题。超过一天的记录会自动删除。无痕窗口不记录。"
+  },
+  "log_export": {
+    "message": "导出日志"
+  },
+  "log_clear": {
+    "message": "清除日志"
+  },
+  "log_empty": {
+    "message": "还没有日志。"
+  },
+  "log_cleared": {
+    "message": "日志已清除。"
   },
   "debug": {
     "message": "调试叠加层"

@@ -150,7 +150,7 @@
             </div>
             <input id="holdRate" name="holdRate" class="switch" type="checkbox" aria-describedby="holdRateHint">
           </div>
-          <div class="setting-row">
+          <div class="setting-row" id="gpuBusyRow" hidden>
             <div class="setting-copy">
               <label for="gpuBusy" data-i18n="gpu_busy"></label>
               <p id="gpuBusyHint" data-i18n="gpu_busy_hint"></p>
@@ -416,6 +416,21 @@
               <p id="debugHint" data-i18n="debug_hint">A border around the processed area and detailed runtime numbers.</p>
             </div>
             <input id="debug" name="debug" class="switch" type="checkbox" aria-describedby="debugHint">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="playbackLog" data-i18n="playback_log"></label>
+              <p id="playbackLogHint" data-i18n="playback_log_hint"></p>
+            </div>
+            <input id="playbackLog" name="playbackLog" class="switch" type="checkbox" aria-describedby="playbackLogHint">
+          </div>
+          <div class="setting-row">
+            <p id="logStatus" role="status"></p>
+            <div>
+              <button id="clearLog" class="button button-quiet" type="button" data-i18n="log_clear"></button>
+              <button id="exportLog" class="button button-secondary" type="button" data-i18n="log_export"></button>
+            </div>
           </div>
         </section>
       </form>

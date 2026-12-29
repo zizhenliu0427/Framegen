@@ -3,6 +3,7 @@ import { uiLayer } from './layer.js';
 // settings panel that morphs out of it. Settings changes go through the settings object; the host reacts to them.
 import { Profiles } from '../profiles.js';
 import { isEngineHdrMethod, isNativeMethod, maxNativeFactor, qualityCeiling } from '../native-methods.js';
+import { GPU_BUSY_SUPPORTED } from '../gpu-busy.js';
 import { PICTURE_MODES, PICTURE_SWATCH_FILTERS } from '../picture-modes.js';
 import { svgIcon, GITHUB_PATH, framegenMark } from './icons.js';
 import { getLanguage, t, translate } from '../i18n.js';
@@ -137,6 +138,17 @@ const CSS = `
     letter-spacing:normal;text-transform:none;white-space:normal}
   .fc-row small{display:block;color:#8a8f98;font:400 10px/1.3 system-ui;
     margin:1px 0 0;padding:0;letter-spacing:normal;text-transform:none}
+  .fc-info-row{position:relative}
+  .fc-info{display:inline-grid;place-items:center;width:15px;height:15px;margin:0 0 0 6px;padding:0;box-sizing:border-box;
+    border:1px solid #6b7078;border-radius:50%;background:transparent;color:#a5aab1;font:600 10px/1 system-ui;
+    vertical-align:0;cursor:help;outline:0}
+  .fc-info:hover,.fc-info:focus{border-color:#d8dadd;color:#f4f5f5}
+  .fc-info:focus-visible{outline:2px solid var(--fc-green);outline-offset:1px}
+  .fc-row>.fc-tip{display:none;position:absolute;z-index:15;left:0;right:0;top:calc(100% - 3px);padding:8px 10px;
+    border:1px solid #383c41;border-radius:var(--fc-rail-radius);background:#1d2023;color:#d8dadd;
+    font:400 11px/1.45 system-ui;box-shadow:0 4px 8px rgba(0,0,0,.28);pointer-events:none}
+  .fc-info-row:has(.fc-info:hover)>.fc-tip,.fc-info-row:has(.fc-info:focus)>.fc-tip{display:block}
+  .fc-view:has(.fc-info:hover) .fc-info-row:not(:has(.fc-info:hover))>.fc-tip{display:none}
   .fc-profile-row{padding-top:5px;padding-bottom:7px}
   .fc-sw{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:20px;
     background:#3d4148;position:relative;cursor:pointer;outline:none;margin:0;
@@ -638,8 +650,12 @@ export class Controls {
       <label class="fc-row"><span><span data-i18n="generation">Frame generation</span><small data-i18n="generation_short_hint">Create smoother motion</small></span>
         <input class="fc-sw" type="checkbox" id="fcFG"></label>
       <label class="fc-row"><span data-i18n="full_refresh"></span><input class="fc-sw" type="checkbox" id="fcFill"></label>
-      <label class="fc-row"><span data-i18n="hold_rate"></span><input class="fc-sw" type="checkbox" id="fcHold"></label>
-      <label class="fc-row"><span data-i18n="gpu_busy"></span><input class="fc-sw" type="checkbox" id="fcGpuBusy"></label>
+      <label class="fc-row fc-info-row"><span><span data-i18n="hold_rate"></span><button type="button" class="fc-info" data-i18n-aria-label="more_info" aria-describedby="fcHoldTip">i</button></span>
+        <input class="fc-sw" type="checkbox" id="fcHold" data-i18n-aria-label="hold_rate">
+        <span class="fc-tip" role="tooltip" id="fcHoldTip" data-i18n="hold_rate_hint"></span></label>
+      <label class="fc-row fc-info-row" id="fcGpuBusyRow" hidden><span><span data-i18n="gpu_busy"></span><button type="button" class="fc-info" data-i18n-aria-label="more_info" aria-describedby="fcGpuBusyTip">i</button></span>
+        <input class="fc-sw" type="checkbox" id="fcGpuBusy" data-i18n-aria-label="gpu_busy">
+        <span class="fc-tip" role="tooltip" id="fcGpuBusyTip" data-i18n="gpu_busy_hint"></span></label>
       <label class="fc-row"><span data-i18n="autoSite"></span><input class="fc-sw" type="checkbox" id="fcAuto"></label>
       <label class="fc-row"><span data-i18n="autoSmall"></span><input class="fc-sw" type="checkbox" id="fcAutoSmall"></label>
       <label class="fc-row"><span data-i18n="autoAds"></span><input class="fc-sw" type="checkbox" id="fcAutoAds"></label>
@@ -842,6 +858,7 @@ export class Controls {
     q('#fcRtxUnblock').disabled = !rtx;
     q('#fcFill').checked = cfg.fillDisplay;
     q('#fcHold').checked = cfg.holdRate;
+    q('#fcGpuBusyRow').hidden = !GPU_BUSY_SUPPORTED;
     q('#fcGpuBusy').checked = cfg.gpuBusy;
     q('#fcAuto').checked = this.host.autoSiteEnabled();
     q('#fcAutoSmall').disabled = q('#fcAutoAds').disabled = !q('#fcAuto').checked;
