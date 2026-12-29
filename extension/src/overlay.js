@@ -1,12 +1,7 @@
 import { createPageFix, createRtxOutput } from './rtx-video.js';
 import { uiLayer } from './ui/layer.js';
 
-export function canvasCap(srcW, srcH, enabled) {
-  if (!enabled || !srcW || !srcH) return [1920, 1080];
-  return [Math.min(3840, Math.max(1920, srcW)), Math.min(2160, Math.max(1080, srcH))];
-}
-
-const IS_MAC = globalThis.navigator?.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator?.platform);
+export const IS_MAC = globalThis.navigator?.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator?.platform);
 let hdrAnchor = null;
 function syncHdrAnchor(r, visible) {
   if (!visible || !IS_MAC) { if (hdrAnchor) hdrAnchor.style.display = 'none'; return; }

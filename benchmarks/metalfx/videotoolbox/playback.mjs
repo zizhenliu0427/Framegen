@@ -68,7 +68,7 @@ async function measure({ token, expected, method, factor, res, canvas4k, sampleS
     await document.querySelector('video').play();
     await sleep(200);
     const nativeVfg = method === 'winVFG';
-    const settings = {fgMethod:method, res, canvas4k, factor, limitToDisplay:factor === 'auto' || factor === 'hz',
+    const settings = {fgMethod:method, res, maxRes:canvas4k ? 2160 : 1080, factor, limitToDisplay:factor === 'auto' || factor === 'hz',
       ...(nativeVfg ? {rtxVideo:'off', sr:false, fillDisplay:true} : {}),
       duplicateFrames:factor === 'hz' || nativeVfg ? 'auto' : 'off', ...(hdrTransfer ? {nativeHdr:'real'} : measureCapture ? {nativeHdr:'off'} : {})};
     await request('configure', settings);

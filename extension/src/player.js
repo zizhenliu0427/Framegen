@@ -18,7 +18,8 @@ import { makeReadable, isCorsError, framesReadable } from './capture.js';
 import { Presenter } from './present.js';
 import { calibratedCurve, sourceTransfer } from './native-hdr.js';
 import { rtxSupported } from './rtx-video.js';
-import { canvasCap } from './overlay.js';
+import { IS_MAC } from './overlay.js';
+import { GpuBusy } from './gpu-busy.js';
 import { Profiles } from './profiles.js';
 import { Upscaler } from './upscale.js';
 import { PaintedFrames } from './painted-frames.js';
@@ -84,9 +85,9 @@ function planWarning(plan, message = t) {
 }
 
 export const STREAM_KEYS = ['webglMotion720', 'res', 'maxRes', 'anime', 'periodicRepair', 'cadenceSmoothing', 'guard', 'renderCubic', 'sr', 'fgMethod', 'duplicateFrames'];
-export const PACER_KEYS = ['factor', 'targetFps', 'fpsLimit', 'limitToDisplay', 'fillDisplay', 'motionAdaptive', 'anime', 'cadenceSmoothing', 'periodicRepair'];
+export const PACER_KEYS = ['factor', 'targetFps', 'fpsLimit', 'limitToDisplay', 'fillDisplay', 'holdRate', 'motionAdaptive', 'anime', 'cadenceSmoothing', 'periodicRepair'];
 export const PRESENT_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'hdr', 'hdrPeak', 'sharpness', 'pictureMode'];
-export const MODE_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'canvas4k', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'compare'];
+export const MODE_KEYS = ['rtxVideo', 'nativeHdr', 'nativeHdrGain', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'sharpness', 'pictureMode', 'compare'];
 
 
 // The pair stage the engine kept at the warm-up (precise motion and its refinements, or the plain stage and passes) and
@@ -186,6 +187,7 @@ export class Player {
     };
     this.onRateChange = () => this.resetPipeline('rate change', false);
     this.onPlayState = () => this.holdGpu();
+    this.gpuBusy = new GpuBusy(() => this.wantsGpuBusy(), { log });
   }
 
   freshStats() {
@@ -519,6 +521,7 @@ export class Player {
       fpsLimit: c.factor === 'auto' ? c.fpsLimit : null,
       limitToDisplay: c.limitToDisplay !== false && !nearDouble,
       fillDisplay: c.fillDisplay === true,
+      ...(c.holdRate ? {computeBudget:1} : {}),
       motionAdaptive: c.motionAdaptive !== false,
       lookahead: !!this.spec?.video,
       gpuTimestamps: !!this.backend?.timestamps,
@@ -730,11 +733,8 @@ export class Player {
   // ---------- pool size ----------
   // Presentation-sized pools for the sharp full-resolution render; with the upscaler active and a genuinely smaller
   // source, the native pixels, so it gets real low-resolution input instead of a frame already enlarged to the canvas.
-  // The larger of the two settings that raise it: the maximum resolution, and the 4K canvas that follows the source.
   maxDims() {
-    const [w, h] = this.cfg.maxRes === 2160 ? [3840, 2160] : this.cfg.maxRes === 1440 ? [2560, 1440] : [1920, 1080];
-    const [sourceW, sourceH] = canvasCap(this.video?.videoWidth, this.video?.videoHeight, this.cfg.canvas4k);
-    return [Math.max(w, sourceW), Math.max(h, sourceH)];
+    return this.cfg.maxRes === 2160 ? [3840, 2160] : this.cfg.maxRes === 1440 ? [2560, 1440] : [1920, 1080];
   }
 
   wantedPoolDims() {
@@ -934,6 +934,10 @@ export class Player {
     video.addEventListener('seeking', this.onSourceChange);
     video.addEventListener('ratechange', this.onRateChange);
     for (const type of ['play', 'pause']) video.addEventListener(type, this.onPlayState);
+  }
+
+  wantsGpuBusy() {
+    return IS_MAC && this.cfg.gpuBusy && this.cfg.fg && this.running && !!this.stream && !!this.video && !this.video.paused && !document.hidden;
   }
 
   holdGpu() {
@@ -1140,6 +1144,7 @@ export class Player {
     if (this.stream) this.backend?.rememberKernels?.();
     this.running = false;
     this.holdGpu();
+    this.gpuBusy?.free();
     this.cancelLoops();
     this.busyEpoch = null;
     this.releaseInterpolation();
@@ -1482,6 +1487,7 @@ export class Player {
   tickBody(now) {
     const video = this.video;
     if (video && !video.isConnected) { this.stop(); this.hooks.onVideoGone(); return; }
+    this.gpuBusy?.poke();
     this.notePresentStalls(now);
     if (now >= this.nextUiAt) {
       this.nextUiAt = now + UI_INTERVAL_MS;
@@ -1599,6 +1605,7 @@ export class Player {
       this.layoutOverlay(null);
     }
     if (!this.cfg.compare) this.compareRing = [];
+    if (changed.has('gpuBusy') && !this.cfg.gpuBusy) this.gpuBusy?.free();
     if (changed.has('debug')) this.syncRecording();
     if (changed.has('showFps') || changed.has('debug')) this.notices.hudVisible(this.running && this.cfg.showFps);
     if (changed.has('showWarnings') && !this.cfg.showWarnings) this.notices.hideWarnings();

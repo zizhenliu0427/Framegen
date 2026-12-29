@@ -24,7 +24,7 @@ bench=benchmarks/metalfx/videotoolbox
 out=output/metalfx-research
 ```
 
-**原网页吞吐。** 准备至少 20 秒的 4K30 SDR MP4。`metal`、`imageio` 和 `turbo` 分别调用产品 MetalFX、VideoToolbox + ImageIO、VideoToolbox + TurboJPEG。最后两个参数控制工作高度和 4K canvas 开关。记录中的 headless Edge 实际回调约 60 Hz，物理 120 Hz 屏幕需在前台另测。
+**原网页吞吐。** 准备至少 20 秒的 4K30 SDR MP4。`metal`、`imageio` 和 `turbo` 分别调用产品 MetalFX、VideoToolbox + ImageIO、VideoToolbox + TurboJPEG。最后两个参数控制工作高度和最大输出分辨率（`4k` 为 2160p，否则 1080p）。记录中的 headless Edge 实际回调约 60 Hz，物理 120 Hz 屏幕需在前台另测。
 
 ```sh
 node "$bench/playback.mjs" /path/to/4k30.mp4 turbo "$out/playback.json" 720 4k

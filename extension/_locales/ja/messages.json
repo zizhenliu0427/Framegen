@@ -134,6 +134,18 @@
   "unlimited": {
     "message": "上限なし"
   },
+  "hold_rate": {
+    "message": "フレームレートを維持"
+  },
+  "hold_rate_hint": {
+    "message": "フレームレートを下げる前に GPU を最大限使います。システムが GPU の速度を下げる場合に有効です。GPU が追いつかないと映像がカクつくことがあります。"
+  },
+  "gpu_busy": {
+    "message": "GPU を全速に保つ"
+  },
+  "gpu_busy_hint": {
+    "message": "Mac のみ。再生中に GPU へ少し余分な処理を与え、macOS がクロックを下げるのを防ぎます。消費電力と発熱が増えます。"
+  },
   "full_refresh": {
     "message": "リフレッシュレートを最大限使う"
   },
@@ -784,9 +796,6 @@
   },
   "webgl_motion_720": {
     "message": "動き推定を720pまでに制限"
-  },
-  "canvas4k": {
-    "message": "4K キャンバス"
   },
   "autoSite": {
     "message": "このサイトで自動起動"

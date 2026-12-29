@@ -134,6 +134,18 @@
   "unlimited": {
     "message": "无限制"
   },
+  "hold_rate": {
+    "message": "锁定帧率"
+  },
+  "hold_rate_hint": {
+    "message": "先用满 GPU，再考虑降低帧率。适合系统自动降低 GPU 频率的情况；GPU 跟不上时画面可能卡顿。"
+  },
+  "gpu_busy": {
+    "message": "保持 GPU 全速"
+  },
+  "gpu_busy_hint": {
+    "message": "仅限 Mac。播放时让 GPU 多做一点活，避免 macOS 降低频率。会更耗电、更热。"
+  },
   "full_refresh": {
     "message": "使用完整刷新率"
   },
@@ -784,9 +796,6 @@
   },
   "webgl_motion_720": {
     "message": "运动估计最高 720p"
-  },
-  "canvas4k": {
-    "message": "4K 画布"
   },
   "autoSite": {
     "message": "在此网站自动启用"

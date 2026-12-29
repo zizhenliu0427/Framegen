@@ -126,3 +126,29 @@ test('the first HDR frame on the video track ends the preparing state', () => {
   assert.equal(player.present({}, 0), true);
   assert.equal(preparing, false);
 });
+
+test('holding the frame rate keeps 120 Hz where the default budget steps down', () => {
+  const plan = holdRate => {
+    const player = Object.assign(Object.create(Player.prototype), {
+      settings: { cfg: { factor: 'hz', holdRate, motionAdaptive: false } }, backend: { kind: 'webgpu', timestamps: true, sessionOptions: () => ({}) } });
+    const pacer = new FhPacer(player.pacerOptions());
+    let frame = 0, output = 0;
+    try {
+      for (let tick = 0; tick < 1200; tick++) {
+        const now = tick * 1000 / 120;
+        for (const [stage, ms] of [['pair', 34], ['mid', 0.6], ['present', 0.5]]) pacer.costSample(now, stage, ms);
+        if (now >= frame * 40) {
+          const requests = pacer.sourceFrame(now, { id: frame % 20, ptsMs: frame * 40, kind: 'motion', motion: 1, skipped: 0 });
+          for (const request of requests) pacer.generated(now, request.id, output++);
+          for (const request of pacer.pairReady(now)) pacer.generated(now, request.id, output++);
+          frame++;
+        }
+        for (const request of pacer.tick(now).generate) pacer.generated(now, request.id, output++);
+      }
+      return pacer.report().plan;
+    } finally { pacer.free(); }
+  };
+  assert.ok(plan(false).output_hz < 60, `default ${plan(false).output_hz}`);
+  assert.ok(plan(true).output_hz > 116, `held ${plan(true).output_hz}`);
+  assert.notEqual(plan(true).clamp, 'gpu');
+});

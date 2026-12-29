@@ -613,7 +613,6 @@ export class Controls {
           <option value="off" data-i18n="off">Off</option>
         </select></div>
       <label class="fc-row"><span data-i18n="webgl_motion_720">Limit motion estimation to 720p</span><input class="fc-sw" type="checkbox" id="fcMotion720"></label>
-      <label class="fc-row"><span data-i18n="canvas4k">4K canvas</span><input class="fc-sw" type="checkbox" id="fc4K"></label>
       <div class="fc-row"><span data-i18n="sharpness">Sharpness</span>
         <div class="fc-seg" id="fcSharpness" role="radiogroup" aria-label="Sharpness" data-i18n-aria-label="sharpness"></div></div>
       <label class="fc-row"><span><span data-i18n="upscale">Upscale</span><small data-i18n="upscale_short_hint">2× neural resolution boost</small></span>
@@ -639,6 +638,8 @@ export class Controls {
       <label class="fc-row"><span><span data-i18n="generation">Frame generation</span><small data-i18n="generation_short_hint">Create smoother motion</small></span>
         <input class="fc-sw" type="checkbox" id="fcFG"></label>
       <label class="fc-row"><span data-i18n="full_refresh"></span><input class="fc-sw" type="checkbox" id="fcFill"></label>
+      <label class="fc-row"><span data-i18n="hold_rate"></span><input class="fc-sw" type="checkbox" id="fcHold"></label>
+      <label class="fc-row"><span data-i18n="gpu_busy"></span><input class="fc-sw" type="checkbox" id="fcGpuBusy"></label>
       <label class="fc-row"><span data-i18n="autoSite"></span><input class="fc-sw" type="checkbox" id="fcAuto"></label>
       <label class="fc-row"><span data-i18n="autoSmall"></span><input class="fc-sw" type="checkbox" id="fcAutoSmall"></label>
       <label class="fc-row"><span data-i18n="autoAds"></span><input class="fc-sw" type="checkbox" id="fcAutoAds"></label>
@@ -753,6 +754,8 @@ export class Controls {
       ? set({ fpsLimit: this.fpsLimitFromSlider(slider) })
       : set({ targetFps: slider.value });
     q('#fcFill').onchange = e => set({ fillDisplay: e.currentTarget.checked });
+    q('#fcHold').onchange = e => set({ holdRate: e.currentTarget.checked });
+    q('#fcGpuBusy').onchange = e => set({ gpuBusy: e.currentTarget.checked });
     q('#fcFG').onchange = e => set({ fg: e.currentTarget.checked });
     q('#fcAuto').onchange = e => {
       const site = this.host.siteKey();
@@ -766,7 +769,6 @@ export class Controls {
     q('#fcRtxUnblock').onchange = e => set({ rtxUnblock: e.currentTarget.checked });
     q('#fcMacHdr').onchange = e => set({ macHdrFix: e.currentTarget.checked });
     q('#fcMotion720').onchange = e => set({ webglMotion720: e.currentTarget.checked });
-    q('#fc4K').onchange = e => set({ canvas4k: e.currentTarget.checked });
     q('#fcFgMethod').onchange = e => set({ fgMethod: e.currentTarget.value });
     q('#fcDuplicateFrames').onchange = e => set({ duplicateFrames: e.currentTarget.value });
     q('#fcAutoSmall').onchange = e => set({ autoSmall: e.currentTarget.checked });
@@ -839,6 +841,8 @@ export class Controls {
     q('#fcRtx').checked = cfg.rtxVideo === 'auto';
     q('#fcRtxUnblock').disabled = !rtx;
     q('#fcFill').checked = cfg.fillDisplay;
+    q('#fcHold').checked = cfg.holdRate;
+    q('#fcGpuBusy').checked = cfg.gpuBusy;
     q('#fcAuto').checked = this.host.autoSiteEnabled();
     q('#fcAutoSmall').disabled = q('#fcAutoAds').disabled = !q('#fcAuto').checked;
     q('#fcMacHdr').disabled = !/Mac/.test(navigator.userAgentData?.platform || navigator.platform);
@@ -856,7 +860,6 @@ export class Controls {
     q('#fcMacHdr').checked = cfg.macHdrFix;
     q('#fcMotion720').closest('label').style.display = cfg.fgMethod === 'flowWebGL' ? '' : 'none';
     q('#fcMotion720').checked = cfg.webglMotion720;
-    q('#fc4K').checked = cfg.canvas4k;
     const method = q('#fcFgMethod');
     method.value = cfg.fgMethod;
     this.syncCustomSelect(method);

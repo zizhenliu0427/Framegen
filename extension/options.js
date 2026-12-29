@@ -8,7 +8,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   const $ = (id) => document.getElementById(id);
   const BOOLEAN_FIELDS = Object.freeze([
-    'autoSmall', 'autoAds', 'canvas4k', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'autoStart', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
+    'autoSmall', 'autoAds', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'autoStart', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'holdRate', 'gpuBusy', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
     'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'compare', 'debug',
   ]);
   const FPS_LIMIT_PRESETS = Profiles.FPS_LIMIT_PRESETS;

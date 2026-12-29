@@ -35,7 +35,16 @@ chrome.runtime.onConnect.addListener(page => {
 // The options page stores every setting, so a new default alone would not reach anyone who ever saved there.
 chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
   if (reason === 'update' && olderThan(previousVersion, [2, 3, 2])) chrome.storage.local.set({ cadenceSmoothing: false });
+  if (reason === 'update') replaceCanvas4k();
 });
+
+// The 4K canvas switch became the 2160p choice of the maximum output resolution.
+async function replaceCanvas4k() {
+  const { canvas4k } = await chrome.storage.local.get('canvas4k');
+  if (canvas4k === undefined) return;
+  if (canvas4k === true) await chrome.storage.local.set({ maxRes: 2160 });
+  await chrome.storage.local.remove('canvas4k');
+}
 
 function olderThan(version, than) {
   const parts = String(version).split('.').map(Number);

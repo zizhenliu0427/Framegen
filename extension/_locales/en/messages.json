@@ -134,6 +134,18 @@
   "unlimited": {
     "message": "Unlimited"
   },
+  "hold_rate": {
+    "message": "Hold frame rate"
+  },
+  "hold_rate_hint": {
+    "message": "Use the whole GPU before lowering the frame rate. Helps when the system slows the GPU down; video may stutter if the GPU cannot keep up."
+  },
+  "gpu_busy": {
+    "message": "Keep GPU at full speed"
+  },
+  "gpu_busy_hint": {
+    "message": "Mac only. Gives the GPU a little extra work during playback so macOS does not lower its clock. Uses more power and runs warmer."
+  },
   "full_refresh": {
     "message": "Full refresh rate"
   },
@@ -784,9 +796,6 @@
   },
   "webgl_motion_720": {
     "message": "Limit motion estimation to 720p"
-  },
-  "canvas4k": {
-    "message": "4K canvas"
   },
   "autoSite": {
     "message": "Auto-enable on this site"
