@@ -44,7 +44,9 @@ based on the v2.1.2 FlyHigh browser engine, with additional playback and display
 - **ProMotion / slightly-slow panels**: 60fps video can interpolate on a 120Hz panel measured at ~118–119Hz. The pacer uses the measured rate ([#16](https://github.com/MONZikWasTaken/Framegen/issues/16))
 - **Dark Reader**: player UI lives in a closed shadow root so page restylers can't recolor it ([#17](https://github.com/MONZikWasTaken/Framegen/issues/17))
 - **Full refresh** toggle: request the measured panel rate in Match display mode (off by default) ([#18](https://github.com/MONZikWasTaken/Framegen/issues/18))
-- **4K canvas** toggle: lifts the 1920x1080 canvas cap up to the source resolution (off by default) ([#12](https://github.com/MONZikWasTaken/Framegen/issues/12))
+- **Hold frame rate** toggle: use the whole GPU before lowering the frame rate (off by default)
+- **Keep GPU at full speed** toggle (macOS only, off by default): stops macOS from lowering the GPU clock during playback.
+  Power and clock measurements on an M3 Pro are in [docs/m3-pro-gpu-power.md](docs/m3-pro-gpu-power.md)
 - **HDR full-screen fix** (macOS only, on by default): keeps SDR→HDR correct when the video fills the screen ([#19](https://github.com/MONZikWasTaken/Framegen/issues/19))
 - **RTX Video support** (Windows + NVIDIA RTX, on by default): NVIDIA VSR / RTX HDR enhance the interpolated output instead of Upscale / SDR→HDR.
   *RTX Video page fix* clears invisible page elements that keep the driver away from the video (a 1 px helper video, a blurred drawer clipped out of view) - why and how in [docs/rtx_video.md](docs/rtx_video.md)
