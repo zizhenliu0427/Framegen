@@ -4,7 +4,7 @@
 // GPU-side lives on the backend's device: the stream's slots, the canvas, the upscaler.
 import { log } from './log.js';
 import { loadEngine, loadHdrEngine, tuneStore, stageStore, SIZES, MODEL, LIGHT_MODEL, HELD_FRAMES, isFlowMethod, isIntegrated,
-  webglRenderer, rendererName } from './engine.js';
+  integratedGpu, timedIntegrated, webglRenderer, rendererName } from './engine.js';
 import { HDR_DELAY_MS, HdrStream } from './hdr-stream.js';
 import { FlyHighHdrStream } from './flyhigh-hdr.js';
 import { FlowHdrStream } from './flow-hdr.js';
@@ -116,7 +116,7 @@ export class Player {
     this.kernelsReady = null;
     this.interpolationReady = false;
     this.blocked = null;
-    this.sys = { gpu: '-', f16: false, integrated: false, hdrOk: false, hdrOn: false };
+    this.sys = { gpu: '-', f16: false, integrated: false, timed: false, renderer: '', hdrOk: false, hdrOn: false };
     // Firefox shows a float canvas through the CPU (present.js): HDR there stalls the page
     this.firefox = typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
     try { this.sys.hdrOk = !this.firefox && !!(window.matchMedia && matchMedia('(dynamic-range: high)').matches); } catch { /* no media queries */ }
@@ -246,7 +246,8 @@ export class Player {
         if (isNativeBackend(kind)) {
           const backend = await openNativePlayer(kind);
           this.sys.gpu = backend.name;
-          this.sys.integrated = this.sys.f16 = this.sys.rtxOk = false;
+          this.sys.integrated = this.sys.timed = this.sys.f16 = this.sys.rtxOk = false;
+          this.sys.renderer = '';
           this.interpolationReady = true;
           this.backend = backend;
           return backend;
@@ -255,7 +256,8 @@ export class Player {
           const backend = await openWebGLPlayer(this.overlay.ensure());
           this.sys.gpu = backend.name;
           this.sys.integrated = isIntegrated(backend.name);
-          this.sys.f16 = this.sys.rtxOk = false;
+          this.sys.timed = this.sys.f16 = this.sys.rtxOk = false;
+          this.sys.renderer = '';
           this.overlay.canvas.addEventListener('webglcontextlost', () => {
             if (backend === this.backend) this.onDeviceLost(backend, {reason:'WebGL context lost'}).catch(e => log('WebGL recovery', e));
           }, {once:true});
@@ -283,7 +285,7 @@ export class Player {
         this.sys.rtxOk = rtxSupported(adapter.info);
         this.sys.gpu = backend.name;
         this.sys.f16 = backend.f16;
-        this.sys.integrated = isIntegrated(backend.hidden ? webglRenderer() : backend.name);
+        this.detectGpu(backend.hidden ? '' : backend.name);
         backend.device.lost
           .then(info => this.onDeviceLost(backend, info))
           .catch(e => log('device loss handler', e));
@@ -293,6 +295,14 @@ export class Player {
       })().finally(() => { this.backendLoading = null; });
     }
     return this.backendLoading;
+  }
+
+  // Whether the GPU is integrated, and the WebGL renderer when that had to decide, for the status readout.
+  detectGpu(name) {
+    let renderer = '';
+    this.sys.integrated = integratedGpu(name, () => (renderer = webglRenderer()));
+    this.sys.timed = this.sys.integrated && timedIntegrated(name || renderer);
+    this.sys.renderer = rendererName(renderer);
   }
 
   // Adapter info for the popup before any device exists: no device, no weights.
@@ -315,22 +325,26 @@ export class Player {
       if (!adapter) return false;
       const info = adapter.info || {};
       this.sys.rtxOk = rtxSupported(info);
-      this.sys.gpu = info.description || [info.vendor, info.architecture].filter(Boolean).join(' ') || rendererName(webglRenderer());
+      const name = info.description || [info.vendor, info.architecture].filter(Boolean).join(' ');
+      this.sys.gpu = name || rendererName(webglRenderer());
       this.sys.f16 = adapter.features.has('shader-f16');
-      this.sys.integrated = isIntegrated(this.sys.gpu);
+      this.detectGpu(name);
       return true;
     } catch { return !!this.backend; }
   }
 
-  // An integrated GPU loads FlyHighFG2s only and Firefox FlyHighFG2 only. Chromium loads both: a ladder stream needs
-  // them when it opens, and the quality and the frame size that decide whether a stream runs the auto stages change
-  // without a new page.
+  // An integrated GPU loads FlyHighFG2s only and Firefox FlyHighFG2 only. Chromium loads both, on an integrated GPU
+  // the auto stages time too: a ladder stream needs them when it opens, and the quality and the frame size that decide
+  // whether a stream runs the auto stages change without a new page.
   prepareInterpolation(backend) {
     if (backend.kind === 'webgl2' || isNativeBackend(backend.kind)) return Promise.resolve();
     if (!this.kernelsReady) {
       this.kernelsReady = Promise.all([tuneStore.loaded ? null : tuneStore.load(), stageStore.loaded ? null : stageStore.load()])
-        .then(() => Promise.all([this.sys.integrated ? null : backend.loadModel(MODEL),
-          this.sys.integrated || !backend.adapters.FIREFOX ? backend.loadModel(LIGHT_MODEL) : null]))
+        .then(() => {
+          const full = !this.sys.integrated || (this.sys.timed && !backend.adapters.FIREFOX);
+          return Promise.all([full ? backend.loadModel(MODEL) : null,
+            this.sys.integrated || !backend.adapters.FIREFOX ? backend.loadModel(LIGHT_MODEL) : null]);
+        })
         .then(() => backend.precompile((done, total) => {
           if (this.isPreparing) this.notices.setHud(t('starting_kernels', { done, total }), true);
         }).catch(e => log('precompile', e)))
@@ -427,6 +441,7 @@ export class Player {
     }
     if (!this.backend || this.backend.kind === 'webgl2' || isNativeBackend(this.backend.kind)) return spec;
     spec.integrated = this.sys.integrated;
+    spec.timed = this.sys.timed;
     if (!spec.hdrTransfer) {
       spec.budgetMs = this.benchBudgetMs;
       const key = this.backend.stageKey(spec);
@@ -1838,7 +1853,8 @@ export class Player {
       ? `unavailable (${tEnglish('blocked_wasm')})` : 'not loaded');
     const hdr = this.nativeHdrTrack ? `10-bit ${this.nativeSource.toUpperCase()} · ${{ flyhigh: 'FlyHigh', flow: 'WebGPU Flow', flowWebGL: 'WebGL Flow' }[this.cfg.fgMethod] || this.backend?.class || 'VideoToolbox'}` : this.firefox ? 'not in Firefox' : !this.sys.hdrOk ? 'display not HDR' : c.hdr ? (this.sys.hdrOn ? `on, peak ${c.hdrPeak}x` : 'failed, SDR') : 'off';
     const lines = [
-      `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
+      `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.renderer && this.sys.renderer !== this.sys.gpu ? ` (WebGL: ${this.sys.renderer})` : ''}`
+        + `${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
       `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,
       `FG: ${c.fg ? 'on' : 'OFF'} · upscale: ${srState}`,
       `source: ${video?.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'unknown'}`,
@@ -1866,7 +1882,7 @@ export class Player {
     const frameSize = this.spec || this.pictureInput;
     return {
       running: this.running, fgMethod: this.spec?.fgMethod || null,
-      gpu: this.sys.gpu, integrated: this.sys.integrated, f16: this.sys.f16,
+      gpu: this.sys.gpu, integrated: this.sys.integrated, renderer: this.sys.renderer, f16: this.sys.f16,
       engine: this.backend ? this.backend.class : null, blocked: this.blocked ? t('blocked_wasm') : null,
       fps: this.outputFps(), factor: this.stats.factor,
       midMs: r ? +r.mid_cost_ms.toFixed(1) : 0, pairMs: r ? +r.pair_cost_ms.toFixed(1) : 0,
