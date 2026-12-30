@@ -73,6 +73,14 @@
 
           <div class="setting-row">
             <div class="setting-copy">
+              <label for="autoStart" data-i18n="auto_start">Auto-start on playback</label>
+              <p id="autoStartHint" data-i18n="auto_start_hint">Starts Framegen by itself on a video you are watching: playing with sound, at player size, a minute or longer, or a live stream. Ads, muted previews, floating players, calls and DRM streams are left alone. Turning Framegen off on a video keeps it off there.</p>
+            </div>
+            <input id="autoStart" name="autoStart" class="switch" type="checkbox" aria-describedby="autoStartHint">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
               <label for="factor" data-i18n="output_rate">Output rate</label>
               <p id="factorHint" data-i18n="output_hint">Auto picks the smoothest rate your display and GPU can hold.</p>
             </div>
@@ -118,8 +126,6 @@
             <input id="autoAds" class="switch" type="checkbox"></div>
           <div class="setting-row" id="webglMotion720Row" hidden><label for="webglMotion720" data-i18n="webgl_motion_720"></label>
             <input id="webglMotion720" class="switch" type="checkbox"></div>
-          <div class="setting-row"><label for="canvas4k" data-i18n="canvas4k"></label>
-            <input id="canvas4k" class="switch" type="checkbox"></div>
           <div class="setting-row"><label for="macHdrFix" data-i18n="macHdrFix"></label>
             <input id="macHdrFix" class="switch" type="checkbox"></div>
           <div class="setting-row"><label for="rtxVideo" data-i18n="rtxVideo"></label>
@@ -136,6 +142,20 @@
               <p id="fillDisplayHint" data-i18n="full_refresh_hint">Use the display's measured refresh rate instead of 97% of it.</p>
             </div>
             <input id="fillDisplay" name="fillDisplay" class="switch" type="checkbox" aria-describedby="fillDisplayHint">
+          </div>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="holdRate" data-i18n="hold_rate"></label>
+              <p id="holdRateHint" data-i18n="hold_rate_hint"></p>
+            </div>
+            <input id="holdRate" name="holdRate" class="switch" type="checkbox" aria-describedby="holdRateHint">
+          </div>
+          <div class="setting-row" id="gpuBusyRow" hidden>
+            <div class="setting-copy">
+              <label for="gpuBusy" data-i18n="gpu_busy"></label>
+              <p id="gpuBusyHint" data-i18n="gpu_busy_hint"></p>
+            </div>
+            <input id="gpuBusy" name="gpuBusy" class="switch" type="checkbox" aria-describedby="gpuBusyHint">
           </div>
 
           <div class="setting-row">
@@ -167,6 +187,18 @@
               <option value="1080" data-i18n="quality_ultra">Ultra · 1080p</option>
               <option value="1440" data-i18n="quality_extreme">Extreme · 1440p</option>
               <option value="2160" data-i18n="quality_uhd">4K · 2160p</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="maxRes" data-i18n="max_res">Maximum output resolution</label>
+              <p id="maxResHint" data-i18n="max_res_hint">The largest picture Framegen draws. Above it the browser stretches the picture to the player. Raise it on a 1440p or 4K screen for video of that resolution: a 4K picture takes about four times the video memory and GPU time of 1080p. Upscaling a 1080p video to 4K is much heavier still and can halve the frame rate on a mid-range GPU.</p>
+            </div>
+            <select id="maxRes" name="maxRes" aria-describedby="maxResHint">
+              <option value="1080" data-i18n="max_res_1080">1080p · default</option>
+              <option value="1440" data-i18n="max_res_1440">1440p · 2K</option>
+              <option value="2160" data-i18n="max_res_2160">2160p · 4K</option>
             </select>
           </div>
         </section>
@@ -300,6 +332,21 @@
             </div>
             <input id="hdr" name="hdr" class="switch" type="checkbox" aria-describedby="hdrHint">
           </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label id="hdrPeakLabel" for="hdrPeak" data-i18n="hdr_peak">HDR peak</label>
+              <p id="hdrPeakHint" data-i18n="hdr_peak_hint">How far highlights rise above SDR white. Past what the display can show they clip and turn flat and pale; the test strip in the player's Picture panel shows where that is.</p>
+            </div>
+            <select id="hdrPeak" name="hdrPeak" class="choice-source" tabindex="-1" aria-hidden="true">
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+            </select>
+            <div class="segmented" data-choice="hdrPeak" role="radiogroup"
+              aria-labelledby="hdrPeakLabel" aria-describedby="hdrPeakHint"></div>
+          </div>
         </section>
 
         <section id="player" class="settings-section" aria-labelledby="playerHeading">
@@ -369,6 +416,21 @@
               <p id="debugHint" data-i18n="debug_hint">A border around the processed area and detailed runtime numbers.</p>
             </div>
             <input id="debug" name="debug" class="switch" type="checkbox" aria-describedby="debugHint">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label for="playbackLog" data-i18n="playback_log"></label>
+              <p id="playbackLogHint" data-i18n="playback_log_hint"></p>
+            </div>
+            <input id="playbackLog" name="playbackLog" class="switch" type="checkbox" aria-describedby="playbackLogHint">
+          </div>
+          <div class="setting-row">
+            <p id="logStatus" role="status"></p>
+            <div>
+              <button id="clearLog" class="button button-quiet" type="button" data-i18n="log_clear"></button>
+              <button id="exportLog" class="button button-secondary" type="button" data-i18n="log_export"></button>
+            </div>
           </div>
         </section>
       </form>

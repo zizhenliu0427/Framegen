@@ -9,6 +9,7 @@ globalThis.chrome = {
 };
 globalThis.GPUTextureUsage = { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 };
 const { Player } = await import('../extension/src/player.js');
+const { Upscaler } = await import('../extension/src/upscale.js');
 
 test('compare uses the source texture in Picture Mode without an interpolation stream', () => {
   const texture = { width: 1920, height: 1080 };
@@ -48,6 +49,7 @@ function fixture() {
       },
     },
     adapters: {
+      FIREFOX: false,
       VideoSource: class {
         constructor(device, inputs) { this.inputs = inputs; }
         write(slot, video) { writes.push([this.inputs.inputTexture(slot), video]); }
@@ -58,17 +60,20 @@ function fixture() {
       },
     },
     async loadModel() { interp.models++; },
+    models: { fg2: {} }, modelsFor: () => ['fg2'],
     precompile: async () => {},
-    sessionOptions: () => ({}), tuneKey: () => 'fake',
+    sessionOptions: () => ({}), tuneKey: () => 'fake', stageKey: () => 'fake', autoStage: () => false,
+    pacerDefaults: () => ({}),
     openStream({ width, height }) {
       interp.streams++;
       const fgTexture = { width, height };
       return { nextInput: () => 0, inputTexture: () => fgTexture, classify: async () => ({ kind: 'motion' }),
-        free() { interp.released++; } };
+        setPairSlices: noop, free() { interp.released++; } };
     },
     createPacer() {
       interp.pacers++;
       return { reset: noop, modeChange() { modeChanges++; }, setOptions: noop, sourceFrame: () => [], delayMs: () => 0,
+        pairSlices: () => 1,
         costSample(...sample) { gpuSamples.push(sample); return true; },
         free() { pacersFreed++; } };
     },
@@ -108,12 +113,14 @@ for (const fg of [false, true]) {
     Object.assign(video, { videoWidth: 1280, videoHeight: 720 });
     Object.assign(cfg, { fg, pictureMode: 'vivid', sr: false });
     backend.f16 = true;
-    backend.nudge = { wrap: p => p };
+    backend.nudge = { wrap: p => p, hold() {} };
     player.hooks.splitX = () => 0.5;
     overlay.reveal = () => {};
     const srInputs = [], upscaled = { width: 2560, height: 1440 };
     player.upscaler = {
       ready: true,
+      slowMs: 0,
+      tooSlow: () => false,
       load: async () => {},
       process(texture) { srInputs.push([texture.width, texture.height]); return upscaled; },
     };
@@ -144,6 +151,57 @@ for (const fg of [false, true]) {
   });
 }
 
+test('an upscale over half a source frame turns off once, for good', () => {
+  const logs = [];
+  const up = new Upscaler({}, {}, { nudge: { wrap: p => p }, log: (...a) => logs.push(a) });
+  up.costs = [26, 26];
+  assert.equal(up.tooSlow(16.7), false, 'three timed frames decide');
+  up.costs = [26, 9, 26];
+  assert.equal(up.tooSlow(16.7), false, 'all three over the budget');
+  up.costs = [26, 27, 25];
+  assert.equal(up.tooSlow(16.7), true);
+  assert.equal(up.slowMs, 25);
+  up.costs = [1, 1, 1];
+  assert.equal(up.tooSlow(16.7), true);
+  assert.equal(logs.length, 1);
+});
+
+test('a slow upscale is skipped and the Pacer forgets its present cost once', async () => {
+  const { player, video, overlay, cfg, backend, drawn, frame, modeChanges } = fixture();
+  Object.assign(video, { videoWidth: 1280, videoHeight: 720 });
+  Object.assign(cfg, { fg: true, pictureMode: 'detail', sr: false });
+  backend.f16 = true;
+  backend.nudge = { wrap: p => p, hold() {} };
+  player.hooks.splitX = () => 0.5;
+  overlay.reveal = () => {};
+  const srInputs = [];
+  player.upscaler = {
+    ready: true, slowMs: 0, slow: false,
+    tooSlow() { if (this.slow) this.slowMs = 26; return this.slow; },
+    load: async () => {},
+    process(texture) { srInputs.push(texture); return { width: 2560, height: 1440 }; },
+  };
+  const mockPresenter = player.ensurePresenter;
+  player.ensurePresenter = () => {
+    mockPresenter();
+    player.presenter.present = texture => { drawn.push(texture); return true; };
+  };
+  player.present = Player.prototype.present.bind(player);
+  await player.start(video);
+  await player.kernelsReady;
+  await frame(1);
+  assert.equal(srInputs.length, 1);
+  const before = modeChanges();
+  player.upscaler.slow = true;
+  await frame(2);
+  await frame(3);
+  assert.equal(srInputs.length, 1, 'no upscale once too slow');
+  assert.equal(drawn.at(-1).width, 1280);
+  assert.equal(modeChanges(), before + 1);
+  assert.match(player.statusLines().find(line => line.startsWith('FG:')), /upscale: off, too slow on this GPU \(26 ms a frame\)/);
+  player.stop();
+});
+
 test('Picture Mode stays live while FG prepares, then can switch back and release interpolation', async () => {
   const { player, video, cfg, backend, interp, textures, drawn, frame } = fixture();
   const { promise, resolve } = Promise.withResolvers();
@@ -158,21 +216,46 @@ test('Picture Mode stays live while FG prepares, then can switch back and releas
   resolve();
   await player.kernelsReady;
   await frame(3);
-  assert.deepEqual(interp, { models: 1, streams: 1, pacers: 1, released: 0, pushed: 1 });
+  // a stream opened during playback is timed before frames go in; meanwhile they show as they are (Chromium loads
+  // FlyHighFG2 and FlyHighFG2s)
+  assert.deepEqual(interp, { models: 2, streams: 1, pacers: 1, released: 0, pushed: 0 });
+  assert.equal(drawn.at(-1), textures[1]);
+  await player.settling;
+  await frame(4);
+  assert.deepEqual(interp, { models: 2, streams: 1, pacers: 1, released: 0, pushed: 1 });
   assert.equal(textures[0].destroyed, true);
+  assert.equal(textures[1].destroyed, true);
 
   const classification = Promise.withResolvers();
-  player.backend.nudge = { wrap: p => p };
+  player.backend.nudge = { wrap: p => p, hold() {} };
   player.stream.classify = () => classification.promise;
-  const interrupted = frame(4);
+  const interrupted = frame(5);
   cfg.fg = false;
   player.applySettings(new Set(['fg']));
   classification.reject(new Error('retired stream'));
   await interrupted;
-  await frame(5);
+  await frame(6);
   assert.equal(interp.released, 1);
   assert.equal(player.pacer, null);
-  assert.equal(drawn.at(-1), textures[1]);
+  assert.equal(drawn.at(-1), textures[2]);
+});
+
+test('a stream rebuilt during playback for a new size is timed before frames go in', async () => {
+  const { player, video, overlay, cfg, backend, interp, frame } = fixture();
+  let warmUps = 0;
+  backend.warmUp = async () => { warmUps++; };
+  cfg.fg = true;
+  await player.start(video);
+  await frame(1);
+  assert.deepEqual([interp.streams, warmUps, interp.pushed], [1, 1, 1]);
+  overlay.width = 1280;
+  overlay.height = 720;
+  await frame(2);
+  assert.deepEqual([interp.streams, warmUps, interp.pushed], [2, 2, 1]);
+  await player.settling;
+  await frame(3);
+  assert.deepEqual([interp.streams, warmUps, interp.pushed], [2, 2, 2]);
+  player.stop();
 });
 
 test('a paused video redraws its Picture Mode, and a resize and stop release the scratch texture', async () => {
@@ -208,7 +291,7 @@ test('stopping FG frees the stream and pacer once, and re-enabling does not relo
 
   await player.start(video);
   await frame(2);
-  assert.deepEqual(interp, { models: 1, streams: 2, pacers: 2, released: 1, pushed: 2 });
+  assert.deepEqual(interp, { models: 2, streams: 2, pacers: 2, released: 1, pushed: 2 });
   player.stop();
 });
 
@@ -249,7 +332,7 @@ for (const waitingOn of ['classification', 'cadence stats']) {
   test(`FG can restart with old ${waitingOn} pending without unblocking a busy new stream`, async () => {
     const { player, video, cfg, backend, interp, frame } = fixture();
     cfg.fg = true;
-    backend.nudge = { wrap: p => p };
+    backend.nudge = { wrap: p => p, hold() {} };
     await player.start(video);
     await frame(1);
 
@@ -284,3 +367,28 @@ for (const waitingOn of ['classification', 'cadence stats']) {
     player.stop();
   });
 }
+
+test('with a count of painted frames the ticks take the frames and the callbacks only time them', async () => {
+  const { player, video, writes, frame } = fixture();
+  Object.assign(video, { mozPaintedFrames: 10, isConnected: true });
+  await player.start(video);
+  player.nextUiAt = Infinity;
+  const probed = writes.length;
+  await frame(1);
+  assert.equal(writes.length, probed, 'a callback takes no frame');
+  player.tickBody(0);
+  assert.equal(writes.length, probed + 1);
+  player.tickBody(4);
+  assert.equal(writes.length, probed + 1, 'the same frame is still on screen');
+  video.mozPaintedFrames = 11;
+  player.tickBody(8);
+  assert.equal(writes.length, probed + 2);
+
+  player.paintedFrames.usable = false;
+  await frame(2);
+  assert.equal(player.paintedFrames, null);
+  assert.equal(writes.length, probed + 2);
+  await frame(3);
+  assert.equal(writes.length, probed + 3, 'the callbacks take the frames again');
+  player.stop();
+});

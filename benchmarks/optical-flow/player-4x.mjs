@@ -36,7 +36,7 @@ async function fixture(config) {
   try {
     for(let i=0;i<20;i++){try{await ask('ping');break}catch{}}
     const video=document.querySelector('video');await video.play(); await sleep(200);
-    await ask('configure',{fgMethod:config.method,factor:4,canvas4k:config.width>1920 || config.height>1080,limitToDisplay:false,anime:false,duplicateFrames:'off',rtxVideo:'off',sr:false,fg:true});
+    await ask('configure',{fgMethod:config.method,factor:4,maxRes:config.width>1920 || config.height>1080 ? 2160 : 1080,limitToDisplay:false,anime:false,duplicateFrames:'off',rtxVideo:'off',sr:false,fg:true});
     const prep=await ask('prepare'); await log(prep); if(!String(prep.actualVendor || '').toLowerCase().includes(config.vendor.toLowerCase()))throw Error('GPUDevice vendor mismatch: '+JSON.stringify(prep));
     await log(await ask('start'));await sleep(5500);
     const first=await ask('snapshot');const t0=performance.now();await sleep(10000);const last=await ask('snapshot');const dt=(performance.now()-t0)/1000;

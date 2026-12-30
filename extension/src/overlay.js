@@ -1,11 +1,6 @@
 import { createPageFix, createRtxOutput } from './rtx-video.js';
 import { uiLayer } from './ui/layer.js';
 
-export function canvasCap(srcW, srcH, enabled) {
-  if (!enabled || !srcW || !srcH) return [1920, 1080];
-  return [Math.min(3840, Math.max(1920, srcW)), Math.min(2160, Math.max(1080, srcH))];
-}
-
 const IS_MAC = globalThis.navigator?.userAgentData?.platform === 'macOS' || /Mac/.test(globalThis.navigator?.platform);
 let hdrAnchor = null;
 function syncHdrAnchor(r, visible) {
@@ -29,6 +24,8 @@ export class Overlay {
   constructor({ log }) {
     this.log = log;
     this.canvas = null;
+    // true: in the video's own layer, under everything the site draws over the video (SiteControls decides)
+    this.low = false;
     this.fit = 'fill';
     this.fitRequested = 'fill';
     this.fitSupported = true;
@@ -59,8 +56,21 @@ export class Overlay {
     element.addEventListener('dblclick', e => { e.preventDefault(); this.onDblClick?.(); });
   }
 
+  // Above the video and, unless `low`, above plain layers the site puts over it. A site may lift its video past our usual
+  // level, and a canvas under the video shows nothing.
+  layer(videoZ) {
+    const z = this.low ? videoZ : String(Math.max(2, parseInt(videoZ, 10) || 0));
+    const view = this.view;
+    if (view && view.style.zIndex !== z) view.style.zIndex = z;
+  }
+
+  setLow(video, low) {
+    this.low = low;
+    this.layer(getComputedStyle(video).zIndex);
+  }
+
   // Returns whether the fit, its support or the source size changed: frames queued for the old geometry are stale.
-  position(video, rectIn, { needsCanvas, debug, canvas4k, macHdr, rtx, unblock, hdrTrack = false }) {
+  position(video, rectIn, { needsCanvas, debug, maxWidth = 1920, maxHeight = 1080, macHdr, rtx, unblock, hdrTrack = false }) {
     if (!this.canvas || !video?.isConnected || !video.parentElement) return false;
     if (this.rtx && this.hdrTrack !== hdrTrack) this.closeOutput();
     this.hdrTrack = hdrTrack;
@@ -105,6 +115,7 @@ export class Overlay {
     if (fit === 'scale-down' && sourceWidth && sourceHeight) {
       fit = sourceWidth <= boxW && sourceHeight <= boxH ? 'none' : 'contain';
     }
+    this.layer(style.zIndex);
     const media = this.rtx?.output || canvas;
     media.style.objectFit = fit;
     media.style.objectPosition = style.objectPosition;
@@ -127,13 +138,12 @@ export class Overlay {
     canvas.style.outline = debug ? '3px solid #19c37d' : 'none';
     let bw = r.width * devicePixelRatio, bh = r.height * devicePixelRatio;
     let supported = fit === 'fill' || !!(sourceWidth && sourceHeight);
-    const [capW, capH] = canvasCap(sourceWidth, sourceHeight, canvas4k);
     if (fit === 'none' && supported) {
-      // object-fit:none depends on the intrinsic CSS pixels; an unscaled source above the FHD cap cannot obey both,
+      // object-fit:none depends on the intrinsic CSS pixels; an unscaled source above the resolution cap cannot obey both,
       // so the raw video stays visible there
       bw = sourceWidth;
       bh = sourceHeight;
-      supported = bw <= capW && bh <= capH;
+      supported = bw <= maxWidth && bh <= maxHeight;
     } else if (fit !== 'fill' && supported) {
       const sx = bw / sourceWidth, sy = bh / sourceHeight;
       const scale = fit === 'cover' ? Math.max(sx, sy) : Math.min(sx, sy);
@@ -150,8 +160,8 @@ export class Overlay {
     canvas.style.visibility = supported && needsCanvas ? 'visible' : 'hidden';
     canvas.style.pointerEvents = supported && needsCanvas && video.controls ? 'auto' : 'none';
     if (supported && needsCanvas) {
-      const limitW = this.rtx && sourceWidth ? Math.min(capW, sourceWidth) : capW;
-      const limitH = this.rtx && sourceHeight ? Math.min(capH, sourceHeight) : capH;
+      const limitW = this.rtx && sourceWidth ? Math.min(maxWidth, sourceWidth) : maxWidth;
+      const limitH = this.rtx && sourceHeight ? Math.min(maxHeight, sourceHeight) : maxHeight;
       const cap = Math.min(1, limitW / bw, limitH / bh);
       bw = Math.round(bw * cap);
       bh = Math.round(bh * cap);
@@ -163,6 +173,7 @@ export class Overlay {
   }
 
   show() {
+    clearTimeout(this.fadeTimer);
     if (!this.canvas) return;
     this.view.style.opacity = '0';
     this.view.style.display = 'block';
@@ -225,7 +236,8 @@ export class Overlay {
     const c = this.view;
     if (!c) return;
     c.style.opacity = '0';
-    setTimeout(() => { if (stillStopped() && this.canvas) this.canvas.style.display = 'none'; }, 260);
+    clearTimeout(this.fadeTimer);
+    this.fadeTimer = setTimeout(() => { if (stillStopped() && this.canvas) this.canvas.style.display = 'none'; }, 260);
   }
 
   resetGeometry() {

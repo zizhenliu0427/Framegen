@@ -134,6 +134,21 @@
   "unlimited": {
     "message": "Unlimited"
   },
+  "more_info": {
+    "message": "What this does"
+  },
+  "hold_rate": {
+    "message": "Hold frame rate"
+  },
+  "hold_rate_hint": {
+    "message": "Keeps the frame rate up when the GPU gets busy instead of lowering it early. Turn it on if the frame rate suddenly drops during a video. If the GPU really cannot keep up, the picture may stutter."
+  },
+  "gpu_busy": {
+    "message": "Keep GPU at full speed"
+  },
+  "gpu_busy_hint": {
+    "message": "Mac only. macOS may slow the GPU down during a video to save power, which drops frames. This prevents it. It uses more power and runs warmer, so turn it off on battery."
+  },
   "full_refresh": {
     "message": "Full refresh rate"
   },
@@ -314,6 +329,24 @@
   "compare_hint": {
     "message": "Split view: the original on the left, the processed picture on the right."
   },
+  "playback_log": {
+    "message": "Playback log"
+  },
+  "playback_log_hint": {
+    "message": "Records frame rate, model, timings and limits during playback, on this device only. No page addresses or titles. Entries older than a day are removed. Off in private windows."
+  },
+  "log_export": {
+    "message": "Export log"
+  },
+  "log_clear": {
+    "message": "Clear log"
+  },
+  "log_empty": {
+    "message": "No log yet."
+  },
+  "log_cleared": {
+    "message": "Log cleared."
+  },
   "debug": {
     "message": "Debug overlay"
   },
@@ -372,7 +405,7 @@
     "message": "Still nothing? Update the GPU driver from NVIDIA/AMD/Intel - old drivers get blocklisted."
   },
   "laptop_gpus": {
-    "message": "Two GPUs (laptop)"
+    "message": "Two GPUs"
   },
   "laptop_gpus_hint": {
     "message": "Browsers on Windows often land on the integrated GPU - fps barely improves."
@@ -409,6 +442,15 @@
   },
   "upscale_short_hint": {
     "message": "2× neural resolution boost"
+  },
+  "hdr_peak": {
+    "message": "HDR peak"
+  },
+  "hdr_peak_short_hint": {
+    "message": "The brightest patch that still outshines its left one"
+  },
+  "hdr_peak_hint": {
+    "message": "How far highlights rise above SDR white. Past what the display can show they clip and turn flat and pale; the test strip in the player's Picture panel shows where that is."
   },
   "hdr_short_hint": {
     "message": "Brighter highlights on HDR displays"
@@ -615,10 +657,16 @@
     "message": "Framegen: the video lacks CORS, reloading it"
   },
   "integrated_advice": {
-    "message": "The browser is using the integrated GPU ({gpu}). In Windows Settings → Display → Graphics, choose High performance for the browser, then restart it."
+    "message": "The browser is using the integrated GPU ({gpu}). If this computer also has a dedicated GPU, choose High performance for the browser in Windows Settings → Display → Graphics, then restart it."
   },
   "cors_unreadable": {
     "message": "Framegen: the video is not readable (CORS)"
+  },
+  "protected_video": {
+    "message": "Framegen: this video is protected (DRM), so the browser does not give its frames to extensions"
+  },
+  "no_frames": {
+    "message": "Framegen: the browser gives no frames of this video"
   },
   "redraw_failed": {
     "message": "Framegen: could not redraw the paused video"
@@ -685,6 +733,9 @@
   },
   "warning_auto_gpu": {
     "message": "The GPU cannot keep up even at 2x: lower the quality"
+  },
+  "warning_browser_limit": {
+    "message": "The browser draws this page only {rate} times a second. Turn off its energy or battery saver"
   },
   "warning_fixed_gpu": {
     "message": "The GPU sustains {actual}× at this quality, not {requested}×"
@@ -770,9 +821,6 @@
   "webgl_motion_720": {
     "message": "Limit motion estimation to 720p"
   },
-  "canvas4k": {
-    "message": "4K canvas"
-  },
   "autoSite": {
     "message": "Auto-enable on this site"
   },
@@ -799,5 +847,38 @@
   },
   "real_hdr": {
     "message": "Real HDR (experimental)"
+  },
+  "max_res": {
+    "message": "Maximum output resolution"
+  },
+  "max_res_hint": {
+    "message": "The largest picture Framegen draws. Above it the browser stretches the picture to the player. Raise it on a 1440p or 4K screen for video of that resolution: a 4K picture takes about four times the video memory and GPU time of 1080p. Upscaling a 1080p video to 4K is much heavier still and can halve the frame rate on a mid-range GPU."
+  },
+  "max_res_short_hint": {
+    "message": "Largest picture drawn"
+  },
+  "max_res_1080": {
+    "message": "1080p · default"
+  },
+  "max_res_1440": {
+    "message": "1440p · 2K"
+  },
+  "max_res_2160": {
+    "message": "2160p · 4K"
+  },
+  "auto_start": {
+    "message": "Auto-start on playback"
+  },
+  "auto_start_hint": {
+    "message": "Starts Framegen by itself on a video you are watching: playing with sound, at player size, a minute or longer, or a live stream. Ads, muted previews, floating players, calls and DRM streams are left alone. Turning Framegen off on a video keeps it off there."
+  },
+  "auto_start_short_hint": {
+    "message": "Start automatically when a video plays"
+  },
+  "starting": {
+    "message": "Framegen: starting…"
+  },
+  "starting_kernels": {
+    "message": "Framegen: preparing shaders {done}/{total}"
   }
 }

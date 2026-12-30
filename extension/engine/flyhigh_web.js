@@ -21,7 +21,7 @@ export class FhEngine {
         wasm.__wbg_fhengine_free(ptr, 0);
     }
     /**
-     * Times the conv kernels of one configuration (5 to 15 s of GPU time; run it idle) and resolves with the table as
+     * Times the conv kernels of one configuration (seconds of GPU time; run it idle) and resolves with the table as
      * text for the `tune` session option; an empty string on a device without timestamp queries.
      * @param {FhModel} model
      * @param {any} options
@@ -67,6 +67,39 @@ export class FhEngine {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
+     * `estimate` for `streamLadder(ladder, session, stream)`: the costs of the model it starts on, the one whose stage
+     * a warm-up with these options kept on this engine, else the first.
+     * @param {FhLadder} ladder
+     * @param {any} session
+     * @param {any} stream
+     * @returns {any}
+     */
+    estimateLadder(ladder, session, stream) {
+        _assertClass(ladder, FhLadder);
+        const ret = wasm.fhengine_estimateLadder(this.__wbg_ptr, ladder.__wbg_ptr, session, stream);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * What `stream(model, session, stream)` would cost on this device: `{ pair_ms, mid_ms, bytes }`, the GPU times
+     * as a stream of the same options measured them here (`measureCosts`, `pushTimed` / `generateTimed` do not
+     * count), null when none has; the bytes by building the stream's plans and freeing them.
+     * @param {FhModel} model
+     * @param {any} session
+     * @param {any} stream
+     * @returns {any}
+     */
+    estimate(model, session, stream) {
+        _assertClass(model, FhModel);
+        const ret = wasm.fhengine_estimate(this.__wbg_ptr, model.__wbg_ptr, session, stream);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
      * `{ name, class: 'tc-f16' | 'portable-f16' | 'portable-f32', tensor_cores, timestamps, bgra_storage }`
      * @returns {any}
      */
@@ -81,8 +114,7 @@ export class FhEngine {
      * `{ code, entry }`: the WGSL and entry point of a kernel exactly as this device compiles it, or null for a name
      * that is not a kernel. Hand them to `device.createComputePipelineAsync({ layout: 'auto', compute: { module:
      * device.createShaderModule({ code }), entryPoint: entry } })` all at once: the browser compiles them in parallel
-     * off the thread that composites the page (a cold site: about 0.5 s for a stream's kernels instead of about 2 s
-     * one by one), and `precompile` and `stream` then find them in its cache.
+     * off the thread that composites the page, and `precompile` and `stream` then find them in its cache.
      * @param {string} name
      * @returns {any}
      */
@@ -116,10 +148,23 @@ export class FhEngine {
         return FhModel.__wrap(ret[0]);
     }
     /**
+     * Why the device is lost (then drop everything made on it and create a new engine), or null while it works.
+     * @returns {string | undefined}
+     */
+    lost() {
+        const ret = wasm.fhengine_lost(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
      * Compiles the named kernels not compiled yet and returns how many; unknown names are skipped. Chrome compiles in
-     * the process that composites the page and caches per site: a stream's worth at once freezes the video for about a
-     * second on a new site. Pass a few names per animation frame (awaiting `device.queue.onSubmittedWorkDone()`
-     * between) before `stream`, which then finds them compiled; `kernelSource` first makes that a cache hit.
+     * the process that composites the page and caches per site, so a stream's worth at once freezes the video on a
+     * new site: pass a few names per animation frame (awaiting `device.queue.onSubmittedWorkDone()` between) before
+     * `stream`. `kernelSource` first makes each a cache hit.
      * @param {string[]} names
      * @returns {number}
      */
@@ -154,6 +199,23 @@ export class FhEngine {
         return FhSession.__wrap(ret[0]);
     }
     /**
+     * `stream` with the models of `ladder` in order of preference: under the auto settings the warm-up goes on to a
+     * later model where it keeps a larger network within the budget, and builds a model's network only when it gets
+     * there. `report().model` names the model that runs.
+     * @param {FhLadder} ladder
+     * @param {any} session
+     * @param {any} stream
+     * @returns {FhStream}
+     */
+    streamLadder(ladder, session, stream) {
+        _assertClass(ladder, FhLadder);
+        const ret = wasm.fhengine_streamLadder(this.__wbg_ptr, ladder.__wbg_ptr, session, stream);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return FhStream.__wrap(ret[0]);
+    }
+    /**
      * A Stream of `model`: `session` are the session options, `stream` the stream options
      * (`{ mode: 'realtime' | 'video', cadence, sceneCut, heldFrames, inputs, outputs }`, camelCase or snake_case).
      * @param {FhModel} model
@@ -171,6 +233,37 @@ export class FhEngine {
     }
 }
 if (Symbol.dispose) FhEngine.prototype[Symbol.dispose] = FhEngine.prototype.free;
+
+/**
+ * Models in order of preference for `FhEngine.streamLadder`: `new FhLadder()`, then `push(model)` for each. The models
+ * stay the host's.
+ */
+export class FhLadder {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        FhLadderFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_fhladder_free(ptr, 0);
+    }
+    constructor() {
+        const ret = wasm.fhladder_new();
+        this.__wbg_ptr = ret;
+        FhLadderFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @param {FhModel} model
+     */
+    push(model) {
+        _assertClass(model, FhModel);
+        wasm.fhladder_push(this.__wbg_ptr, model.__wbg_ptr);
+    }
+}
+if (Symbol.dispose) FhLadder.prototype[Symbol.dispose] = FhLadder.prototype.free;
 
 export class FhModel {
     static __wrap(ptr) {
@@ -238,6 +331,17 @@ export class FhPacer {
         return ret[0] !== 0;
     }
     /**
+     * Until when generating `request` is still worth it (the clock of `tick`): for an in-between later than its
+     * `due_ms`, until the entry after it is due, for a re-time the slot of the source frame it replaces.
+     * Undefined once the pacer no longer waits for it.
+     * @param {number} request
+     * @returns {number | undefined}
+     */
+    deadline(request) {
+        const ret = wasm.fhpacer_deadline(this.__wbg_ptr, request);
+        return ret[0] === 0 ? undefined : ret[1];
+    }
+    /**
      * @returns {number}
      */
     delayMs() {
@@ -289,6 +393,15 @@ export class FhPacer {
         return this;
     }
     /**
+     * When to poll next unless a frame is generated before (the clock of `tick`, may be past); undefined with nothing
+     * queued.
+     * @returns {number | undefined}
+     */
+    nextDue() {
+        const ret = wasm.fhpacer_nextDue(this.__wbg_ptr);
+        return ret[0] === 0 ? undefined : ret[1];
+    }
+    /**
      * @returns {any}
      */
     options() {
@@ -299,11 +412,47 @@ export class FhPacer {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
+     * After `sourceFrame` and the push of that frame: the requests from the new pair that are due soon, at once
+     * instead of with the next `tick`.
+     * @param {number} now
+     * @returns {any}
+     */
+    pairReady(now) {
+        const ret = wasm.fhpacer_pairReady(this.__wbg_ptr, now);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * After `sourceFrame`: the slices to cut the new pair into (`stream.setPairSlices`), 1 = whole (always without
+     * the `slicePair` option). Above 1 submit one slice per tick after the present (`stream.slice()`) and call
+     * `pairReady` when the last is out; the pair's in-betweens wait for it.
+     * @returns {number}
+     */
+    pairSlices() {
+        const ret = wasm.fhpacer_pairSlices(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
      * @returns {number}
      */
     penalty() {
         const ret = wasm.fhpacer_penalty(this.__wbg_ptr);
         return ret >>> 0;
+    }
+    /**
+     * Between ticks, for a host that presents at any moment: what is due now, shaped like `tick`. Poll after
+     * `generated` and at `nextDue`, and keep calling `tick` every tick.
+     * @param {number} now
+     * @returns {any}
+     */
+    poll(now) {
+        const ret = wasm.fhpacer_poll(this.__wbg_ptr, now);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
     }
     /**
      * Records every call from now on into a `trace v1` object named after `host` (a user agent, a page), with the
@@ -399,6 +548,15 @@ export class FhPacer {
         }
         return takeFromExternrefTable0(ret[0]);
     }
+    /**
+     * After `sourceFrame`: whether anything will be generated from the pair that frame closed. False: hand the
+     * frame to the Stream with `pushIdle` (the adapters' `CostSampler.push` does).
+     * @returns {boolean}
+     */
+    wantsPair() {
+        const ret = wasm.fhpacer_wantsPair(this.__wbg_ptr);
+        return ret !== 0;
+    }
 }
 if (Symbol.dispose) FhPacer.prototype[Symbol.dispose] = FhPacer.prototype.free;
 
@@ -449,7 +607,7 @@ export class FhSession {
         }
     }
     /**
-     * The slot's `GPUTexture` (rgba8unorm).
+     * The slot's `GPUTexture` (rgba8unorm, or the format of `frames`).
      * @param {number} slot
      * @returns {any}
      */
@@ -554,7 +712,7 @@ export class FhSession {
         }
     }
     /**
-     * Resolves with the output slot's RGBA8 bytes (a `Uint8Array`).
+     * Resolves with the output slot's RGBA8 bytes (a `Uint8Array`; HDR frames: their texels).
      * @param {number} out
      * @returns {Promise<any>}
      */
@@ -599,7 +757,7 @@ export class FhSession {
         }
     }
     /**
-     * RGBA8 bytes into an input slot.
+     * RGBA8 bytes into an input slot (HDR frames: their texels).
      * @param {number} slot
      * @param {Uint8Array} rgba
      */
@@ -650,8 +808,9 @@ export class FhStream {
     }
     /**
      * Classifies the pair (`previous`, `slot`) before pushing it: resolves with `{ kind: 'motion' | 'cut' | 'hold',
-     * mean, max, black, motion }`, or `{ kind: 'motion', busy: true }` when every readback is still in flight. In
-     * Firefox submit an empty command buffer every millisecond while it is pending (`device.queue.submit([])`).
+     * mean, max, black, motion, lost, astray, textured, sudden }` (`sudden`: a cut or flash, even one a burst kept as
+     * motion), or `{ kind: 'motion', busy: true }` when every readback is still in flight. In Firefox submit an empty
+     * command buffer every millisecond while it is pending (`device.queue.submit([])`).
      * @param {number} previous
      * @param {number} slot
      * @returns {Promise<any>}
@@ -662,9 +821,6 @@ export class FhStream {
             throw takeFromExternrefTable0(ret[1]);
         }
         return takeFromExternrefTable0(ret[0]);
-    }
-    enableStratifiedSampling() {
-        wasm.fhstream_enableStratifiedSampling(this.__wbg_ptr);
     }
     /**
      * `generate` with its GPU time: `{ written, cost, timing }`. Both promises resolve to `null` when timing
@@ -682,8 +838,8 @@ export class FhStream {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * Phase `t` of the current interval into output slot `out`; false = nothing written (t = 0 without re-timing:
-     * the source frame is enough).
+     * Phase `t` of the current interval into output slot `out`; false = nothing written (t = 0 without re-timing,
+     * or a held frame in video mode: the source frame is enough).
      * @param {number} t
      * @param {number} out
      * @returns {boolean}
@@ -707,19 +863,20 @@ export class FhStream {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * @returns {any}
+     * Resolves with `{ pair_ms, mid_ms, bytes }`: the GPU time of the stream's pair stage (with the work once a pair
+     * before its first in-between) and of one in-between (about half a second of GPU work; null on a device without
+     * timestamp queries) and its memory, remembered for `engine.estimate`. Await it after `warmUp` (and
+     * `settlePrecise`), before the first real frame: it ends with `reset`.
+     * @returns {Promise<any>}
      */
-    motionMaps() {
-        const ret = wasm.fhstream_motionMaps(this.__wbg_ptr);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return takeFromExternrefTable0(ret[0]);
+    measureCosts() {
+        const ret = wasm.fhstream_measureCosts(this.__wbg_ptr);
+        return ret;
     }
     /**
-     * Mouse counts at time `t` for the camera warp (`movementX` / `movementY` of a pointer-locked page): `t` on the
-     * clock of `push`'s `pts`, which must then be the frames' arrival times (`performance.now()`), not media time.
-     * The first call starts the warp.
+     * Mouse counts at time `t` for the camera warp, experimental (`movementX` / `movementY` of a pointer-locked
+     * page): `t` on the clock of `push`'s `pts`, which must then be the frames' arrival times
+     * (`performance.now()`), not media time. The first call starts the warp.
      * @param {number} t
      * @param {number} dx
      * @param {number} dy
@@ -759,17 +916,6 @@ export class FhStream {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * `push` with the pair's GPU time: the same object plus `cost`, a promise of milliseconds (`null` without
-     * timestamp queries, or when no pair ran). The Pacer's `costSample(now, 'pair', ms)` takes it.
-     * @param {number} previous
-     * @param {number} current
-     * @returns {boolean}
-     */
-    prepareMotionMaps(previous, current) {
-        const ret = wasm.fhstream_prepareMotionMaps(this.__wbg_ptr, previous, current);
-        return ret !== 0;
-    }
-    /**
      * @param {number} slot
      * @param {ImageBitmap} b
      */
@@ -790,6 +936,23 @@ export class FhStream {
         }
     }
     /**
+     * `push` for a frame nothing will be generated before (the Pacer's `wantsPair()` is false after `sourceFrame`:
+     * a cut, a held frame, a factor of 1): the pair stage is left out and `generate` writes nothing until the next
+     * push. Later frames come out as they would have. In video mode this is `push`.
+     * @param {number} slot
+     * @param {number} pts
+     * @returns {any}
+     */
+    pushIdle(slot, pts) {
+        const ret = wasm.fhstream_pushIdle(this.__wbg_ptr, slot, pts);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * `push` with the pair's GPU time: the same object plus `cost`, a promise of milliseconds (`null` without
+     * timestamp queries, or when no pair ran). The Pacer's `costSample(now, 'pair', ms)` takes it.
      * @param {number} slot
      * @param {number} pts
      * @returns {any}
@@ -864,11 +1027,77 @@ export class FhStream {
         wasm.fhstream_reset(this.__wbg_ptr);
     }
     /**
+     * What makes a frame new rather than a repeat of the last one the host accepted (pass that one's slot as
+     * `previous` to `classify`; drop a repeat): `region` `[x, y, w, h]` in frame pixels or `null` for the whole frame,
+     * `exact` a noise level 0 to 255 to compare every pixel of the region (0 for a capture) or `null` for the sampled,
+     * noise-tolerant test of `held_frames`. With `exact` a repeat is a `'hold'` whether or not `held_frames` is on.
+     * @param {Uint32Array | null} [region]
+     * @param {number | null} [exact]
+     */
+    setHeldTest(region, exact) {
+        var ptr0 = isLikeNone(region) ? 0 : passArray32ToWasm0(region, wasm.__wbindgen_malloc);
+        var len0 = WASM_VECTOR_LEN;
+        const ret = wasm.fhstream_setHeldTest(this.__wbg_ptr, ptr0, len0, isLikeNone(exact) ? 0xFFFFFF : exact);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Whether the pointer is locked (a game camera) or free (a cursor): free holds the camera warp off at once.
      * @param {boolean} captured
      */
     setMouseCaptured(captured) {
         wasm.fhstream_setMouseCaptured(this.__wbg_ptr, captured);
+    }
+    /**
+     * The pair stage of the pushes from now on in `n` slices (`pacer.pairSlices()`; 1 = whole): `push` submits the
+     * first, `slice()` one more per `requestAnimationFrame` after the present. Anything else run on the stream first
+     * submits the slices left, so frames are those of a whole pair. Realtime mode; video mode pushes whole.
+     * @param {number} n
+     */
+    setPairSlices(n) {
+        wasm.fhstream_setPairSlices(this.__wbg_ptr, n);
+    }
+    /**
+     * The camera warp's options (`{ hfovDeg, lockMargin, lockRel, lockStill, lockStillRel, lockConfirm, middles }`,
+     * camelCase or snake_case; the ones not given are the defaults), at any time: before the first `mouse` they wait
+     * for it.
+     * @param {any} options
+     */
+    setWarpOptions(options) {
+        const ret = wasm.fhstream_setWarpOptions(this.__wbg_ptr, options);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * With `preciseMotion: 'auto'`: await after `warmUp`, before anything else on this stream. Measures the precise
+     * pair and keeps precise motion when it fits `preciseBudgetMs`, else rebuilds the stream's network with the plain
+     * pair stage (slots kept); `report().precise_motion` tells which. Await the queue after it, as after `warmUp`.
+     * It goes in steps (`Stream::warm_up_step`) and gives the page its turn after each: a batch of timed runs, a stage
+     * built, each in a task of its own. Other streams of the engine can be used meanwhile.
+     * @returns {Promise<any>}
+     */
+    settlePrecise() {
+        const ret = wasm.fhstream_settlePrecise(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * Submits the next slice of the last pushed pair; the slices left, 0 once the pair is all submitted
+     * (`pacer.pairReady(now)` then).
+     * @returns {number}
+     */
+    slice() {
+        const ret = wasm.fhstream_slice(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * Slices of the last pushed pair not submitted yet.
+     * @returns {number}
+     */
+    slicesLeft() {
+        const ret = wasm.fhstream_slicesLeft(this.__wbg_ptr);
+        return ret >>> 0;
     }
     /**
      * Video + cadence: resolves when the pending pair statistics are in (await it after a push with `statsPending`,
@@ -888,6 +1117,16 @@ export class FhStream {
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
+    }
+    /**
+     * @returns {any}
+     */
+    warpOptions() {
+        const ret = wasm.fhstream_warpOptions(this.__wbg_ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
     }
     /**
      * The frame about to be presented at `now` (input slot `slot`, or output slot `slot` when `output`) turned by the
@@ -935,6 +1174,23 @@ export function fh_pacer_replay(trace, options) {
         throw takeFromExternrefTable0(ret[1]);
     }
     return takeFromExternrefTable0(ret[0]);
+}
+
+/**
+ * The engine's release version.
+ * @returns {string}
+ */
+export function version() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.version();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
 }
 function __wbg_get_imports() {
     const import0 = {
@@ -1091,6 +1347,10 @@ function __wbg_get_imports() {
                 wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
             }
         },
+        __wbg_features_5cac120c28ba0475: function(arg0) {
+            const ret = arg0.features;
+            return ret;
+        },
         __wbg_features_dec7bd2fd3d91bd6: function(arg0) {
             const ret = arg0.features;
             return ret;
@@ -1208,8 +1468,16 @@ function __wbg_get_imports() {
             const ret = arg0.length;
             return ret;
         },
+        __wbg_limits_06bcb36c8409843b: function(arg0) {
+            const ret = arg0.limits;
+            return ret;
+        },
         __wbg_limits_601ad2e086ef8141: function(arg0) {
             const ret = arg0.limits;
+            return ret;
+        },
+        __wbg_lost_bb454eb62101af1a: function(arg0) {
+            const ret = arg0.lost;
             return ret;
         },
         __wbg_mapAsync_b0597127f5037286: function(arg0, arg1, arg2, arg3) {
@@ -1339,6 +1607,13 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
             getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         },
+        __wbg_message_ab4cad9eeb386607: function(arg0, arg1) {
+            const ret = arg1.message;
+            const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len1 = WASM_VECTOR_LEN;
+            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+        },
         __wbg_minStorageBufferOffsetAlignment_5ba9b77792bdadb3: function(arg0) {
             const ret = arg0.minStorageBufferOffsetAlignment;
             return ret;
@@ -1382,7 +1657,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined_______true_(a, state0.b, arg0, arg1);
+                        return wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined_______true_(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -1425,6 +1700,10 @@ function __wbg_get_imports() {
         __wbg_queue_7b62c28143d44293: function(arg0) {
             const ret = arg0.queue;
             return ret;
+        },
+        __wbg_reason_b4fa3af867fc4430: function(arg0) {
+            const ret = arg0.reason;
+            return (__wbindgen_enum_GpuDeviceLostReason.indexOf(ret) + 1 || 3) - 1;
         },
         __wbg_requestAdapter_a539af006419f2e9: function(arg0, arg1) {
             const ret = arg0.requestAdapter(arg1);
@@ -1780,6 +2059,10 @@ function __wbg_get_imports() {
         __wbg_submit_077c85cc28e36892: function(arg0, arg1, arg2) {
             arg0.submit(getArrayJsValueViewFromWasm0(arg1, arg2));
         },
+        __wbg_then_c8a35d4ad59c6b8e: function(arg0, arg1) {
+            const ret = arg0.then(arg1);
+            return ret;
+        },
         __wbg_then_c949d5a25a4e78f8: function(arg0, arg1, arg2) {
             const ret = arg0.then(arg1, arg2);
             return ret;
@@ -1801,36 +2084,41 @@ function __wbg_get_imports() {
             arg0.writeTexture(arg1, getArrayU8FromWasm0(arg2, arg3), arg4, arg5);
         }, arguments); },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 33, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 49, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 33, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__77);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 49, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__96);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 33, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__78);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 46, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 33, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__79);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 49, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__98);
             return ret;
         },
-        __wbindgen_generic_0000000000000005: function(arg0) {
+        __wbindgen_generic_0000000000000005: function(arg0, arg1) {
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 49, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__99);
+            return ret;
+        },
+        __wbindgen_generic_0000000000000006: function(arg0) {
             // Cast intrinsic for `F64 -> Externref`.
             const ret = arg0;
             return ret;
         },
-        __wbindgen_generic_0000000000000006: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000007: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U8)) -> NamedExternref("Uint8Array")`.
             const ret = getArrayU8FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000007: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000008: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
             return ret;
@@ -1851,36 +2139,40 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true_(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true_(arg0, arg1, arg2);
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__77(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__77(arg0, arg1, arg2);
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__96(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__96(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__78(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__78(arg0, arg1, arg2);
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__98(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__98(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__79(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___wasm_bindgen_388cfc06d0305505___sys__JsNullable_wgpu_f5334f392fe255a7___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_388cfc06d0305505___JsError___true__79(arg0, arg1, arg2);
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__99(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___wasm_bindgen_41c69659b19eddfc___sys__JsNullable_wgpu_8096e852c855716a___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_41c69659b19eddfc___JsError___true__99(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined_______true_(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen_388cfc06d0305505___convert__closures_____invoke___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined___js_sys_db7a8120fbf7a135___Function_fn_wasm_bindgen_388cfc06d0305505___JsValue_____wasm_bindgen_388cfc06d0305505___sys__Undefined_______true_(arg0, arg1, arg2, arg3);
+function wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined_______true_(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen_41c69659b19eddfc___convert__closures_____invoke___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined___js_sys_7a93c8954f80e4aa___Function_fn_wasm_bindgen_41c69659b19eddfc___JsValue_____wasm_bindgen_41c69659b19eddfc___sys__Undefined_______true_(arg0, arg1, arg2, arg3);
 }
 
 
@@ -1891,6 +2183,9 @@ const __wbindgen_enum_GpuAutoLayoutMode = ["auto"];
 
 
 const __wbindgen_enum_GpuCompareFunction = ["never", "less", "equal", "less-equal", "greater", "not-equal", "greater-equal", "always"];
+
+
+const __wbindgen_enum_GpuDeviceLostReason = ["unknown", "destroyed"];
 
 
 const __wbindgen_enum_GpuErrorFilter = ["validation", "out-of-memory", "internal"];
@@ -1921,6 +2216,9 @@ const __wbindgen_enum_GpuTextureViewDimension = ["1d", "2d", "2d-array", "cube",
 const FhEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_fhengine_free(ptr, 1));
+const FhLadderFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_fhladder_free(ptr, 1));
 const FhModelFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_fhmodel_free(ptr, 1));
@@ -2053,6 +2351,14 @@ function getStringFromWasm0(ptr, len) {
     return decodeText(ptr >>> 0, len);
 }
 
+let cachedUint32ArrayMemory0 = null;
+function getUint32ArrayMemory0() {
+    if (cachedUint32ArrayMemory0 === null || cachedUint32ArrayMemory0.byteLength === 0) {
+        cachedUint32ArrayMemory0 = new Uint32Array(wasm.memory.buffer);
+    }
+    return cachedUint32ArrayMemory0;
+}
+
 let cachedUint8ArrayMemory0 = null;
 function getUint8ArrayMemory0() {
     if (cachedUint8ArrayMemory0 === null || cachedUint8ArrayMemory0.byteLength === 0) {
@@ -2100,6 +2406,13 @@ function makeMutClosure(arg0, arg1, f) {
     };
     CLOSURE_DTORS.register(real, state, state);
     return real;
+}
+
+function passArray32ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 4, 4) >>> 0;
+    getUint32ArrayMemory0().set(arg, ptr / 4);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
 }
 
 function passArray8ToWasm0(arg, malloc) {
@@ -2197,6 +2510,7 @@ function __wbg_finalize_init(instance, module) {
     wasm = instance.exports;
     wasmModule = module;
     cachedDataViewMemory0 = null;
+    cachedUint32ArrayMemory0 = null;
     cachedUint8ArrayMemory0 = null;
     wasm.__wbindgen_start();
     return wasm;

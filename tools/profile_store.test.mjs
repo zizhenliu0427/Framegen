@@ -15,11 +15,14 @@ const customSettings = Object.freeze({
   anime: false,
   debug: true,
   res: 1080,
+  maxRes: 2160,
   hoverReveal: false,
   compare: true,
   fg: false,
+  autoStart: false,
   sr: true,
   hdr: true,
+  hdrPeak: 3,
   sharpness: 0,
   pictureMode: 'original',
   showFps: false,
@@ -28,8 +31,11 @@ const customSettings = Object.freeze({
   subtitleOverlay: true,
   guard: false,
   fillDisplay: false,
+  holdRate: true,
+  gpuBusy: true,
+  playbackLog: true,
   rtxVideo: 'off', rtxUnblock: false, nativeHdr: 'real', nativeHdrGain: 1.2,
-  macHdrFix: false, canvas4k: true, webglMotion720: true, autoSmall: true, autoAds: true,
+  macHdrFix: false, webglMotion720: true, autoSmall: true, autoAds: true,
   limitToDisplay: false,
   motionAdaptive: false,
   periodicRepair: false,
@@ -50,6 +56,30 @@ test('picture modes roundtrip through saved profiles without altering motion set
   }
   for (const pictureMode of [undefined, null, '__proto__', 'invalid']) {
     assert.equal(Profiles.sanitizeSettings({ pictureMode }).pictureMode, 'original');
+  }
+});
+
+test('the 4K canvas switch of an older build becomes a 2160p maximum', async () => {
+  assert.equal(Profiles.sanitizeSettings({ canvas4k: true }).maxRes, 2160);
+  assert.equal(Profiles.sanitizeSettings({ canvas4k: true, maxRes: 1080 }).maxRes, 2160);
+  assert.equal(Profiles.sanitizeSettings({ canvas4k: false, maxRes: 1440 }).maxRes, 1440);
+  assert.ok(!('canvas4k' in Profiles.sanitizeSettings({ canvas4k: true })));
+
+  const source = readFileSync(new URL('../extension/background.js', import.meta.url), 'utf8');
+  for (const [stored, expected] of [[{ canvas4k: true, maxRes: 1080 }, { maxRes: 2160 }],
+    [{ canvas4k: false, maxRes: 1440 }, { maxRes: 1440 }], [{ maxRes: 1080 }, { maxRes: 1080 }]]) {
+    const store = { ...stored };
+    let installed;
+    const event = { addListener() {} };
+    const chrome = { action: { onClicked: event }, storage: { local: {
+      get: async key => (key in store ? { [key]: store[key] } : {}),
+      set: async values => { Object.assign(store, values); },
+      remove: async key => { delete store[key]; },
+    } }, runtime: { onMessage: event, onConnect: event, onInstalled: { addListener: f => { installed = f; } } } };
+    new Function('chrome', source)(chrome);
+    installed({ reason: 'update', previousVersion: '2.7.0' });
+    await new Promise(resolve => setTimeout(resolve, 5));
+    assert.deepEqual(store, expected);
   }
 });
 
@@ -104,6 +134,8 @@ test('sanitizing clamps, rounds and drops unknown keys', () => {
   assert.equal(Profiles.sanitizeFpsLimit(null), null);
   assert.equal(Profiles.sanitizeSettings({ sharpness: '3' }).sharpness, 3);
   assert.equal(Profiles.sanitizeSettings({ sharpness: 4 }).sharpness, 0);
+  assert.equal(Profiles.sanitizeSettings({ hdrPeak: '1.5' }).hdrPeak, 1.5);
+  assert.equal(Profiles.sanitizeSettings({ hdrPeak: 3.2 }).hdrPeak, 2);
 });
 
 test('schema 4 stores load, lose the removed keys and are written back as schema 5', () => {

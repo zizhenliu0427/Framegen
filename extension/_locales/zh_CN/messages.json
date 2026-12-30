@@ -134,6 +134,21 @@
   "unlimited": {
     "message": "无限制"
   },
+  "more_info": {
+    "message": "功能说明"
+  },
+  "hold_rate": {
+    "message": "锁定帧率"
+  },
+  "hold_rate_hint": {
+    "message": "GPU 忙的时候，尽量保持帧率，不提前减帧。看视频时帧率突然下降，可以打开它。如果 GPU 真的跟不上，画面可能会卡顿。"
+  },
+  "gpu_busy": {
+    "message": "保持 GPU 全速"
+  },
+  "gpu_busy_hint": {
+    "message": "仅限 Mac。macOS 有时会在播放中放慢 GPU 来省电，造成掉帧，打开后可以避免。会更耗电、更热，用电池时建议关闭。"
+  },
   "full_refresh": {
     "message": "使用完整刷新率"
   },
@@ -314,6 +329,24 @@
   "compare_hint": {
     "message": "分屏显示，左侧为原画面，右侧为处理后的画面。"
   },
+  "playback_log": {
+    "message": "播放日志"
+  },
+  "playback_log_hint": {
+    "message": "播放时记录帧率、模型、耗时和限帧情况，只保存在本机，不含网址和标题。超过一天的记录会自动删除。无痕窗口不记录。"
+  },
+  "log_export": {
+    "message": "导出日志"
+  },
+  "log_clear": {
+    "message": "清除日志"
+  },
+  "log_empty": {
+    "message": "还没有日志。"
+  },
+  "log_cleared": {
+    "message": "日志已清除。"
+  },
   "debug": {
     "message": "调试叠加层"
   },
@@ -409,6 +442,15 @@
   },
   "upscale_short_hint": {
     "message": "神经网络两倍超分"
+  },
+  "hdr_peak": {
+    "message": "HDR 峰值"
+  },
+  "hdr_peak_short_hint": {
+    "message": "选仍比左侧更亮的最亮色块"
+  },
+  "hdr_peak_hint": {
+    "message": "高光相对 SDR 白提升的幅度。超出显示器能显示的范围后会被截断，层次变平、颜色发白；播放器画质面板中的测试色条可显示这一界限。"
   },
   "hdr_short_hint": {
     "message": "提升 HDR 画面的高光亮度"
@@ -615,10 +657,16 @@
     "message": "Framegen：视频缺少 CORS 支持，正在重新加载"
   },
   "integrated_advice": {
-    "message": "浏览器正在使用集成 GPU（{gpu}）。请在 Windows“设置 → 显示 → 图形”中将浏览器设为“高性能”，然后重启浏览器。"
+    "message": "浏览器正在使用集成 GPU（{gpu}）。如果这台电脑还有独立 GPU，请在 Windows“设置 → 显示 → 图形”中将浏览器设为“高性能”，然后重启浏览器。"
   },
   "cors_unreadable": {
     "message": "Framegen：因 CORS 限制无法读取视频"
+  },
+  "protected_video": {
+    "message": "Framegen：此视频受 DRM 保护，浏览器不向扩展提供画面"
+  },
+  "no_frames": {
+    "message": "Framegen：浏览器未提供此视频的画面"
   },
   "redraw_failed": {
     "message": "Framegen：无法重新绘制已暂停的视频"
@@ -685,6 +733,9 @@
   },
   "warning_auto_gpu": {
     "message": "GPU 无法维持两倍帧率，请降低画质"
+  },
+  "warning_browser_limit": {
+    "message": "浏览器每秒只绘制此页面 {rate} 次。请关闭浏览器的节能或省电模式"
   },
   "warning_fixed_gpu": {
     "message": "当前画质下 GPU 能维持 {actual} 倍帧率，设置值为 {requested} 倍。"
@@ -770,9 +821,6 @@
   "webgl_motion_720": {
     "message": "运动估计最高 720p"
   },
-  "canvas4k": {
-    "message": "4K 画布"
-  },
   "autoSite": {
     "message": "在此网站自动启用"
   },
@@ -799,5 +847,38 @@
   },
   "real_hdr": {
     "message": "真实 HDR（实验性）"
+  },
+  "max_res": {
+    "message": "最大输出分辨率"
+  },
+  "max_res_hint": {
+    "message": "Framegen 绘制的最大画面尺寸。超过时由浏览器将画面拉伸到播放器大小。在 1440p 或 4K 屏幕上观看同分辨率视频时可调高：4K 画面占用的显存和 GPU 时间约为 1080p 的四倍。将 1080p 视频超分到 4K 的负担更重，在中端显卡上帧率可能减半。"
+  },
+  "max_res_short_hint": {
+    "message": "绘制的最大画面"
+  },
+  "max_res_1080": {
+    "message": "1080p · 默认"
+  },
+  "max_res_1440": {
+    "message": "1440p · 2K"
+  },
+  "max_res_2160": {
+    "message": "2160p · 4K"
+  },
+  "auto_start": {
+    "message": "播放时自动开启"
+  },
+  "auto_start_hint": {
+    "message": "在您正在观看的视频上自动启动 Framegen：有声音、以播放器尺寸播放、时长一分钟以上的视频或直播。广告、静音预览、悬浮小窗、通话和 DRM 视频不会自动启动。在某个视频上关闭 Framegen 后，该视频将保持关闭。"
+  },
+  "auto_start_short_hint": {
+    "message": "视频开始播放时自动启用"
+  },
+  "starting": {
+    "message": "Framegen：正在启动…"
+  },
+  "starting_kernels": {
+    "message": "Framegen：正在准备着色器 {done}/{total}"
   }
 }

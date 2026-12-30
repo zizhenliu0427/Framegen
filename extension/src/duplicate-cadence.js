@@ -38,7 +38,6 @@ export class DuplicateCadence {
   constructor() {
     this.lastPts = null;
     this.keptPts = null;
-    this.lastPresented = null;
     this.tickMs = 0;
     this.history = [];
     this.pattern = null;
@@ -55,9 +54,8 @@ export class DuplicateCadence {
     this.offsetMs = 0;
   }
 
-  advance(pts, presented) {
-    const gap = Number.isFinite(presented) && this.lastPresented !== null
-      ? Math.max(1, presented - this.lastPresented) : 1;
+  advance(pts, skipped = 0) {
+    const gap = skipped + 1;
     const interval = this.lastPts === null ? 0 : (pts - this.lastPts) / gap;
     this.offsetMs = 0;
     if (interval <= 0 || gap !== 1 || Math.abs(interval - this.tickMs) > this.tickMs * 0.12) {
@@ -68,7 +66,6 @@ export class DuplicateCadence {
     }
     this.missing += gap - 1;
     this.lastPts = pts;
-    this.lastPresented = Number.isFinite(presented) ? presented : null;
   }
 
   omitDuplicate(pair) {

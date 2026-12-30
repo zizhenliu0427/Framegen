@@ -5,31 +5,39 @@
 
 export const FIREFOX = typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
 
-/** Pacer option defaults for this browser: Firefox's compositor stalls 40 to 90 ms when two canvas presents come
- * closer than 7 ms. Spread them into your own options. */
-export function pacerDefaults() {
-  return FIREFOX ? { min_present_interval_ms: 7 } : {};
+/** Pacer options for a Firefox that reads the canvas back through the CPU (`slowPresent`: software compositing, or its
+ * direct path switched off): there it stalls 40 to 90 ms when two presents come closer than 7 ms. */
+export function pacerDefaults(slowPresent = false) {
+  return FIREFOX && slowPresent ? { min_present_interval_ms: 7 } : {};
 }
 
 /** Firefox resolves mapAsync only on its GPU polls (70 to 100 ms) unless work is submitted; empty submits while a
- * readback is pending bring it to 5 ms. Wrap every promise of a readback: classify, stats, cost, readRgba. */
+ * readback is pending bring it to 5 ms. Wrap every promise of a readback: classify, stats, cost, readRgba.
+ * Canvas presents wait on the same polls: once one frame is late the next present waits up to 100 ms, the page's
+ * frames stop with it, and playback settles at 10 fps. `hold(true)` keeps the submits going while frames are made. */
 export class ReadbackNudge {
   constructor(device, enabled = FIREFOX) {
-    this.device = device; this.enabled = enabled; this.pending = 0; this.running = false;
+    this.device = device; this.enabled = enabled; this.pending = 0; this.held = false; this.running = false;
   }
   wrap(promise) {
     if (!this.enabled) return promise;
     this.pending++;
-    if (!this.running) {
-      this.running = true;
-      const tick = () => {
-        if (this.pending <= 0) { this.running = false; return; }
-        try { this.device.queue.submit([]); } catch { /* the device is gone */ }
-        setTimeout(tick, 1);
-      };
-      setTimeout(tick, 0);
-    }
+    this.kick();
     return promise.finally(() => { this.pending--; });
+  }
+  hold(on) {
+    this.held = !!on;
+    if (this.enabled && this.held) this.kick();
+  }
+  kick() {
+    if (this.running) return;
+    this.running = true;
+    const tick = () => {
+      if (this.pending <= 0 && !this.held) { this.running = false; return; }
+      try { this.device.queue.submit([]); } catch { /* the device is gone */ }
+      setTimeout(tick, 1);
+    };
+    setTimeout(tick, 0);
   }
 }
 
@@ -38,6 +46,10 @@ export class ReadbackNudge {
 export async function warmUp(device, sessionOrStream) {
   sessionOrStream.warmUp();
   await device.queue.onSubmittedWorkDone();
+  if (typeof sessionOrStream.settlePrecise === 'function') {
+    await sessionOrStream.settlePrecise();
+    await device.queue.onSubmittedWorkDone();
+  }
 }
 
 const BLIT = `
@@ -156,7 +168,9 @@ export class TickSource {
 }
 
 /** GPU cost samples for the Pacer from the frames' own work: a timed push and a timed generate every `every` calls,
- * plus every probe the Pacer asks for. Replaces `stream.push` and `stream.generate` in the host's loop. A sample that
+ * plus every probe the Pacer asks for. Replaces `stream.push` and `stream.generate` in the host's loop; call `push`
+ * after `pacer.sourceFrame` for the same frame: a pair the Pacer will not generate from is pushed idle, except the one
+ * the pair sample is due on (`pacer` may be any object with `costSample` and, for that, `wantsPair`). A sample that
  * did not land is taken again on the next call: a request that wrote nothing has no cost (in video mode the requests
  * of an interval start with the re-timing of a real frame, and a fixed stride over 2 or 5 requests an interval only
  * ever met those), and the Pacer refuses samples inside a settle window. Without a sample Auto stays on the seeds. */
@@ -169,7 +183,14 @@ export class CostSampler {
   push(stream, slot, pts) {
     const stride = this.pushes++ % this.every === 0;
     if (stride) this.missed.pair = 0;
-    if (stride || this.due.pair) {
+    // The pair sample keeps its stride through the pairs nothing is generated from: the Pacer decides with it whether
+    // the GPU has time for a pair, and an estimate that went up would otherwise never come down. A sample that did
+    // not land waits for a pair that is wanted or for the next stride. A host may hand in its own sink for the
+    // samples instead of the Pacer: without `wantsPair` every pair is run
+    const wanted = !this.pacer.wantsPair || this.pacer.wantsPair();
+    const sampled = stride || (this.due.pair && wanted);
+    if (!sampled && !wanted) return stream.pushIdle(slot, pts);
+    if (sampled) {
       const p = stream.pushTimed(slot, pts);
       this.take('pair', p.cost);
       return p;

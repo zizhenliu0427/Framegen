@@ -11,7 +11,7 @@ import { Subtitles } from './ui/subtitles.js';
 import { ControlBar, CompareSplit } from './ui/bar.js';
 import { Controls, pointInsideRect } from './ui/controls.js';
 import { svgIcon } from './ui/icons.js';
-import { usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, biggestVideo } from './sites.js';
+import { SiteControls, usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, biggestVideo, autoStartEligible } from './sites.js';
 import { installBenchBridge, benchToken } from './bench.js';
 import { watchKickDvr } from './kick-dvr.js';
 import { initLanguage, onLanguageChange, t } from './i18n.js';
@@ -29,8 +29,30 @@ export async function boot() {
   let controls = null;
   let bar = null;
   let split = null;
+  const siteControls = new SiteControls();
   let toggling = false;
+  let settingsReady = !!bench;
   let hoverVideo = null, hoverScanAt = -1e9, mouseMoveAt = -1e9, preloadFailedAt = -1e9;
+  let autoStartTimer = null;
+  let lastAutoPollAt = 0;
+
+  // Per-(video, url, src) guards so manually stopping or hitting an unreadable video stays quiet until navigation/source change.
+  const suppressedVideos = new WeakMap();
+  const autoFailedVideos = new WeakMap();
+  const videoKey = video => `${location.href}\0${video.currentSrc || video.src || ''}`;
+  const isGuarded = (map, video) => {
+    const saved = map.get(video);
+    if (!saved) return false;
+    if (saved !== videoKey(video)) { map.delete(video); return false; }
+    return true;
+  };
+  const suppressAutoStart = video => { if (video) suppressedVideos.set(video, videoKey(video)); };
+  const markAutoFailed = video => { if (video) autoFailedVideos.set(video, videoKey(video)); };
+  const clearAutoStartGuards = video => {
+    if (!video) return;
+    suppressedVideos.delete(video);
+    autoFailedVideos.delete(video);
+  };
 
   const activeVideo = () => (player.isRunning() ? player.video : hoverVideo);
 
@@ -40,11 +62,14 @@ export async function boot() {
       version: VERSION,
       splitX: () => (split ? split.x : 0.5),
       candidateVideo: () => hoverVideo || biggestVideo(),
-      onOriginalHdr: () => { autoSuppressHref = location.href; },
+      onOriginalHdr: () => { autoSuppressHref = location.href; suppressAutoStart(player.video); },
       onStateChange: running => controls?.setActive(running),
       onPreparing: on => controls?.setPreparing(on),
       onStatus: () => { if (controls?.isPanelOpen()) controls.updateStatus(); },
-      onVideoGone: () => { if (inFeed()) reattach(); },
+      onVideoGone: () => {
+        if (inFeed()) reattach();
+        else if (settings.cfg.autoStart) scheduleAutoStart(250);
+      },
       onUiTick: (now, rect) => uiTick(now, rect),
     },
   });
@@ -59,13 +84,15 @@ export async function boot() {
     const cfg = settings.cfg;
     const video = player.video;
     if (!controls) return;
-    if (cfg.hoverReveal && (video.controls || !usesSiteControls(video))) {
-      bar.layout(rect, now < controls.revealUntil, now);
+    const pointerNear = now < controls.revealUntil;
+    if (cfg.hoverReveal && (video.controls || (!usesSiteControls(video) && siteControls.needOurs(video, overlay, rect, pointerNear, now)))) {
+      bar.layout(rect, pointerNear, now);
     } else {
       bar.hide();
     }
     bar.update();
-    notices.layout(rect, { hud: cfg.debug || cfg.showFps, watermark: cfg.showWatermark });
+    const siteBar = pointerNear && !video.controls && (usesSiteControls(video) || siteControls.has);
+    notices.layout(rect, { hud: cfg.showFps || player.isPreparing, watermark: cfg.showWatermark, siteBar });
     notices.warn(player.warningText(player.report()), now, rect, cfg.showWarnings);
     if (controls.isVisible()) controls.place(rect, video);
     split.layout(rect, cfg.compare);
@@ -85,6 +112,7 @@ export async function boot() {
         rtxSupported: () => !!player.sys.rtxOk,
         transfer: () => player.nativeSource ?? sourceTransfer(activeVideo()),
         hdrSupported: () => player.sys.hdrOk,
+        drawHdrLevels: canvas => player.drawHdrLevels(canvas),
         statusLines: () => player.statusLines(),
       },
     });
@@ -124,19 +152,51 @@ export async function boot() {
     try {
       autoStarted = false;
       if (player.isRunning()) {
+        suppressAutoStart(player.video);
         autoSuppressHref = location.href;
         player.stop();
         return;
       }
       const video = biggestVideo();
       if (!video) { notices.showCritical(t('no_video')); return; }
+      clearAutoStartGuards(video);
       try { await player.start(video); }
       catch (e) {
         player.stop();
-        notices.showCritical(t('framegen_error', { detail: e?.message || e }));
+        notices.showCritical(e?.notice ? e.message : t('framegen_error', { detail: e?.message || e }));
         if (!player.blocked) log(e);
       }
     } finally { toggling = false; }
+  }
+
+  // ---------- auto-start on video playback ----------
+  async function tryAutoStart() {
+    if (bench || !settingsReady || !settings.cfg.autoStart) return;
+    if (toggling || player.isRunning() || player.isPreparing || player.blocked || document.hidden) return;
+    const video = biggestVideo();
+    if (!video || !autoStartEligible(video)) return;
+    if (isGuarded(suppressedVideos, video) || isGuarded(autoFailedVideos, video)) return;
+    if (!controls) injectUI();
+    toggling = true;
+    try {
+      await player.start(video);
+    } catch (e) {
+      player.stop();
+      markAutoFailed(video);
+      if (!player.blocked) log('auto-start', e);
+    } finally {
+      toggling = false;
+    }
+  }
+
+  function scheduleAutoStart(delayMs = 150) {
+    if (bench || !settingsReady || !settings.cfg.autoStart || document.hidden) return;
+    if (player.isRunning() || player.isPreparing || player.blocked) return;
+    if (autoStartTimer !== null) clearTimeout(autoStartTimer);
+    autoStartTimer = setTimeout(() => {
+      autoStartTimer = null;
+      tryAutoStart();
+    }, delayMs);
   }
 
   // Fullscreen renders in the browser's top layer: anything not inside the fullscreen element is invisible there.
@@ -181,6 +241,17 @@ export async function boot() {
       controls.limitReveal(250);
     }
   }, { passive: true });
+
+  // Capture playback events from any <video> (including dynamically mounted ones) without keeping a DOM observer alive.
+  const onVideoPlaybackEvent = event => {
+    if (event.target?.tagName === 'VIDEO') scheduleAutoStart(150);
+  };
+  document.addEventListener('playing', onVideoPlaybackEvent, true);
+  document.addEventListener('loadeddata', onVideoPlaybackEvent, true);
+  document.addEventListener('volumechange', onVideoPlaybackEvent, true);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) scheduleAutoStart(200);
+  });
 
   // ---------- navigation ----------
   let reattachSeq = 0;
@@ -251,10 +322,17 @@ export async function boot() {
     // except inside feeds, where the enable carries to the next clip.
     if (location.href !== pageHref) {
       pageHref = location.href;
-      if (player.isRunning()) {
+      const wasRunning = player.isRunning();
+      if (wasRunning) {
         player.stop();
         if (inFeed()) reattach();
       }
+      if (settings.cfg.autoStart && !(wasRunning && inFeed())) scheduleAutoStart(300);
+    }
+    const now = performance.now();
+    if (settingsReady && settings.cfg.autoStart && !player.isRunning() && !toggling && !document.hidden && now - lastAutoPollAt >= 1000) {
+      lastAutoPollAt = now;
+      tryAutoStart();
     }
     if (!controls) return;
     if (controls.isPanelOpen()) {
@@ -263,7 +341,7 @@ export async function boot() {
       return;
     }
     if (controls.isVisible()) controls.schedulePlacement();
-    if (performance.now() > controls.revealUntil) {
+    if (now > controls.revealUntil) {
       controls.blurFocus();
       controls.setPanelOpen(false);
       controls.setVisible(false);
@@ -281,7 +359,15 @@ export async function boot() {
   // ---------- settings ----------
   settings.onChange(({ changed }) => {
     controls?.syncPanel();
+    // Debug is a readout on the same plate as the FPS counter: switching it on shows the plate, so the
+    // setting can never be invisible, and switching the counter off always takes the plate away
+    if (changed.has('debug') && settings.cfg.debug && !settings.cfg.showFps) settings.set({ showFps: true });
     player.applySettings(changed);
+    if (changed.has('autoStart') && settings.cfg.autoStart) {
+      const v = biggestVideo();
+      if (v) clearAutoStartGuards(v);
+      scheduleAutoStart(100);
+    }
   });
 
   // ---------- the toolbar popup ----------
@@ -322,6 +408,12 @@ export async function boot() {
   };
   mount();
   if (!controls) observer.observe(document.documentElement, { childList: true, subtree: true });
+  if (!bench) {
+    settings.ready.then(() => {
+      settingsReady = true;
+      scheduleAutoStart(150);
+    });
+  }
   if (bench) installBenchBridge({ token: bench, settings, player, version: VERSION, start: toggle, biggestVideo });
   window.__framegenDiagnostics = () => player.status();
   window.addEventListener('pagehide', () => { if (player.isRunning()) player.stop(); });

@@ -1,6 +1,8 @@
 import { Profiles } from './src/profiles.js';
 import { isNativeMethod, maxNativeFactor, qualityCeiling } from './src/native-methods.js';
 import { PICTURE_SWATCH_FILTERS } from './src/picture-modes.js';
+import { GPU_BUSY_SUPPORTED } from './src/gpu-busy.js';
+import { logCsv, logKeys } from './src/playback-log.js';
 import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, translate } from './src/i18n.js';
 
 (function framegenOptions() {
@@ -8,7 +10,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
 
   const $ = (id) => document.getElementById(id);
   const BOOLEAN_FIELDS = Object.freeze([
-    'autoSmall', 'autoAds', 'canvas4k', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
+    'autoSmall', 'autoAds', 'webglMotion720', 'macHdrFix', 'rtxUnblock', 'fg', 'autoStart', 'sr', 'hdr', 'anime', 'guard', 'fillDisplay', 'holdRate', 'gpuBusy', 'playbackLog', 'limitToDisplay', 'motionAdaptive', 'periodicRepair', 'cadenceSmoothing', 'renderCubic', 'hoverReveal',
     'showFps', 'showWatermark', 'showWarnings', 'subtitleOverlay', 'compare', 'debug',
   ]);
   const FPS_LIMIT_PRESETS = Profiles.FPS_LIMIT_PRESETS;
@@ -199,6 +201,22 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     mark(links[0].hash.slice(1));
   }
 
+  async function exportLog() {
+    const stored = await chrome.storage.local.get(null);
+    if (!logKeys(stored).length) { $('logStatus').textContent = t('log_empty'); return; }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([logCsv(stored)], { type: 'text/csv' }));
+    link.download = `framegen-log-${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    $('logStatus').textContent = '';
+  }
+
+  async function clearLog() {
+    await chrome.storage.local.remove(logKeys(await chrome.storage.local.get(null)));
+    $('logStatus').textContent = t('log_cleared');
+  }
+
   function syncNativeControls() {
     $('webglMotion720Row').hidden = $('fgMethod').value !== 'flowWebGL';
     const method = $('fgMethod').value;
@@ -224,7 +242,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
       targetFps: Number($('targetFps').value),
       fpsLimit: fpsLimitFromSlider(),
       res: Number($('res').value),
+      maxRes: Number($('maxRes').value),
       sharpness: Number($('sharpness').value),
+      hdrPeak: Number($('hdrPeak').value),
       pictureMode: $('pictureMode').value,
     };
     for (const key of BOOLEAN_FIELDS) candidate[key] = $(key).checked;
@@ -241,7 +261,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     $('fpsLimit').value = String(Profiles.fpsLimitPresetIndex(clean.fpsLimit));
     updateFpsLimitPresentation();
     $('res').value = String(clean.res);
+    $('maxRes').value = String(clean.maxRes);
     $('sharpness').value = String(clean.sharpness);
+    $('hdrPeak').value = String(clean.hdrPeak);
     $('pictureMode').value = clean.pictureMode;
     $('nativeHdr').value = clean.nativeHdr;
     $('nativeHdrGain').value = String(clean.nativeHdrGain);
@@ -599,6 +621,8 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
     for (const closeButton of document.querySelectorAll('[data-close-dialog]')) {
       closeButton.addEventListener('click', () => closeButton.closest('dialog').close());
     }
+    $('exportLog').addEventListener('click', exportLog);
+    $('clearLog').addEventListener('click', clearLog);
     chrome.storage.onChanged.addListener(storageChanged);
   }
 
@@ -621,6 +645,7 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
   }
 
   async function initialize() {
+    $('gpuBusyRow').hidden = !GPU_BUSY_SUPPORTED;
     $('version').textContent = 'v' + chrome.runtime.getManifest().version;
     await initLanguage();
     bindLanguageSelect($('interfaceLanguage'), $('languageError'));
