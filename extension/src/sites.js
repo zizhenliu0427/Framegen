@@ -107,6 +107,19 @@ export function keepTwitchControlsAboveOverlay() {
   (document.head || document.documentElement).appendChild(css);
 }
 
+// Bilibili's playlist animates an icon beside the video that plays. In Haitai on a 120 Hz MateBook Pro the page then
+// refreshed about 112 times a second with frame generation on, and about 117 with the icon hidden. It keeps its place.
+export function hideBilibiliPlayingIcon(hide) {
+  if (!/(^|\.)bilibili\.com$/.test(location.hostname)) return;
+  const id = 'fc-bilibili-playing-icon', current = document.getElementById(id);
+  if (!hide) { current?.remove(); return; }
+  if (current) return;
+  const css = document.createElement('style');
+  css.id = id;
+  css.textContent = '.video-pod .playing-gif { visibility: hidden !important; }';
+  (document.head || document.documentElement).appendChild(css);
+}
+
 // Ranked by visible area in the viewport, not raw size: virtualized feeds (TikTok) keep several same-sized players
 // mounted and rotate them through the viewport, and an off-screen one must never win. Playing beats paused.
 export function biggestVideo() {

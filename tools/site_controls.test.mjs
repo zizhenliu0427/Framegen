@@ -17,7 +17,7 @@ test('players whose own controls stay above the canvas get no second control bar
 });
 
 globalThis.location = { hostname: 'player.test', href: 'https://player.test/' };
-const { findSiteControls, shownRect, SiteControls } = await import('../extension/src/sites.js?controls');
+const { findSiteControls, shownRect, SiteControls, hideBilibiliPlayingIcon } = await import('../extension/src/sites.js?controls');
 const rect = { left: 0, top: 0, width: 1280, height: 720, bottom: 720 };
 
 // Elements at any point, top to bottom; a control is its own closest control.
@@ -91,4 +91,32 @@ test('the controls are looked for in the part of the video its frame shows', () 
   assert.deepEqual(shownRect({ parentElement: plain }, box(0, -50, 1180, 664)), box(0, -50, 1180, 664));
   delete globalThis.document;
   delete globalThis.getComputedStyle;
+});
+
+test('the playing icon of a Bilibili playlist is hidden only while frames are generated', async () => {
+  const styles = [];
+  globalThis.document = {
+    getElementById: id => styles.find(style => style.id === id) ?? null,
+    createElement: () => ({ remove() { styles.splice(styles.indexOf(this), 1); } }),
+    head: { appendChild: style => styles.push(style) },
+  };
+  const previous = globalThis.location;
+  try {
+    for (const hostname of ['www.youtube.com', 'notbilibili.com', 'bilibili.com.example.org']) {
+      globalThis.location = { hostname };
+      hideBilibiliPlayingIcon(true);
+      assert.equal(styles.length, 0, hostname);
+    }
+    globalThis.location = { hostname: 'www.bilibili.com' };
+    hideBilibiliPlayingIcon(true);
+    hideBilibiliPlayingIcon(true);
+    assert.equal(styles.length, 1, 'a restart adds no second one');
+    assert.match(styles[0].textContent, /^\.video-pod \.playing-gif \{ visibility: hidden/);
+    hideBilibiliPlayingIcon(false);
+    hideBilibiliPlayingIcon(false);
+    assert.equal(styles.length, 0);
+  } finally {
+    globalThis.location = previous;
+    delete globalThis.document;
+  }
 });

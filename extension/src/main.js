@@ -11,7 +11,7 @@ import { Subtitles } from './ui/subtitles.js';
 import { ControlBar, CompareSplit } from './ui/bar.js';
 import { Controls, pointInsideRect } from './ui/controls.js';
 import { svgIcon } from './ui/icons.js';
-import { SiteControls, usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, biggestVideo, autoStartEligible } from './sites.js';
+import { SiteControls, usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, hideBilibiliPlayingIcon, biggestVideo, autoStartEligible } from './sites.js';
 import { installBenchBridge, benchToken } from './bench.js';
 import { watchKickDvr } from './kick-dvr.js';
 import { initLanguage, onLanguageChange, t } from './i18n.js';
@@ -63,7 +63,10 @@ export async function boot() {
       splitX: () => (split ? split.x : 0.5),
       candidateVideo: () => hoverVideo || biggestVideo(),
       onOriginalHdr: () => { autoSuppressHref = location.href; suppressAutoStart(player.video); },
-      onStateChange: running => controls?.setActive(running),
+      onStateChange: running => {
+        controls?.setActive(running);
+        hideBilibiliPlayingIcon(running && settings.cfg.fg);
+      },
       onPreparing: on => controls?.setPreparing(on),
       onStatus: () => { if (controls?.isPanelOpen()) controls.updateStatus(); },
       onVideoGone: () => {
@@ -363,6 +366,7 @@ export async function boot() {
     // setting can never be invisible, and switching the counter off always takes the plate away
     if (changed.has('debug') && settings.cfg.debug && !settings.cfg.showFps) settings.set({ showFps: true });
     player.applySettings(changed);
+    if (changed.has('fg')) hideBilibiliPlayingIcon(player.isRunning() && settings.cfg.fg);
     if (changed.has('autoStart') && settings.cfg.autoStart) {
       const v = biggestVideo();
       if (v) clearAutoStartGuards(v);
