@@ -149,8 +149,8 @@ test('GL only reuses luminance for the same uninterrupted, unmodified source fra
   const stream = Object.create(WebGLFlowStream.prototype);
   const reuse = [];
   Object.assign(stream, {
-    inputs:['a','b','c'], size:[16,9], samples:[],
-    gl:{ bindTexture() {}, texSubImage2D() {} },
+    inputs:['a','b','c'], inputTargets:[{}, {}, {}], size:[16,9], samples:[],
+    gl:{ bindTexture() {}, texImage2D() {} },
     requestSample() {},
     flow:{ estimate:(a,b,cached) => reuse.push([a,b,cached]) },
   });
@@ -283,15 +283,19 @@ test('a software-decoded I420 frame is copied out as planes, and any other frame
     const gl = {TEXTURE_2D:1, R8:2, RED:3, UNSIGNED_BYTE:4, UNPACK_ALIGNMENT:5, TEXTURE_MIN_FILTER:6, TEXTURE_MAG_FILTER:7, LINEAR:8,
       TEXTURE_WRAP_S:9, TEXTURE_WRAP_T:10, CLAMP_TO_EDGE:11, RGBA:12,
       createTexture:() => ({}), deleteTexture() {}, bindTexture() {}, texStorage2D() {}, texParameteri() {}, pixelStorei() {},
-      texSubImage2D(...args) { calls.push(args.length === 10 ? ['plane', args[4], args[5], args[9]] : ['image']); }};
-    const stream = Object.create(WebGLFlowStream.prototype);
-    Object.assign(stream, {gl, size:[6, 4], inputs:['a'], inputTargets:['target-a'], samples:[],
+      READ_FRAMEBUFFER:13, DRAW_FRAMEBUFFER:14, FRAMEBUFFER:15, COLOR_BUFFER_BIT:16, bindFramebuffer() {},
+      blitFramebuffer(...args) { calls.push(['scale', args.slice(2, 4), args.slice(6, 8)]); },
+      texImage2D() { calls.push(['image']); },
+      texSubImage2D(...args) { calls.push(['plane', args[4], args[5], args[9]]); }};
+    const target = {texture:'a', framebuffer:'fa'}, stream = Object.create(WebGLFlowStream.prototype);
+    Object.assign(stream, {gl, size:[6, 4], inputs:['a'], inputTargets:[target], samples:[],
       requestSample(slot) { calls.push(['sample', slot]); },
-      flow:{convertPlanes(planes, target, conversion) { calls.push(['convert', planes.length, target, conversion.offset[0] > 0]); }}});
+      flow:{target:() => ({texture:'full', framebuffer:'ff'}),
+        convertPlanes(planes, into, conversion) { calls.push(['convert', planes.length, into, conversion.offset[0] > 0]); }}});
     const video = new HTMLVideoElement('blob:av1');
     await stream.write(0, video);
     assert.deepEqual(calls, [['copy', 36, [[0, 6], [24, 3], [30, 3]]], ['plane', 6, 4, 0], ['plane', 3, 2, 24], ['plane', 3, 2, 30],
-      ['convert', 3, 'target-a', true], ['sample', 0]]);
+      ['convert', 3, target, true], ['sample', 0]]);
     assert.ok(frames[0].closed);
     assert.equal(stream.report.call({...stream, inputs:[], outputs:[], flow:{levels:[{size:[1, 1]}]}}).planar, true);
     calls.length = 0;
@@ -302,9 +306,26 @@ test('a software-decoded I420 frame is copied out as planes, and any other frame
     assert.deepEqual(calls, [['image'], ['sample', 0], ['image'], ['sample', 0]]);
     assert.equal(frames.length, 2, 'a source whose frames are not I420 is not asked again');
     assert.ok(frames[1].closed);
+    calls.length = 0;
+    stream.writeImage(0, {videoWidth:12, videoHeight:8});
+    assert.deepEqual(calls, [['image'], ['scale', [12, 8], [6, 4]], ['sample', 0]]);
   } finally {
     Object.assign(globalThis, saved);
   }
+});
+
+test('GPU costs are scaled for a GPU that lowers its clock, and the flush check keeps the timed cost', async () => {
+  const stream = Object.create(WebGLFlowStream.prototype), flow = {estimate() {}, generate() {}};
+  const costs = [12, 12, 4, null];
+  Object.assign(stream, {inputs:['a','b'], outputs:['o'], generated:0, samples:[], slowPairs:0, costScale:0.5, flow,
+    measure(draw) { draw(); return Promise.resolve(costs.shift()); }});
+  stream.reset();
+  stream.push(0, 0);
+  assert.equal(await stream.pushTimed(1, 16).cost, 6);
+  assert.equal(await stream.pushTimed(0, 33).cost, 6);
+  assert.equal(flow.flushPasses, true);
+  assert.equal(await stream.generateTimed(0.5, 0).cost, 2);
+  assert.equal(await stream.generateTimed(0.5, 0).cost, null);
 });
 
 function queuedGL() {

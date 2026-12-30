@@ -93,13 +93,14 @@ export class LegacyFlowWebGL {
     }
   }
 
-  target(size, format, optional = false) {
+  target(size, format, optional = false, immutable = true) {
     const gl = this.gl;
     const texture = gl.createTexture(), framebuffer = gl.createFramebuffer();
     const target = { size, texture, framebuffer };
     this.targets.push(target);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, format, ...size);
+    if (immutable) gl.texStorage2D(gl.TEXTURE_2D, 1, format, ...size);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);

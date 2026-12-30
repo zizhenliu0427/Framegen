@@ -11,6 +11,9 @@ const fenceDeadlineMs = 1000;
 const fenceSlackMs = 3;
 // Two timed pairs in a row slower than a 120 Hz frame turn on flushing each pass of the estimate (LegacyFlowWebGL).
 const slowPairMs = 8;
+// A Maleoon 916 runs at the lowest clock that keeps up: 60 pairs a second took 13 ms each, and 4 ms each back to back.
+// At the timed cost, 2x of a 60 fps video did not fit and the rate kept falling back; at half of it, it held 120 fps.
+const maleoonCostScale = 0.5;
 
 const signaled = (gl, sync) => gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
 
@@ -63,7 +66,7 @@ export function isLinearDissolve(older, first, last, previousGap, gap) {
 }
 
 export class WebGLFlowStream {
-  constructor(gl, {width, height, webglMotion720}) {
+  constructor(gl, {width, height, webglMotion720}, costScale = 1) {
     this.gl = gl;
     this.flow = new LegacyFlowWebGL(gl, width, height, {limitMotion720: webglMotion720});
     this.inputs = [];
@@ -76,6 +79,7 @@ export class WebGLFlowStream {
     this.size = [width, height];
     this.generated = 0;
     this.slowPairs = 0;
+    this.costScale = costScale;
     this.reset();
     this.addInput();
     this.addInput();
@@ -92,7 +96,7 @@ export class WebGLFlowStream {
   }
   addInput() {
     const gl = this.gl;
-    const target = this.flow.target(this.size, gl.RGBA8);
+    const target = this.uploadTarget();
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -100,6 +104,7 @@ export class WebGLFlowStream {
     this.inputTargets.push(target);
     return this.inputs.push(target.texture) - 1;
   }
+  uploadTarget() { return this.flow.target(this.size, this.gl.RGBA8, false, false); }
   addOutput() { return this.outputs.push(this.flow.addOutput()) - 1; }
   inputTexture(i) { return this.inputs[i]; }
   outputTexture(i) { return this.outputs[i].texture; }
@@ -188,20 +193,20 @@ export class WebGLFlowStream {
     this.planes = null;
   }
 
+  // Chromium copies a video to a texture on the GPU for texImage2D only: with texSubImage2D of a 1080p60 video, a
+  // Maleoon 916 finished an upload after 38 ms instead of 3.
   writeImage(slot, video) {
-    const gl = this.gl, [width, height] = this.size;
-    let source = video;
-    if (width !== (video.videoWidth ?? video.displayWidth) || height !== (video.videoHeight ?? video.displayHeight)) {
-      this.scaler ??= new OffscreenCanvas(width, height).getContext('2d', {alpha:false});
-      this.scaler.drawImage(video, 0, 0, width, height);
-      source = this.scaler.canvas;
-    }
-    gl.bindTexture(gl.TEXTURE_2D, this.inputs[slot]);
-    try {
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    } catch (error) {
-      this.scaler = null;
-      throw error;
+    const gl = this.gl, [width, height] = this.size, input = this.inputTargets[slot];
+    const sourceWidth = video.videoWidth ?? video.displayWidth, sourceHeight = video.videoHeight ?? video.displayHeight;
+    const scaled = width !== sourceWidth || height !== sourceHeight;
+    const target = scaled ? this.fullSize ??= this.uploadTarget() : input;
+    gl.bindTexture(gl.TEXTURE_2D, target.texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    if (scaled) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, target.framebuffer);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, input.framebuffer);
+      gl.blitFramebuffer(0, 0, sourceWidth, sourceHeight, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     this.requestSample(slot);
   }
@@ -364,8 +369,9 @@ export class WebGLFlowStream {
       this.slowPairs = ms > slowPairMs ? this.slowPairs + 1 : 0;
       if (this.slowPairs >= 2) this.flow.flushPasses = true;
     });
-    return {cost};
+    return {cost:this.fullClockCost(cost)};
   }
+  fullClockCost(cost) { return cost.then(ms => ms === null ? null : ms * this.costScale); }
   pushTimed(slot, pts) { return this.push(slot, pts, true); }
   generate(t, slot) {
     if (this.previous < 0) return false;
@@ -375,7 +381,7 @@ export class WebGLFlowStream {
   }
   generateTimed(t, slot) {
     if (this.previous < 0) return {written:false};
-    return {written:true, cost:this.measure(() => this.generate(t, slot))};
+    return {written:true, cost:this.fullClockCost(this.measure(() => this.generate(t, slot)))};
   }
   generate4x(slots) {
     if (this.previous < 0) return false;
@@ -410,13 +416,14 @@ export async function openWebGLPlayer(canvas) {
   const gl = canvas.getContext('webgl2', attributes);
   if (!gl) throw Error('WebGL 2 is unavailable');
   const debug = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const costScale = /maleoon/i.test(name) ? maleoonCostScale : 1;
   return {
-    kind:'webgl2', class:'WebGL 2', gl, f16:false,
-    name:debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    kind:'webgl2', class:'WebGL 2', gl, f16:false, name,
     timestamps:!!gl.getExtension('EXT_disjoint_timer_query_webgl2'),
     adapters:{CostSampler}, nudge:{wrap:value => Promise.resolve(value)},
     createPacer:options => new FhPacer({...pacerDefaults(), ...options}),
-    openStream:spec => new WebGLFlowStream(gl, spec),
+    openStream:spec => new WebGLFlowStream(gl, spec, costScale),
     report:() => ({backend:'webgl2'}),
     free() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
