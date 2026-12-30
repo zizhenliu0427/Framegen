@@ -443,9 +443,10 @@ export class Player {
 
   // Held frames are told apart only at 32 ms a frame or more, where animation is drawn on twos and a change after a held
   // frame is shown as drawn. Game footage in a 60 fps stream repeats frames unevenly, and every change after a repeat
-  // would lose its in-betweens.
+  // would lose its in-betweens. A repeated 60 fps stream is slow only while its pattern is known.
   heldFrames() {
-    return !!(this.cfg.anime && this.slowSource);
+    const cadence = this.cadence;
+    return !!(this.cfg.anime && this.slowSource && (!cadence || cadence.pattern || !(cadence.tickMs > 0 && cadence.tickMs < 32)));
   }
 
   // Eight source intervals in a row on one side of 32 ms decide; a seek or a dropped frame does not.
@@ -1389,11 +1390,11 @@ export class Player {
         kind = c.kind;
         motion = c.motion;
         if (this.spec.filterDuplicates && this.heldFrames() && !c.busy) {
-          const held = kind !== 'cut' && c.mean < HELD_FRAMES.mean && c.max < HELD_FRAMES.max;
+          const held = kind !== 'cut' && cadence.repeated && c.mean < HELD_FRAMES.mean && c.max < HELD_FRAMES.max;
           if (held) kind = 'hold';
           else if (cadence.lastKeptHold && !this.spec.video) kind = 'cut';
           cadence.lastKeptHold = held;
-        }
+        } else cadence.lastKeptHold = false;
       }
       const skipped = cadence.missing;
       cadence.missing = 0;

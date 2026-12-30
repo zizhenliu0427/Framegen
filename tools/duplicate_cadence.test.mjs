@@ -157,3 +157,58 @@ test('a frame that arrives while the last one waits on the GPU is taken after it
   assert.equal(player.busyEpoch, null);
   assert.equal(player.waitingFrame, null);
 });
+
+test('a dark 30 fps recording doubled to 60 fps keeps its new pictures and drops their noisy repeats', async () => {
+  for (const anime of [true, false]) {
+    const { feed, frames } = fixture('auto', anime);
+    // new pictures differ by 1.2 of 765, repeats by 0.05: both are under the fixed limits
+    for (let i = 0; i < 200; i++) await feed(i + 1, (i >> 1) * 0.4 + (i & 1) * 0.0167);
+    const tail = frames.slice(-60);
+    for (let i = 1; i < tail.length; i++) {
+      assert.ok(Math.abs(tail[i].ptsMs - tail[i - 1].ptsMs - 1000 / 30) < 1e-7);
+      assert.equal(tail[i].kind, 'motion');
+    }
+  }
+});
+
+test('one missed callback keeps a known pattern, and the repeat stands in for a missed picture', async () => {
+  for (const missed of [101, 102]) {
+    const { feed, frames } = fixture();
+    for (let i = 1; i <= 140; i++) if (i !== missed) await feed(i, (i - 1) >> 1);
+    const tail = frames.slice(-50);
+    for (let i = 1; i < tail.length; i++) {
+      assert.equal(tail[i].value, tail[i - 1].value + 1);
+      assert.ok(Math.abs(tail[i].ptsMs - tail[i - 1].ptsMs - 1000 / 30) < 1e-7);
+      assert.equal(tail[i].skipped, 0);
+    }
+  }
+});
+
+test('a pattern that slips by one frame is found again within six frames without losing a picture', async () => {
+  const { feed, frames } = fixture();
+  for (let i = 0; i < 100; i++) await feed(i + 1, i >> 1);
+  const slip = 100;
+  for (let i = 0; i < 60; i++) await feed(slip + i + 1, 50 + ((i + 1) >> 1));
+  assert.deepEqual([...new Set(frames.map(f => f.value))], Array.from({ length: 81 }, (_, i) => i));
+  const late = frames.filter(f => f.ptsMs > (slip + 6) * 1000 / 60 - 1);
+  for (let i = 1; i < late.length; i++) assert.ok(Math.abs(late[i].ptsMs - late[i - 1].ptsMs - 1000 / 30) < 1e-7);
+});
+
+test('a flash does not turn the slow pictures after it into repeats', async () => {
+  const { feed, frames } = fixture();
+  let value = 0;
+  for (let i = 0; i < 200; i++) {
+    if (!(i & 1)) value += i === 100 ? 40 : 0.4;
+    await feed(i + 1, value);
+  }
+  const tail = frames.filter(f => f.ptsMs > 1000);
+  for (let i = 1; i < tail.length; i++) assert.ok(Math.abs(tail[i].ptsMs - tail[i - 1].ptsMs - 1000 / 30) < 1e-7);
+});
+
+test('losing the pattern of a doubled 60 fps recording does not turn its pictures into cuts', async () => {
+  const { feed, frames, player } = fixture();
+  for (let i = 0; i < 100; i++) await feed(i + 1, i >> 1);
+  assert.equal(player.slowSource, true);
+  for (let i = 0; i < 60; i++) await feed(101 + i, 50 + ((i + 1) >> 1));
+  assert.deepEqual(frames.slice(20).filter(f => f.kind !== 'motion'), []);
+});
