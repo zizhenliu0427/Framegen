@@ -11,7 +11,7 @@ import { Subtitles } from './ui/subtitles.js';
 import { ControlBar, CompareSplit } from './ui/bar.js';
 import { Controls, pointInsideRect } from './ui/controls.js';
 import { svgIcon } from './ui/icons.js';
-import { SiteControls, usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, hideBilibiliPlayingIcon, biggestVideo, autoStartEligible } from './sites.js';
+import { SiteControls, usesSiteControls, inFeed, keepTwitchControlsAboveOverlay, hideBilibiliPlayingIcon, keepCommentsCheap, biggestVideo, autoStartEligible } from './sites.js';
 import { installBenchBridge, benchToken } from './bench.js';
 import { watchKickDvr } from './kick-dvr.js';
 import { initLanguage, onLanguageChange, t } from './i18n.js';
@@ -66,6 +66,7 @@ export async function boot() {
       onStateChange: running => {
         controls?.setActive(running);
         hideBilibiliPlayingIcon(running && settings.cfg.fg);
+        if (!running) keepCommentsCheap(null);
       },
       onPreparing: on => controls?.setPreparing(on),
       onStatus: () => { if (controls?.isPanelOpen()) controls.updateStatus(); },
@@ -86,6 +87,7 @@ export async function boot() {
   function uiTick(now, rect) {
     const cfg = settings.cfg;
     const video = player.video;
+    keepCommentsCheap(video);
     if (!controls) return;
     const pointerNear = now < controls.revealUntil;
     if (cfg.hoverReveal && (video.controls || (!usesSiteControls(video) && siteControls.needOurs(video, overlay, rect, pointerNear, now)))) {

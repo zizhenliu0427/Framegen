@@ -17,7 +17,7 @@ test('players whose own controls stay above the canvas get no second control bar
 });
 
 globalThis.location = { hostname: 'player.test', href: 'https://player.test/' };
-const { findSiteControls, shownRect, SiteControls, hideBilibiliPlayingIcon } = await import('../extension/src/sites.js?controls');
+const { findSiteControls, shownRect, SiteControls, hideBilibiliPlayingIcon, keepCommentsCheap } = await import('../extension/src/sites.js?controls');
 const rect = { left: 0, top: 0, width: 1280, height: 720, bottom: 720 };
 
 // Elements at any point, top to bottom; a control is its own closest control.
@@ -91,6 +91,27 @@ test('the controls are looked for in the part of the video its frame shows', () 
   assert.deepEqual(shownRect({ parentElement: plain }, box(0, -50, 1180, 664)), box(0, -50, 1180, 664));
   delete globalThis.document;
   delete globalThis.getComputedStyle;
+});
+
+test('the comment layer of a videogular player gets a new value while the video plays, and none after', () => {
+  const layerOf = () => {
+    const values = [], layer = { values, style: { setProperty: (name, value) => values.push([name, value]), removeProperty: name => values.push([name, null]) } };
+    return layer;
+  };
+  const videoIn = (layer, paused = false) => ({ paused, closest: tag => (tag === 'vg-player' && layer !== undefined ? { querySelector: () => layer } : null) });
+  keepCommentsCheap(videoIn(undefined));
+  keepCommentsCheap(videoIn(null));
+  const first = layerOf(), second = layerOf();
+  for (let i = 0; i < 3; i++) keepCommentsCheap(videoIn(first));
+  assert.equal(new Set(first.values.map(([, value]) => value)).size, 3, 'never the same value twice');
+  keepCommentsCheap(videoIn(first, true));
+  assert.equal(first.values.length, 3, 'nothing while paused');
+  keepCommentsCheap(videoIn(second));
+  assert.equal(first.values.at(-1)[1], null, 'the old layer is left as it was');
+  keepCommentsCheap(null);
+  assert.equal(second.values.at(-1)[1], null);
+  keepCommentsCheap(null);
+  assert.equal(second.values.length, 2);
 });
 
 test('the playing icon of a Bilibili playlist is hidden only while frames are generated', async () => {

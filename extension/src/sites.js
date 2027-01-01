@@ -120,6 +120,18 @@ export function hideBilibiliPlayingIcon(hide) {
   (document.head || document.documentElement).appendChild(css);
 }
 
+// The bullet comments of kubb.tv's player run as page animations, and Chromium 153 takes longer to style each of them
+// with every frame: 37 of them brought the page from 240 refreshes a second to 15 within 18 seconds, with frame
+// generation on or off. A value they inherit and have not had before starts that over. Nothing reads it.
+const COMMENT_MARK = '--fc-comments';
+let commentLayer = null, commentMark = 0;
+export function keepCommentsCheap(video) {
+  const layer = video?.closest('vg-player')?.querySelector('vg-overlay-danmu') ?? null;
+  if (commentLayer !== layer) commentLayer?.style.removeProperty(COMMENT_MARK);
+  commentLayer = layer;
+  if (layer && !video.paused) layer.style.setProperty(COMMENT_MARK, String(++commentMark));
+}
+
 // Ranked by visible area in the viewport, not raw size: virtualized feeds (TikTok) keep several same-sized players
 // mounted and rotate them through the viewport, and an off-screen one must never win. Playing beats paused.
 export function biggestVideo() {
