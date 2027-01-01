@@ -121,15 +121,16 @@ export class WebGLFlowStream {
   // process. On a Maleoon 916 a 4K frame took 45 ms of main thread drawn to the scaling canvas, and 27 ms of GPU process
   // as texSubImage2D of the video; copying its planes out and converting them in a pass took 3 ms and 6 ms.
   planarFrame(video) {
-    if (typeof VideoFrame !== 'function' || typeof HTMLVideoElement !== 'function' || !(video instanceof HTMLVideoElement)) return null;
-    const key = `${video.currentSrc} ${video.videoWidth}x${video.videoHeight}`;
+    if (typeof VideoFrame !== 'function') return null;
+    if (!video.frame && (typeof HTMLVideoElement !== 'function' || !(video instanceof HTMLVideoElement))) return null;
+    const key = `${video.currentSrc} ${video.videoWidth}x${video.videoHeight} ${video.frame?.format}`;
     if (this.planarKey !== key) {
       this.planarKey = key;
       this.planar = undefined;
     }
     if (this.planar === false) return null;
     let frame;
-    try { frame = new VideoFrame(video); } catch { return null; }
+    try { frame = video.frame ? video.frame.clone() : new VideoFrame(video); } catch { return null; }
     const conversion = frame.format === 'I420' && !frame.rotation && !frame.flip ? planarConversion(frame.colorSpace) : null;
     if (!conversion) {
       frame.close();
@@ -195,13 +196,14 @@ export class WebGLFlowStream {
 
   // Chromium copies a video to a texture on the GPU for texImage2D only: with texSubImage2D of a 1080p60 video, a
   // Maleoon 916 finished an upload after 38 ms instead of 3.
+  // In a worker the source holds the frame the page took from its video.
   writeImage(slot, video) {
-    const gl = this.gl, [width, height] = this.size, input = this.inputTargets[slot];
-    const sourceWidth = video.videoWidth ?? video.displayWidth, sourceHeight = video.videoHeight ?? video.displayHeight;
+    const gl = this.gl, [width, height] = this.size, input = this.inputTargets[slot], image = video.frame ?? video;
+    const sourceWidth = image.videoWidth ?? image.displayWidth, sourceHeight = image.videoHeight ?? image.displayHeight;
     const scaled = width !== sourceWidth || height !== sourceHeight;
     const target = scaled ? this.fullSize ??= this.uploadTarget() : input;
     gl.bindTexture(gl.TEXTURE_2D, target.texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     if (scaled) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, target.framebuffer);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, input.framebuffer);
@@ -430,11 +432,12 @@ export async function openWebGLPlayer(canvas) {
 }
 
 export class WebGLPresenter {
-  constructor(gl, getStream) { this.gl = gl; this.getStream = getStream; }
+  // redrawPaused waits for ready, which is how a paused picture takes a new sharpness.
+  constructor(gl, getStream) { this.gl = gl; this.getStream = getStream; this.sharpness = 0; this.ready = Promise.resolve(); }
   present(texture, {compare, splitX, width, height}) {
     const flow = this.getStream()?.flow;
     if (!flow || this.gl.isContextLost()) return false;
-    flow.present(texture);
+    flow.present(texture, this.sharpness);
     if (compare) {
       const gl = this.gl;
       gl.enable(gl.SCISSOR_TEST);
@@ -443,7 +446,11 @@ export class WebGLPresenter {
     }
     return true;
   }
-  configure() { return false; }
+  // Sharpening is the only picture option here, and there is no HDR output.
+  configure({sharpness = 0} = {}) {
+    this.sharpness = sharpness;
+    return false;
+  }
   invalidate() {}
   destroy() {}
 }

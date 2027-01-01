@@ -11,6 +11,7 @@ import { FlowHdrStream } from './flow-hdr.js';
 import { WebGLHdrStream } from './webgl-hdr.js';
 import { OpticalFlowStream } from './optical-flow.js';
 import { openWebGLPlayer, WebGLFlowStream, WebGLPresenter } from './webgl-player.js';
+import { FlowWorker, flowWorkerSupported } from './flow-worker-client.js';
 import { bridgeSize, nativeDisplayLimit, NativeAutoRate, NativePresenter, openNativePlayer } from './metalfx-player.js';
 import { isEngineHdrMethod, isNativeBackend, isNativeMethod, isWindowsFG, maxNativeFactor, runnableMethod } from './native-methods.js';
 import { DuplicateCadence } from './duplicate-cadence.js';
@@ -130,6 +131,7 @@ export class Player {
     this.kernelsReady = null;
     this.interpolationReady = false;
     this.blocked = null;
+    this.workerFailed = false;
     this.sys = { gpu: '-', f16: false, integrated: false, timed: false, renderer: '', hdrOk: false, hdrOn: false };
     // Firefox shows a float canvas through the CPU (present.js): HDR there stalls the page
     this.firefox = typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
@@ -201,7 +203,10 @@ export class Player {
       this.resetPipeline('source change', true, event.type === 'seeking');
     };
     this.onRateChange = () => this.resetPipeline('rate change', false);
-    this.onPlayState = () => this.holdGpu();
+    this.onPlayState = () => {
+      this.holdGpu();
+      this.syncRemote();
+    };
     this.gpuBusy = new GpuBusy(() => this.wantsGpuBusy(), { log });
     this.playbackLog = new PlaybackLog();
   }
@@ -215,9 +220,13 @@ export class Player {
   get requestedBackend() {
     if (this.wantsWebGL) return 'webgl2';
     if (this.cfg.fg && isNativeMethod(this.cfg.fgMethod)) return this.cfg.fgMethod === 'metalFX' ? 'metalfx' : this.cfg.fgMethod;
-    return 'engine';
+    // with frame generation off too: the engine cannot start there
+    return this.webgpuUsable === false && this.webglAvailable ? 'webgl2' : 'engine';
   }
   isRunning() { return this.running; }
+  // WebGL Flow in a worker (flow-worker-client.js): the stream, the Pacer and the presents are there, and this Player
+  // sends it frames and shows its canvas.
+  get remote() { return this.backend?.worker ?? null; }
 
   get engineHdrMethod() { return this.cfg.fg && isEngineHdrMethod(this.cfg.fgMethod); }
   get detectsHdr() { return this.sys.hdrOk || this.engineHdrMethod || this.backend?.kind === 'videoToolbox'; }
@@ -242,6 +251,8 @@ export class Player {
     if (this.nativeHdrTrack) return true;
     if (this.nativeMode === 'original' || (['fix', 'real'].includes(this.nativeMode) && !this.nativeCurve)) return false;
     const c = this.cfg;
+    // WebGL draws the frame as it is or sharpened: a look or HDR output would only cover the video with the same picture
+    if (this.backend?.kind === 'webgl2') return c.fg || c.sharpness > 0 || c.compare;
     return (!!this.nativeCurve && ['fix', 'real'].includes(this.nativeMode)) || c.fg || (c.sr && !!this.backend?.f16 && !this.rtxActive) || (c.hdr && this.sys.hdrOk && !this.rtxActive) || c.sharpness > 0 || c.pictureMode !== 'original' || c.compare;
   }
 
@@ -253,8 +264,9 @@ export class Player {
       this.webgpuProbe ??= webgpuAdapterAvailable();
       this.webgpuUsable = await this.webgpuProbe;
     }
-    const method = runnableMethod(this.cfg.fgMethod, this.webgpuUsable !== false);
-    if (method === this.cfg.fgMethod || !this.hasWebGL2()) return;
+    if (this.webgpuUsable !== false || !this.hasWebGL2()) return;
+    const method = runnableMethod(this.cfg.fgMethod, false);
+    if (method === this.cfg.fgMethod) return;
     log('no WebGPU adapter: using', method);
     this.choosingMethod = true;
     try { this.settings.set({ fgMethod: method }, { persist: false }); } finally { this.choosingMethod = false; }
@@ -303,12 +315,12 @@ export class Player {
           return backend;
         }
         if (kind === 'webgl2') {
-          const backend = await openWebGLPlayer(this.overlay.ensure());
+          const backend = await this.openWebGL();
           this.sys.gpu = backend.name;
           this.sys.integrated = isIntegrated(backend.name);
           this.sys.timed = this.sys.f16 = this.sys.rtxOk = false;
           this.sys.renderer = '';
-          this.overlay.canvas.addEventListener('webglcontextlost', () => {
+          if (!backend.worker) this.overlay.canvas.addEventListener('webglcontextlost', () => {
             if (backend === this.backend) this.onDeviceLost(backend, {reason:'WebGL context lost'}).catch(e => log('WebGL recovery', e));
           }, {once:true});
           this.interpolationReady = true;
@@ -346,6 +358,36 @@ export class Player {
       })().finally(() => { this.backendLoading = null; });
     }
     return this.backendLoading;
+  }
+
+  // An HDR track is built from the page's media objects, and the bench reads the stream: both stay on the page's thread.
+  get wantsWorker() {
+    return !this.benchMode && !this.workerFailed && !(this.nativeSource && this.cfg.nativeHdr === 'real') && flowWorkerSupported();
+  }
+
+  async openWebGL() {
+    if (!this.wantsWorker) return openWebGLPlayer(this.overlay.ensure());
+    let worker = null;
+    try {
+      worker = await FlowWorker.load();
+      const { name, timestamps } = await worker.open(this.overlay.handOver(), this.cfg, this.hooks.version);
+      const backend = { kind: 'webgl2', class: 'WebGL 2', f16: false, name, timestamps, worker, report: () => ({ backend: 'webgl2' }), free: () => worker.free() };
+      worker.on = {
+        shown: () => this.showRemote(),
+        passthrough: () => this.overlay.passthrough(),
+        state: state => { if (this.running && this.cfg.fg && backend === this.backend) this.takeRemoteState(state); },
+        lost: ({ reason }) => this.onDeviceLost(backend, { reason }).catch(e => log('WebGL recovery', e)),
+        failed: ({ message }) => { if (backend === this.backend) this.leaveWorker(message); },
+      };
+      return backend;
+    } catch (e) {
+      log('WebGL Flow runs on the page thread:', e?.message || e);
+      this.workerFailed = true;
+      worker?.free();
+      // a canvas handed over cannot be drawn on here
+      if (worker) this.overlay.dropCanvas();
+      return openWebGLPlayer(this.overlay.ensure());
+    }
   }
 
   // Whether the GPU is integrated, and the WebGL renderer when that had to decide, for the status readout.
@@ -737,6 +779,8 @@ export class Player {
   // 1440p for half a minute.
   resetPipeline(reason, hideCanvas, sameSource = false) {
     const now = performance.now();
+    this.syncRemote();
+    this.remote?.reset(reason, hideCanvas, sameSource);
     this.sourceGen++;
     if (!sameSource) this.nearDouble = false;
     this.resetSlots(sameSource && isNativeBackend(this.backend?.kind) && this.cfg.factor === 'auto');
@@ -750,6 +794,7 @@ export class Player {
     }
     if (hideCanvas) {
       this.overlay.hideInstant();
+      this.remote?.hide();
       if (!sameSource) this.overlay.resetGeometry();
     }
     if (this.cfg.debug) log('pipeline reset:', reason);
@@ -846,12 +891,20 @@ export class Player {
     const [width, height] = this.poolDimsNow();
     if (this.pictureInput?.width !== width || this.pictureInput?.height !== height) {
       this.freePictureInput();
+      if (this.backend.kind === 'webgl2') {
+        this.pictureInput = { width, height, stream: this.backend.openStream(this.buildSpec(width, height)) };
+        return this.pictureFrame(video);
+      }
       const { device, adapters } = this.backend;
       const texture = device.createTexture({ label: 'fc-picture-input', size: [width, height], format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT });
       this.pictureInput = { texture, width, height, source: new adapters.VideoSource(device, { inputTexture: () => texture }) };
     }
-    const { texture, source } = this.pictureInput;
+    const { texture, source, stream } = this.pictureInput;
+    if (stream) {
+      stream.writeImage(0, video);
+      return stream.inputTexture(0);
+    }
     // Capture and presentation are submitted to the same queue in order; nothing holds a picture frame for a later tick.
     source.write(0, video);
     return texture;
@@ -860,18 +913,19 @@ export class Player {
   freePictureInput() {
     if (!this.pictureInput) return;
     this.presenter?.invalidate();
-    this.pictureInput.texture.destroy();
+    if (this.pictureInput.stream) this.pictureInput.stream.free();
+    else this.pictureInput.texture.destroy();
     this.pictureInput = null;
   }
 
   ensurePresenter() {
-    if (this.presenter) return;
+    if (this.presenter || this.remote) return;
     if (isNativeBackend(this.backend.kind)) {
       this.presenter = new NativePresenter(this.overlay.ensure());
       this.configurePresenter();
       return;
     }
-    this.presenter = this.backend.kind === 'webgl2' ? new WebGLPresenter(this.backend.gl, () => this.stream)
+    this.presenter = this.backend.kind === 'webgl2' ? new WebGLPresenter(this.backend.gl, () => this.stream ?? this.pictureInput?.stream)
       : new Presenter(this.backend.device, this.overlay.ensure(), log);
     this.configurePresenter();
   }
@@ -969,6 +1023,80 @@ export class Player {
     return true;
   }
 
+  // ---------- WebGL Flow in a worker ----------
+  // The stand-ins in the worker follow the video, the layout and the compare line; a canvas hidden here is shown again
+  // by the worker's next picture.
+  syncRemote() {
+    const remote = this.remote;
+    if (!remote || !this.video) return;
+    remote.syncVideo(this.video);
+    remote.syncLayout(this.overlay);
+    remote.syncSplit(this.hooks.splitX());
+    if (remote.shown && !this.overlay.visible) remote.hide();
+  }
+
+  showRemote() {
+    if (!this.running) return;
+    if (!this.needsCanvas() || !this.overlay.fitSupported) { this.remote.hide(); return; }
+    this.preparing(false);
+    this.remote.shown = !!this.overlay.reveal();
+  }
+
+  takeRemoteState({ stats, spec, omitted }) {
+    Object.assign(this.stats, stats);
+    this.spec = spec;
+    this.cadence.omitted = omitted;
+  }
+
+  sendFrame(metadata) {
+    if (!this.frameWanted()) return;
+    let frame;
+    try { frame = new VideoFrame(this.video); } catch (e) {
+      this.frameFailed(e);
+      return;
+    }
+    this.unreadableFrames = 0;
+    this.noFramesSince = null;
+    // texImage2D turns the picture of a rotated video, not of its frame
+    if (frame.rotation || frame.flip) {
+      frame.close();
+      this.leaveWorker('rotated video');
+      return;
+    }
+    this.syncRemote();
+    this.remote.sendFrame(frame, metadata);
+  }
+
+  redrawRemote() {
+    if (!this.running || !this.video?.paused || !this.video.videoWidth || !this.overlay.fitSupported || !this.needsCanvas()) return;
+    let frame;
+    try { frame = new VideoFrame(this.video); } catch (e) {
+      log('redraw skipped', e?.name || e);
+      return;
+    }
+    this.syncRemote();
+    this.remote.redraw(frame);
+  }
+
+  tickRemote(now) {
+    this.syncRemote();
+    if (!this.cfg.fg || now - this.hudAt <= HUD_INTERVAL_MS) return;
+    this.hudAt = now;
+    this.showReadouts();
+  }
+
+  // The same method goes on with the page's own thread, after a failure for the rest of this page.
+  leaveWorker(reason, failed = true) {
+    log('WebGL Flow leaves its worker:', reason);
+    this.workerFailed ||= failed;
+    const video = this.video, wasRunning = this.running || this.isPreparing;
+    this.stop();
+    this.releaseBackend();
+    if (!wasRunning) return;
+    const pending = this.start(video), epoch = this.epoch;
+    pending.catch(e => { if (epoch === this.epoch) this.fail(t('framegen_error', { detail: e.message }), e); });
+  }
+
   // ---------- lifecycle ----------
   cancelLoops() {
     this.epoch++;
@@ -998,7 +1126,7 @@ export class Player {
   }
 
   wantsGpuBusy() {
-    return GPU_BUSY_SUPPORTED && this.cfg.gpuBusy && this.cfg.fg && this.running && !!this.stream && !!this.video && !this.video.paused && !document.hidden;
+    return GPU_BUSY_SUPPORTED && this.cfg.gpuBusy && this.cfg.fg && this.running && !!(this.stream || this.remote) && !!this.video && !this.video.paused && !document.hidden;
   }
 
   holdGpu() {
@@ -1124,6 +1252,10 @@ export class Player {
     this.hdrRequest = null;
     this.updateNativeHdr();
     if (this.showOriginalHdr()) return;
+    if (this.remote && this.nativeHdrTrack) {
+      this.releaseBackend();
+      return this.start(video);
+    }
     if (this.presenter) this.configurePresenter();
     this.ensurePresenter();
     this.overlay.show();
@@ -1136,10 +1268,10 @@ export class Player {
 
     if (this.needsCanvas() && video.videoWidth && video.videoHeight && this.overlay.fitSupported) {
       const fg = this.cfg.fg;
-      await Promise.all([this.presenter.ready, fg ? this.prepareInterpolation(backend) : null,
+      await Promise.all([this.presenter?.ready, fg ? this.prepareInterpolation(backend) : null,
         this.needsHdrEngine ? this.prepareHdr(backend) : null]);
       if (epoch !== this.epoch || this.video !== video) return;
-      if (fg && this.cfg.fg) {
+      if (fg && this.cfg.fg && !this.remote) {
         this.freePictureInput();
         this.ensurePacer();
         this.ensureStream(...this.poolDimsNow());
@@ -1153,7 +1285,7 @@ export class Player {
           await makeReadable(video, log);
           if (epoch !== this.epoch || this.video !== video) return;
           try { this.probe(video); } catch (e2) { log('probe skipped', e2.name || e2); }
-        } else if (e?.name === 'OperationError') {
+        } else if (e?.name === 'OperationError' || e?.name === 'InvalidStateError') {
           log('probe skipped (no decoded frame yet)');
         } else throw e;
       }
@@ -1162,6 +1294,10 @@ export class Player {
     }
     this.ensureUpscaler();
     this.running = true;
+    if (this.remote) {
+      this.syncRemote();
+      this.remote.start(this.cfg);
+    }
     this.noFramesSince = null;
     this.tickStalls = [];
     this.holdGpu();
@@ -1183,6 +1319,7 @@ export class Player {
   // the Pacer's first present, so the kernels' first-use compilation (the warm-up) never shows as a frozen frame.
   probe(video) {
     if (!this.needsCanvas()) return;
+    if (this.remote) { new VideoFrame(video).close(); return; }
     if (!this.cfg.fg) { this.pictureFrame(video); return; }
     if (!this.stream) return;
     const slot = this.stream.nextInput([]);
@@ -1209,6 +1346,10 @@ export class Player {
     this.playbackLog?.stop();
     this.cancelLoops();
     this.busyEpoch = null;
+    if (this.remote) {
+      this.remote.stop();
+      this.spec = null;
+    }
     this.releaseInterpolation();
     this.freePictureInput();
     if (isNativeBackend(this.backend?.kind)) this.releaseBackend();
@@ -1261,6 +1402,11 @@ export class Player {
       this.updateNativeHdr();
       if (this.showOriginalHdr()) return;
       if (this.nativeSource) { this.configurePresenter(); this.layoutOverlay(null); }
+    }
+    if (this.remote) {
+      if (this.nativeHdrTrack) this.leaveWorker('HDR track', false);
+      else this.sendFrame(metadata);
+      return;
     }
     if (this.countGivenUp && !this.paintedFrames && performance.now() >= this.countRetryAt) {
       this.paintedFrames = new PaintedFrames(this.video);
@@ -1432,22 +1578,28 @@ export class Player {
       }
     } catch (e) {
       if (epoch !== this.epoch || (stream && stream !== this.stream) || e?.name === 'AbortError') return;
-      if (e?.name === 'OperationError') {
-        const now = performance.now();
-        this.noFramesSince ??= now;
-        if (!video.paused && now - this.noFramesSince > NO_FRAMES_MS) this.fail(t(video.mediaKeys ? 'protected_video' : 'no_frames'), e);
-        else log('frame skipped (decoder gap)');
-      } else if (isCorsError(e) && ++this.unreadableFrames < UNREADABLE_FRAMES) {
-        // Firefox refuses the frames of a seek with SecurityError; a cross-origin video never gives one
-        if (this.unreadableFrames === 1) log('frame skipped (unreadable)', e?.name || e);
-      } else if (isCorsError(e)) {
-        this.fail(t('cors_unreadable'), e);
-      } else {
-        this.fail(t('framegen_error', { detail: e?.message || e }), e);
-      }
+      this.frameFailed(e);
     } finally {
       if (this.busyEpoch === epoch) this.busyEpoch = null;
       this.takeWaitingFrame();
+    }
+  }
+
+  // InvalidStateError is VideoFrame's word for a video without a frame, OperationError WebGPU's.
+  frameFailed(e) {
+    const video = this.video;
+    if (e?.name === 'OperationError' || (this.remote && e?.name === 'InvalidStateError')) {
+      const now = performance.now();
+      this.noFramesSince ??= now;
+      if (!video.paused && now - this.noFramesSince > NO_FRAMES_MS) this.fail(t(video.mediaKeys ? 'protected_video' : 'no_frames'), e);
+      else log('frame skipped (decoder gap)');
+    } else if (isCorsError(e) && ++this.unreadableFrames < UNREADABLE_FRAMES) {
+      // Firefox refuses the frames of a seek with SecurityError; a cross-origin video never gives one
+      if (this.unreadableFrames === 1) log('frame skipped (unreadable)', e?.name || e);
+    } else if (isCorsError(e)) {
+      this.fail(t('cors_unreadable'), e);
+    } else {
+      this.fail(t('framegen_error', { detail: e?.message || e }), e);
     }
   }
 
@@ -1582,6 +1734,7 @@ export class Player {
       this.hooks.onUiTick(now, rect);
     }
     if (!this.needsCanvas()) { this.overlay.passthrough(); return; }
+    if (this.remote) { this.tickRemote(now); return; }
     const frames = this.paintedFrames;
     if (frames && frames.pending() && this.frameWanted()) this.takeFrame(this.epoch, at => frames.take(at, this.playbackRate()));
     if (!this.cfg.fg || !this.stream || !this.pacer) return;
@@ -1633,11 +1786,15 @@ export class Player {
         this.nearDouble = true;
         this.ensurePacer(now);
       }
-      // showFps is the switch for the plate itself; Debug only picks the verbose text
-      if (!this.isPreparing) this.notices.setHud(this.hudText(), this.cfg.showFps);
-      if (this.cfg.playbackLog && !video?.paused) this.playbackLog?.sample(this.logEntry());
-      this.hooks.onStatus();
+      this.showReadouts();
     }
+  }
+
+  showReadouts() {
+    // showFps is the switch for the plate itself; Debug only picks the verbose text
+    if (!this.isPreparing) this.notices.setHud(this.hudText(), this.cfg.showFps);
+    if (this.cfg.playbackLog && !this.video?.paused) this.playbackLog?.sample(this.logEntry());
+    this.hooks.onStatus();
   }
 
   layoutOverlay(rect) {
@@ -1645,6 +1802,7 @@ export class Player {
     const changed = this.overlay.position(this.video, rect, { needsCanvas: this.needsCanvas(), debug: this.cfg.debug, maxWidth, maxHeight,
       macHdr: this.sys.hdrOn && this.cfg.macHdrFix, rtx: this.rtxActive, unblock: this.cfg.rtxUnblock, hdrTrack:this.nativeHdrTrack });
     if (changed && this.running) this.resetPipeline('canvas geometry', false);
+    this.syncRemote();
     this.subtitles.sync({ active: this.cfg.subtitleOverlay && this.running && this.needsCanvas() && !!this.video,
       video: this.video, canvas: this.overlay.view || this.overlay.canvas, canvasVisible: this.overlay.fitSupported && this.overlay.visible });
   }
@@ -1665,6 +1823,13 @@ export class Player {
       const epoch = this.epoch;
       pending.catch(e => { if (epoch === this.epoch) this.fail(t('framegen_error', {detail:e.message}), e); });
       return;
+    }
+    if (this.remote) {
+      this.remote.settings(this.cfg, changed);
+      if (changed.has('fg')) {
+        this.remote.state = this.spec = null;
+        this.stats = this.freshStats();
+      }
     }
     if (changed.has('fg') && !this.cfg.fg) this.releaseInterpolation();
     if (has(STREAM_KEYS)) {
@@ -1703,6 +1868,7 @@ export class Player {
 
   // A paused video delivers no frames, so a new look would not show until playback resumed.
   redrawPaused() {
+    if (this.remote) { this.redrawRemote(); return; }
     const epoch = this.epoch, presenter = this.presenter;
     return presenter?.ready?.then(() => {
       if (!this.running || epoch !== this.epoch || presenter !== this.presenter) return;
@@ -1738,6 +1904,7 @@ export class Player {
 
   onFullscreenChange() {
     if (this.pacer) this.pacer.modeChange(performance.now());
+    this.remote?.modeChange();
     this.poolDims = null;
     this.nextUiAt = 0;
   }
@@ -1754,8 +1921,7 @@ export class Player {
     this.sys.hdrOn = false;
     this.blocked = null;
     this.overlay.closeOutput();
-    this.overlay.canvas?.remove();
-    this.overlay.canvas = null;
+    this.overlay.dropCanvas();
     backend?.free();
   }
 
@@ -1783,8 +1949,7 @@ export class Player {
     this.overlay.hideInstant();
     this.overlay.closeOutput();
     if (backend.kind === 'webgl2') {
-      this.overlay.canvas?.remove();
-      this.overlay.canvas = null;
+      this.overlay.dropCanvas();
       this.busyEpoch = null;
     }
     if (!wasRunning || !video?.isConnected || this.recovering) { this.hooks.onStateChange(false); return; }
@@ -1809,11 +1974,16 @@ export class Player {
 
   // ---------- readouts ----------
   report() {
+    if (this.remote) return this.remote.state?.pacer ?? null;
     try { return this.pacer ? this.pacer.report() : null; } catch { return null; }
   }
 
+  streamReport() {
+    return this.remote ? this.remote.state?.stream ?? null : this.stream?.report?.();
+  }
+
   logEntry() {
-    const r = this.report(), c = this.cfg, v = this.video, s = this.stream?.report?.();
+    const r = this.report(), c = this.cfg, v = this.video, s = this.streamReport();
     const round = (value, digits = 1) => Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
     return {
       fps: this.outputFps(), target_fps: round(r?.plan?.requested_hz ?? r?.plan?.output_hz), source_fps: round(r?.source_hz, 2),
@@ -1902,7 +2072,7 @@ export class Player {
   }
 
   intakeLine() {
-    const now = performance.now();
+    const now = this.remote?.state?.at ?? performance.now();
     const taken = this.stats.sourceWin.filter(f => f.at >= now - 1000);
     const missed = taken.reduce((sum, f) => sum + f.skipped, 0);
     const via = this.paintedFrames ? 'painted count' : this.countGivenUp ? 'video callbacks (painted count given up)' : 'video callbacks';
@@ -1928,7 +2098,7 @@ export class Player {
     const lines = [
       `GPU: ${this.sys.gpu || 'unknown GPU'}${this.sys.renderer && this.sys.renderer !== this.sys.gpu ? ` (WebGL: ${this.sys.renderer})` : ''}`
         + `${this.sys.integrated ? ' ⚠ INTEGRATED' : ''}`,
-      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}`,
+      `engine: ${{ flow: 'WebGPU Flow (new)', flowLegacy: 'WebGPU Flow (legacy)', flowWebGL:'WebGL 2 Flow' }[this.spec?.fgMethod] || engine}${this.remote ? ' (worker)' : ''}`,
       `FG: ${c.fg ? 'on' : 'OFF'} · upscale: ${srState}`,
       `source: ${video?.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'unknown'}`,
       `output rate: ${this.rateState(r, tEnglish)}`,
@@ -1938,7 +2108,7 @@ export class Player {
     ];
     if (this.sys.rtxOk) lines.push(`RTX Video: ${this.overlay?.rtx ? 'video output' : this.cfg.rtxVideo === 'off' ? 'off' : 'native / standby'}`);
     if (this.running && r) {
-      const pool = this.spec ? this.spec.width * this.spec.height * 4 * (this.stream?.report().inputs + this.stream?.report().outputs) / 1048576 : 0;
+      const pool = this.spec ? this.spec.width * this.spec.height * 4 * (this.streamReport()?.inputs + this.streamReport()?.outputs) / 1048576 : 0;
       lines.push(
         `out: ${this.outputFps() ?? '…'}fps · factor ×${this.stats.factor}`,
         `browser callbacks: ${r.display.measured ? r.display.display_hz + 'Hz' : 'measuring'} · source: ${r.source_hz ? r.source_hz.toFixed(2) : '?'}fps`,

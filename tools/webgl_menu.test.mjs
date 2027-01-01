@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Profiles } from '../extension/src/profiles.js';
 import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
-import { isLinearDissolve, planarConversion, WebGLFlowStream } from '../extension/src/webgl-player.js';
+import { isLinearDissolve, planarConversion, WebGLFlowStream, WebGLPresenter } from '../extension/src/webgl-player.js';
 import { runnableMethod } from '../extension/src/native-methods.js';
 import { t } from '../extension/src/i18n.js';
 
@@ -363,4 +363,32 @@ test('a timer query that never completes hands GPU timing to fences', async () =
   const until = performance.now() + 10;
   while (performance.now() < until);
   assert.equal(await blocked, null);
+});
+
+test('a paused WebGL picture is drawn again with its new sharpness', async () => {
+  const draws = [], video = {paused:true, videoWidth:16, videoHeight:9};
+  const presenter = new WebGLPresenter({isContextLost:() => false}, () => ({flow:{present:(...args) => draws.push(args)}}));
+  const player = {
+    epoch:1, running:true, video, cfg:{fg:true}, presenter, overlay:{fitSupported:true}, needsCanvas:() => true, inUse:() => [],
+    stream:{nextInput:() => 2, inputTexture:slot => `slot ${slot}`}, source:{write() {}},
+    present:texture => presenter.present(texture, {}),
+  };
+  presenter.configure({sharpness:3});
+  await Player.prototype.redrawPaused.call(player);
+  assert.deepEqual(draws, [['slot 2', 3]]);
+});
+
+test('WebGL sharpens the generated side only, and its menu keeps the sharpness buttons', () => {
+  const draws = [], gl = {SCISSOR_TEST:1, isContextLost:() => false, enable() {}, disable() {}, scissor() {}};
+  const presenter = new WebGLPresenter(gl, () => ({flow:{present:(texture, sharpness = 0) => draws.push([texture, sharpness])}}));
+  const compare = {compare:'source', splitX:0.5, width:16, height:9};
+  presenter.present('mid', {});
+  assert.equal(presenter.configure({sharpness:2, pictureMode:'vivid'}), false);
+  presenter.present('mid', compare);
+  presenter.configure({sharpness:0});
+  presenter.present('mid', {});
+  assert.deepEqual(draws, [['mid', 0], ['mid', 2], ['source', 0], ['mid', 0]]);
+  const controls = read('../extension/src/ui/controls.js');
+  assert.match(controls, /noSharpness = engineHdr \|\| \(cfg\.fg && isNativeMethod\(cfg\.fgMethod\)\)/);
+  assert.match(controls, /option\.disabled = noSharpness/);
 });

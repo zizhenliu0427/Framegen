@@ -482,6 +482,20 @@ void main() {
     result = texelFetch(source, ivec2(p.x, textureSize(source, 0).y - 1 - p.y), 0);
 }`;
 
+// The sharpening of present.js.
+export const presentSharp = header + `
+uniform sampler2D source;
+uniform float sharpness;
+void main() {
+    ivec2 last = textureSize(source, 0) - 1, p = ivec2(pixel().x, last.y - pixel().y);
+    vec3 c = texelFetch(source, p, 0).rgb;
+    vec3 blur = (texelFetch(source, ivec2(min(p.x + 1, last.x), p.y), 0).rgb
+        + texelFetch(source, ivec2(max(p.x - 1, 0), p.y), 0).rgb
+        + texelFetch(source, ivec2(p.x, min(p.y + 1, last.y)), 0).rgb
+        + texelFetch(source, ivec2(p.x, max(p.y - 1, 0)), 0).rgb) * 0.25;
+    result = vec4(clamp(c + (c - blur) * sharpness, 0.0, 1.0), 1.0);
+}`;
+
 // An 8-bit I420 frame scaled to an input texture; plane row zero is the top of the picture, as in an uploaded video.
 export const fromPlanes = `#version 300 es
 precision highp float;

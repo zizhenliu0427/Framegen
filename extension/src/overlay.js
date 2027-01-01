@@ -35,8 +35,10 @@ export class Overlay {
     this.onDblClick = null;
   }
 
-  get width() { return this.canvas ? this.canvas.width : 0; }
-  get height() { return this.canvas ? this.canvas.height : 0; }
+  // A canvas a worker draws on keeps its size there: the page sets the size it wants here, and the worker takes it.
+  get backing() { return this.handedOver?.canvas === this.canvas ? this.handedOver : this.canvas; }
+  get width() { return this.canvas ? this.backing.width : 0; }
+  get height() { return this.canvas ? this.backing.height : 0; }
   get view() { return this.rtx?.host || this.canvas; }
   get visible() { return !!this.view && this.view.style.opacity === '1' && this.view.style.visibility !== 'hidden'; }
 
@@ -49,6 +51,18 @@ export class Overlay {
     this.bindPointer(canvas);
     this.canvas = canvas;
     return canvas;
+  }
+
+  handOver() {
+    const canvas = this.ensure(), { width, height } = canvas;
+    const offscreen = canvas.transferControlToOffscreen();
+    this.handedOver = { canvas, width, height };
+    return offscreen;
+  }
+
+  dropCanvas() {
+    this.canvas?.remove();
+    this.canvas = null;
   }
 
   bindPointer(element) {
@@ -165,7 +179,8 @@ export class Overlay {
       const cap = Math.min(1, limitW / bw, limitH / bh);
       bw = Math.round(bw * cap);
       bh = Math.round(bh * cap);
-      if (this.canvas.width !== bw || this.canvas.height !== bh) { this.canvas.width = bw; this.canvas.height = bh; }
+      const backing = this.backing;
+      if (backing.width !== bw || backing.height !== bh) { backing.width = bw; backing.height = bh; }
     }
     if (!supported || !needsCanvas || changed) this.rtx?.hide();
     syncHdrAnchor(r, macHdr && needsCanvas && supported && this.visible);

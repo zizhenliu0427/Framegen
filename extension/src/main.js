@@ -65,6 +65,8 @@ export async function boot() {
       onOriginalHdr: () => { autoSuppressHref = location.href; suppressAutoStart(player.video); },
       onStateChange: running => {
         controls?.setActive(running);
+        // the start may have found out that there is no WebGPU
+        if (running && controls?.isPanelOpen()) controls.syncPanel();
         hideBilibiliPlayingIcon(running && settings.cfg.fg);
         if (!running) keepCommentsCheap(null);
       },
@@ -117,6 +119,7 @@ export async function boot() {
         rtxSupported: () => !!player.sys.rtxOk,
         transfer: () => player.nativeSource ?? sourceTransfer(activeVideo()),
         hdrSupported: () => player.sys.hdrOk,
+        webglOnly: () => player.webgpuUsable === false,
         drawHdrLevels: canvas => player.drawHdrLevels(canvas),
         statusLines: () => player.statusLines(),
       },

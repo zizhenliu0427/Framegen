@@ -818,13 +818,14 @@ export class Controls {
     const transfer = this.host.transfer();
     const hdrSource = transfer === 'pq' || transfer === 'hlg';
     const engineHdr = cfg.fg && isEngineHdrMethod(cfg.fgMethod) && hdrSource && cfg.nativeHdr === 'real';
-    const basicPicture = engineHdr || (cfg.fg && (cfg.fgMethod === 'flowWebGL' || isNativeMethod(cfg.fgMethod)));
+    const noSharpness = engineHdr || (cfg.fg && isNativeMethod(cfg.fgMethod));
+    const basicPicture = noSharpness || !!this.host.webglOnly?.() || (cfg.fg && cfg.fgMethod === 'flowWebGL');
     for (const look of panel.querySelectorAll('.fc-look')) {
       look.disabled = basicPicture;
       look.setAttribute('aria-checked', String(look.dataset.mode === cfg.pictureMode));
     }
     for (const option of panel.querySelectorAll('#fcSharpness button')) {
-      option.disabled = basicPicture;
+      option.disabled = noSharpness;
       option.setAttribute('aria-checked', String(Number(option.dataset.value) === cfg.sharpness));
     }
     const factor = panel.querySelector('#fcFactor');

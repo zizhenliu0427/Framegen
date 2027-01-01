@@ -133,16 +133,21 @@ export class LegacyFlowWebGL {
 
   get field() { return this.guided ?? this.clean; }
 
-  present(texture) {
-    if (!this.display) {
-      const gl = this.gl;
+  present(texture, sharpness = 0) {
+    const gl = this.gl, name = sharpness ? 'sharpDisplay' : 'display';
+    if (!this[name]) {
       const vertex = compile(gl, gl.VERTEX_SHADER, shaders.vertex);
       try {
-        this.display = makePass(gl, vertex, shaders.present, ['source']);
-        this.passes.push(this.display);
+        const pass = makePass(gl, vertex, sharpness ? shaders.presentSharp : shaders.present, ['source']);
+        this[name] = {...pass, sharpness:gl.getUniformLocation(pass.program, 'sharpness')};
+        this.passes.push(this[name]);
       } finally { gl.deleteShader(vertex); }
     }
-    this.draw(this.display, {framebuffer:null, size:this.size}, [texture]);
+    if (sharpness) {
+      gl.useProgram(this.sharpDisplay.program);
+      gl.uniform1f(this.sharpDisplay.sharpness, sharpness);
+    }
+    this.draw(this[name], {framebuffer:null, size:this.size}, [texture]);
   }
 
   convertPlanes(planes, target, {toRgb, offset}) {
