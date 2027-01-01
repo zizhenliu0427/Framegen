@@ -2,7 +2,7 @@ import { uiLayer } from './layer.js';
 // The in-player controls: the stage clipped to the video box with the FG and settings buttons on its rail, and the quick
 // settings panel that morphs out of it. Settings changes go through the settings object; the host reacts to them.
 import { Profiles } from '../profiles.js';
-import { isEngineHdrMethod, isNativeMethod, maxNativeFactor, qualityCeiling } from '../native-methods.js';
+import { isEngineHdrMethod, isNativeMethod, limitFactorOptions, limitQualityOptions } from '../native-methods.js';
 import { GPU_BUSY_SUPPORTED } from '../gpu-busy.js';
 import { PICTURE_MODES, PICTURE_SWATCH_FILTERS } from '../picture-modes.js';
 import { svgIcon, GITHUB_PATH, framegenMark } from './icons.js';
@@ -183,6 +183,7 @@ const CSS = `
   .fc-select-option{width:100%;min-height:30px;display:flex;align-items:center;justify-content:space-between;
     gap:10px;margin:0;padding:0 10px;border:0;border-radius:3px;background:transparent;color:#d8dadd;
     font:inherit;text-align:left;cursor:pointer;outline:0;white-space:nowrap}
+  .fc-select-option[hidden]{display:none}
   .fc-select-option:hover,.fc-select-option:focus-visible{background:#23262a;color:#f4f5f5}
   .fc-select-option:focus-visible{box-shadow:inset 0 0 0 1px #555a61}
   .fc-select-option[aria-selected="true"]{color:#f4f5f5}
@@ -831,14 +832,10 @@ export class Controls {
     const factor = panel.querySelector('#fcFactor');
     const resolution = panel.querySelector('#fcRes');
     const maxResolution = panel.querySelector('#fcMaxRes');
-    const nativeMetal = cfg.fg && isNativeMethod(cfg.fgMethod);
-    const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(cfg.fgMethod)).map(String)];
-    for (const option of factor.options) option.disabled = nativeMetal ? !factors.includes(option.value) : option.value === '8';
-    factor.value = nativeMetal && !factors.includes(String(cfg.factor)) ? '2' : String(cfg.factor);
+    factor.value = limitFactorOptions(factor, cfg.fg, cfg.fgMethod, cfg.factor);
     this.syncCustomSelect(factor);
     this.syncRateSlider();
-    const ceiling = qualityCeiling(cfg.fg, cfg.fgMethod);
-    for (const option of resolution.options) option.disabled = Number(option.value) > ceiling;
+    const ceiling = limitQualityOptions(resolution, cfg.fg, cfg.fgMethod);
     resolution.value = String(Math.min(cfg.res, ceiling));
     this.syncCustomSelect(resolution);
     maxResolution.value = String(cfg.maxRes);
@@ -1100,6 +1097,7 @@ export class Controls {
     component.trigger.setAttribute('aria-disabled', String(select.disabled));
     component.menu.querySelectorAll('.fc-select-option').forEach((item, index) => {
       item.disabled = select.options[index].disabled;
+      item.hidden = select.options[index].hidden;
       item.setAttribute('aria-selected', String(item.dataset.value === select.value));
     });
     if (select.disabled) this.closeCustomSelect(component);

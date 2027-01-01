@@ -1,5 +1,5 @@
 import { Profiles } from './src/profiles.js';
-import { isNativeMethod, maxNativeFactor, qualityCeiling } from './src/native-methods.js';
+import { limitFactorOptions, limitQualityOptions } from './src/native-methods.js';
 import { PICTURE_SWATCH_FILTERS } from './src/picture-modes.js';
 import { GPU_BUSY_SUPPORTED } from './src/gpu-busy.js';
 import { logCsv, logKeys } from './src/playback-log.js';
@@ -220,13 +220,9 @@ import { bindLanguageSelect, getLanguage, initLanguage, onLanguageChange, t, tra
   function syncNativeControls() {
     $('webglMotion720Row').hidden = $('fgMethod').value !== 'flowWebGL';
     const method = $('fgMethod').value;
-    const native = $('fg').checked && isNativeMethod(method);
-    const factors = ['auto', '2', ...[4, 8].filter(value => value <= maxNativeFactor(method)).map(String)];
     const factor = $('factor'), quality = $('res');
-    for (const option of factor.options) option.disabled = native ? !factors.includes(option.value) : option.value === '8';
-    const ceiling = qualityCeiling($('fg').checked, method);
-    for (const option of quality.options) option.disabled = Number(option.value) > ceiling;
-    if (native && !factors.includes(factor.value)) factor.value = '2';
+    factor.value = limitFactorOptions(factor, $('fg').checked, method, factor.value);
+    const ceiling = limitQualityOptions(quality, $('fg').checked, method);
     if (Number(quality.value) > ceiling) quality.value = String(ceiling);
   }
 

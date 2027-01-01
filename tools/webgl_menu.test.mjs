@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Profiles } from '../extension/src/profiles.js';
 import { LegacyFlowWebGL } from '../extension/src/legacy-flow-webgl.js';
 import { isLinearDissolve, planarConversion, WebGLFlowStream, WebGLPresenter } from '../extension/src/webgl-player.js';
-import { runnableMethod } from '../extension/src/native-methods.js';
+import { limitFactorOptions, limitQualityOptions, runnableMethod } from '../extension/src/native-methods.js';
 import { t } from '../extension/src/i18n.js';
 
 globalThis.chrome = {runtime:{getURL:path => path}};
@@ -391,4 +391,36 @@ test('WebGL sharpens the generated side only, and its menu keeps the sharpness b
   const controls = read('../extension/src/ui/controls.js');
   assert.match(controls, /noSharpness = engineHdr \|\| \(cfg\.fg && isNativeMethod\(cfg\.fgMethod\)\)/);
   assert.match(controls, /option\.disabled = noSharpness/);
+});
+
+test('a quality menu lists 1440p and 4K for NVIDIA VFG only', () => {
+  const select = {options:[288, 360, 480, 720, 1080, 1440, 2160].map(value => ({value:String(value)}))};
+  const listed = (fg, method) => {
+    const ceiling = limitQualityOptions(select, fg, method);
+    for (const option of select.options) assert.equal(option.hidden, option.disabled);
+    assert.equal(Number(select.options.findLast(option => !option.hidden).value), ceiling);
+    return ceiling;
+  };
+  assert.equal(listed(true, 'winVFG'), 2160);
+  for (const method of ['flyhigh', 'flow', 'flowLegacy', 'flowWebGL']) assert.equal(listed(true, method), 1080, method);
+  for (const method of ['winDLSS', 'winFSR', 'metalFX', 'videoToolbox']) assert.equal(listed(true, method), 720, method);
+  assert.equal(listed(true, 'winVFG'), 2160, 'they come back');
+});
+
+test('an output rate menu lists only the rates the method runs', () => {
+  const select = {options:['auto', 'hz', 'target', '2', '3', '4', '5', '6', '8'].map(value => ({value}))};
+  const listed = (fg, method, factor = 'auto') => {
+    const shown = limitFactorOptions(select, fg, method, factor);
+    for (const option of select.options) assert.equal(option.hidden, option.disabled);
+    const values = select.options.filter(option => !option.hidden).map(option => option.value);
+    assert.ok(values.includes(shown), `${method} shows ${shown}`);
+    return [values.join(' '), shown];
+  };
+  const all = 'auto hz target 2 3 4 5 6';
+  for (const method of ['flyhigh', 'flow', 'flowLegacy', 'flowWebGL']) assert.deepEqual(listed(true, method, 'hz'), [all, 'hz']);
+  assert.deepEqual(listed(true, 'flyhigh', 8), [all, '6'], 'the rate an 8x from VFG runs at');
+  assert.deepEqual(listed(true, 'winVFG', 8), ['auto 2 4 8', '8']);
+  for (const method of ['winDLSS', 'metalFX', 'videoToolbox']) assert.deepEqual(listed(true, method, 'hz'), ['auto 2 4', '2']);
+  assert.deepEqual(listed(true, 'winFSR', 4), ['auto 2', '2']);
+  assert.deepEqual(listed(false, 'winVFG', 'hz'), [all, 'hz'], 'without frame generation');
 });
